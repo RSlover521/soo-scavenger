@@ -1,0 +1,77 @@
+-- Studio-only, manually inserted during Play; never installed in the saved game.
+assert(game:GetService("RunService"):IsStudio())
+local S=require(game.ServerScriptService.Scavenger.Service)
+local L=require(game.ServerScriptService.Scavenger.Ledger)
+local C=require(game.ReplicatedStorage.Scavenger.Config)
+local p=game.Players:GetPlayers()[1]
+local s=S.States[p]
+local results={}
+local function check(name,condition)
+	table.insert(results,{name=name,pass=not not condition})
+	game.ReplicatedStorage.Scavenger:SetAttribute("QAResults",game.HttpService:JSONEncode(results))
+	assert(condition,name)
+end
+local function go(pos)
+	p.Character:PivotTo(CFrame.new(pos));p.Character.HumanoidRootPart.AssemblyLinearVelocity=Vector3.zero
+end
+C.ResultsSeconds=600;C.IntermissionSeconds=600
+local ok,err=xpcall(function()
+	check("Player deployed into existing map",s.Status=="Active" and p.Character:GetPivot().Position.Y<0)
+	local chest=workspace.ScavengerMap.Containers.C03
+	local before=L.Count(s.Unsecured)
+	check("Keyboard prompt awarded unsecured loot",before>0 and chest:GetAttribute("Looted"))
+	check("Global chest cannot be claimed twice",not S.Loot(p,chest) and L.Count(s.Unsecured)==before)
+	check("Distant container request rejected",not S.Loot(p,workspace.ScavengerMap.Containers.C10))
+	check("Unsecured loot cannot be sold",not S.Sell(p) and (p:GetAttribute("Coins") or 0)==0)
+	check("Unknown medical item rejected",not S.Heal(p,"invented_item"))
+	local tools={};for _,parent in ipairs({p.Backpack,p.Character}) do for _,v in ipairs(parent:GetChildren()) do if v:IsA("Tool") then tools[v.Name]=true end end end
+	go(chest.Base.Position+Vector3.new(0,2,-5));task.wait(0.2)
+	p.Character.Humanoid.Health=0
+	task.wait(4.5)
+	local drop=workspace.ScavengerMap.Drops:GetChildren()[1]
+	check("Death drops only unsecured loot",s.Status=="Eliminated" and L.Count(s.Unsecured)==0 and drop~=nil)
+	check("No weapon tools in death drop",#drop:GetChildren()==1 and not drop:FindFirstChildWhichIsA("Tool",true))
+	local kept=true;for name in pairs(tools) do if not p.Backpack:FindFirstChild(name) and not p.Character:FindFirstChild(name) then kept=false end end
+	check("Normal loadout restored after death",kept)
+	check("Eliminated player cannot recover loot",not S.Pickup(p,drop))
+	-- Simulate an eligible surviving looter. No owner-specific pickup branch exists.
+	s.Status="Active";p:SetAttribute("ScavengerStatus","Active")
+	local ff=p.Character:FindFirstChild("ScavengerSafe");if ff then ff:Destroy() end
+	go(drop.PrimaryPart.Position+Vector3.new(0,3,-3))
+	check("Eligible survivor recovers shared death bag",S.Pickup(p,drop) and L.Count(s.Unsecured)==before)
+	check("Claimed death bag cannot duplicate",not S.Pickup(p,drop))
+	local high=workspace.ScavengerMap.Containers.C11
+	go(high.Base.Position+Vector3.new(0,2,5))
+	check("Upper hall high-value chest works",S.Loot(p,high))
+	local zone=workspace.ScavengerMap.Extractions.Exit2
+	go(zone.Pad.Position+Vector3.new(0,3,3))
+	check("Extraction starts",S.StartExtract(p,zone))
+	check("Overlapping extraction rejected",not S.StartExtract(p,zone))
+	task.wait(0.3);p.Character.Humanoid:TakeDamage(5);task.wait(0.3)
+	check("Damage cancels extraction without securing",not s.ExtractToken and s.Status=="Active" and L.Count(s.Secured)==0)
+	check("Extraction can restart",S.StartExtract(p,zone))
+	task.wait(0.3);go(zone.Pad.Position+Vector3.new(20,3,0));task.wait(0.3)
+	check("Leaving zone cancels extraction",not s.ExtractToken and s.Status=="Active")
+	go(zone.Pad.Position+Vector3.new(0,3,3));local expected=L.Value(s.Unsecured)
+	S.StartExtract(p,zone);task.wait(C.ExtractSeconds+0.7)
+	check("Completed extraction secures exact loot once",s.Status=="Extracted" and L.Count(s.Unsecured)==0 and L.Value(s.Secured)==expected)
+	check("Extraction replay cannot duplicate rewards",not S.Secure(p,"extract") and L.Value(s.Secured)==expected)
+	check("Secured loot sells into existing Coins",S.Sell(p) and p:GetAttribute("Coins")==expected and L.Count(s.Secured)==0)
+	check("Repeated sell cannot duplicate coins",not S.Sell(p) and p:GetAttribute("Coins")==expected)
+	local damage=require(game.ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid)
+	check("Extracted player cannot deal PvP damage",not damage(p,p.Character.Humanoid))
+	S.StartRound()
+	local c=workspace.ScavengerMap.Containers.C07;go(c.Base.Position+Vector3.new(0,2,-5));S.Loot(p,c)
+	local carry=L.Value(s.Unsecured);check("Containers reset next round",carry>0)
+	S.EndRound()
+	check("Timer survival secures remaining loot",s.Status=="Survived" and L.Count(s.Unsecured)==0 and L.Value(s.Secured)==carry)
+	S.EndRound();check("Round-end replay is idempotent",L.Value(s.Secured)==carry)
+	check("Shop currency survives round boundaries",p:GetAttribute("Coins")==expected)
+	-- Pure two-inventory ownership test complements the single connected client.
+	local a={Unsecured={gem=2},Secured={watch=1}};local b={Unsecured={},Secured={}}
+	local shared=a.Unsecured;a.Unsecured={};L.Take(shared,b.Unsecured,C.CarryLimit)
+	check("Two-inventory death transfer conserves ownership",L.Count(a.Unsecured)==0 and L.Count(a.Secured)==1 and b.Unsecured.gem==2 and L.Count(shared)==0)
+	L.Secure(b);L.Secure(b);check("Two-inventory secure replay does not duplicate",b.Secured.gem==2)
+	game.ReplicatedStorage.Scavenger:SetAttribute("QAComplete",true)
+end,debug.traceback)
+if not ok then game.ReplicatedStorage.Scavenger:SetAttribute("QAError",tostring(err));warn(err) end

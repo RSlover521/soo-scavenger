@@ -1,0 +1,333 @@
+local Players=game:GetService("Players")
+local RS=game:GetService("ReplicatedStorage")
+local SS=game:GetService("ServerStorage")
+local SSS=game:GetService("ServerScriptService")
+local Run=game:GetService("RunService")
+local C=require(RS.Scavenger.Config)
+local L=require(script.Parent.Ledger)
+local Profiles=require(script.Parent.Profiles)
+local Service={States={},Phase="Waiting",RoundId=0,Deadline=0}
+local states=Service.States
+local map=workspace:WaitForChild("ScavengerMap")
+local remote=RS.Scavenger.Action
+local update=RS.Scavenger.Update
+local rng=Random.new()
+local contents={};local drops={};local holds={};local requestTimes={}
+local usedSpawns={};local spawnOrder={};local initialized=false
+local storage=Instance.new("Folder");storage.Name="ScavengerLoadouts";storage.Parent=SS
+local function alive(player)
+	local ch=player.Character;local h=ch and ch:FindFirstChildOfClass("Humanoid");local root=ch and ch:FindFirstChild("HumanoidRootPart")
+	return h and h.Health>0 and root,h
+end
+local function active(player)
+	local s=states[player];return s and s.Status=="Active" and Service.Phase=="Active" and workspace:GetServerTimeNow()<Service.Deadline and alive(player)
+end
+local function status(player,value)
+	local s=states[player];if s then s.Status=value end
+	player:SetAttribute("ScavengerStatus",value)
+end
+local function describe(bag)
+	local list={};for id,q in pairs(bag) do table.insert(list,{Id=id,Count=q}) end
+	table.sort(list,function(a,b)return a.Id<b.Id end);return list
+end
+function Service.Send(player,message)
+	local s=states[player];if not s or not player.Parent then return end
+	player:SetAttribute("ScavengerUnsecuredValue",L.Value(s.Unsecured))
+	player:SetAttribute("ScavengerSecuredValue",L.Value(s.Secured))
+	update:FireClient(player,{Phase=Service.Phase,Round=Service.RoundId,Deadline=Service.Deadline,
+		Status=s.Status,Unsecured=describe(s.Unsecured),Secured=describe(s.Secured),
+		UnsecuredValue=L.Value(s.Unsecured),SecuredValue=L.Value(s.Secured),
+		Count=L.Count(s.Unsecured),Coins=player:GetAttribute("Coins") or 0,
+		SessionOnly=s.SessionOnly,Message=message,ExtractUntil=s.ExtractUntil,Spawn=s.SpawnName})
+end
+local function broadcast()
+	RS.Scavenger:SetAttribute("Phase",Service.Phase)
+	RS.Scavenger:SetAttribute("Deadline",Service.Deadline)
+	for p in pairs(states) do Service.Send(p) end
+end
+local function near(player,part,distance,checkSight)
+	local root=alive(player);if not root or not part or not part:IsDescendantOf(map) then return false end
+	if (root.Position-part.Position).Magnitude>distance then return false end
+	if checkSight then
+		local rp=RaycastParams.new();rp.FilterDescendantsInstances={player.Character,part.Parent};rp.RespectCanCollide=true
+		local delta=part.Position-root.Position
+		local hit=workspace:Raycast(root.Position,delta,rp)
+		if hit and hit.Distance<delta.Magnitude-0.5 then return false end
+	end
+	return true
+end
+local function protect(player)
+	local root,h=alive(player);if not root then return end
+	local ff=player.Character:FindFirstChild("ScavengerSafe")
+	if not ff then ff=Instance.new("ForceField");ff.Name="ScavengerSafe";ff.Visible=false;ff.Parent=player.Character end
+	h:UnequipTools();root.AssemblyLinearVelocity=Vector3.zero
+	player.Character:PivotTo(CFrame.new(C.WaitingPosition+Vector3.new(rng:NextNumber(-7,7),0,rng:NextNumber(-7,7))))
+end
+local function keepLoadout(player)
+	local s=states[player];if not s then return end
+	for _,parent in ipairs({player.Character,player:FindFirstChild("Backpack")}) do
+		if parent then for _,v in ipairs(parent:GetChildren()) do if v:IsA("Tool") then v.Parent=s.Loadout end end end
+	end
+end
+local function restoreLoadout(player)
+	local s=states[player];local bag=player:FindFirstChild("Backpack");if not s or not bag then return end
+	for _,v in ipairs(s.Loadout:GetChildren()) do
+		local duplicate=bag:FindFirstChild(v.Name) or (player.Character and player.Character:FindFirstChild(v.Name))
+		if duplicate and duplicate:IsA("Tool") then duplicate:Destroy() end
+		v.Parent=bag
+	end
+end
+local function bindSearch(prompt,callback)
+	holds[prompt]={}
+	prompt.PromptButtonHoldBegan:Connect(function(p)
+		if active(p) and prompt.Enabled and near(p,prompt.Parent,C.InteractDistance,true) then holds[prompt][p]=os.clock() end
+	end)
+	prompt.Triggered:Connect(function(p)
+		local began=holds[prompt] and holds[prompt][p]
+		if holds[prompt] then holds[prompt][p]=nil end
+		if not began or os.clock()-began<C.SearchSeconds-0.1 or os.clock()-began>20 then return end
+		callback(p)
+	end)
+end
+local function renderContainer(model,empty)
+	model:SetAttribute("Looted",empty)
+	model.Base.Search.Enabled=not empty and Service.Phase=="Active"
+	model.Lid.CFrame=model.Base.CFrame * (empty and CFrame.new(0,2.3,1.7)*CFrame.Angles(math.rad(-105),0,0) or CFrame.new(0,1.25,0))
+	model.Base.Label.TextLabel.Text=empty and "SEARCHED / EMPTY" or (model:GetAttribute("ContainerType")=="Medical" and "MEDICAL SUPPLIES" or "SCAVENGED VALUABLES")
+end
+function Service.Loot(player,model)
+	if not active(player) or not contents[model] or model:GetAttribute("Looted") then return false end
+	if not near(player,model.Base,C.InteractDistance,true) then return false end
+	local s=states[player];local bag=contents[model]
+	if L.Count(s.Unsecured)+L.Count(bag)>C.CarryLimit then Service.Send(player,"Bag full. Extract or use medical supplies.");return false end
+	contents[model]=nil -- claim globally before sending anything or yielding
+	renderContainer(model,true)
+	L.Merge(s.Unsecured,bag)
+	Service.Send(player,"Found "..L.Count(bag).." items worth "..L.Value(bag).." coins. UNSECURED.")
+	return true
+end
+function Service.Pickup(player,model)
+	local bag=drops[model]
+	if not bag or not active(player) or not near(player,model.PrimaryPart,C.InteractDistance,true) then return false end
+	local taken=L.Take(bag,states[player].Unsecured,C.CarryLimit)
+	if taken==0 then Service.Send(player,"Bag full.");return false end
+	if L.Count(bag)==0 then
+		drops[model]=nil;holds[model.PrimaryPart.Search]=nil;model:Destroy()
+	else model.PrimaryPart.Search.ObjectText="Dropped loot: "..L.Count(bag).." items" end
+	Service.Send(player,"Recovered "..taken.." unsecured items.");return true
+end
+function Service.Drop(player)
+	local s=states[player];if not s or L.Count(s.Unsecured)==0 then return nil end
+	local bag=s.Unsecured;s.Unsecured={}
+	local ch=player.Character;local root=ch and ch:FindFirstChild("HumanoidRootPart")
+	local pos=root and root.Position or s.LastPosition or C.WaitingPosition
+	-- Use the most recent valid in-map position for void/disconnect deaths.
+	if pos.Y < -140 or pos.Y > 0 then pos=s.LastPosition or C.Spawns[1].Position+Vector3.new(0,3,0) end
+	local rp=RaycastParams.new();rp.FilterDescendantsInstances={ch or map.Drops,map.Drops};rp.RespectCanCollide=true
+	local hit=workspace:Raycast(pos+Vector3.new(0,2,0),Vector3.new(0,-12,0),rp)
+	if hit then pos=hit.Position+Vector3.new(0,0.65,0) end
+	local model=Instance.new("Model");model.Name="ScavengedLoot_"..player.UserId
+	local part=Instance.new("Part");part.Name="Bag";part.Size=Vector3.new(2.2,1.3,1.6);part.Color=Color3.fromRGB(198,149,68);part.Material=Enum.Material.Fabric;part.Anchored=true;part.CanCollide=false;part.Position=pos;part.Parent=model;model.PrimaryPart=part
+	local prompt=Instance.new("ProximityPrompt");prompt.Name="Search";prompt.ActionText="Recover loot";prompt.ObjectText="Dropped loot: "..L.Count(bag).." items";prompt.HoldDuration=C.SearchSeconds;prompt.MaxActivationDistance=C.InteractDistance;prompt.Parent=part
+	model.Parent=map.Drops;drops[model]=bag
+	bindSearch(prompt,function(p)Service.Pickup(p,model)end)
+	return model
+end
+local function eliminate(player)
+	local s=states[player];if not s or s.Status~="Active" then return end
+	status(player,"Eliminated");s.ExtractUntil=nil;s.ExtractToken=nil
+	Service.Drop(player);keepLoadout(player)
+	player:SetAttribute("Deaths",(player:GetAttribute("Deaths") or 0)+1)
+	Service.Send(player,"ELIMINATED — unsecured loot dropped. Your loadout and secured stash are safe.")
+end
+function Service.Secure(player,reason)
+	local s=states[player]
+	if not s or s.Status~="Active" or not alive(player) then return false end
+	status(player,reason=="timer" and "Survived" or "Extracted")
+	s.ExtractUntil=nil;s.ExtractToken=nil
+	local value,count=L.Secure(s)
+	protect(player)
+	Service.Send(player,(reason=="timer" and "SURVIVED" or "EXTRACTED").." — "..count.." items secured ("..value.." coins). Sell at the safe area.")
+	task.spawn(function()Profiles.Save(player,s,false)end)
+	return true
+end
+function Service.StartExtract(player,zone)
+	local s=states[player]
+	if not active(player) or s.ExtractToken or zone.Parent~=map.Extractions or not near(player,zone.Beacon,11,true) then return false end
+	local token={};s.ExtractToken=token;s.ExtractUntil=workspace:GetServerTimeNow()+C.ExtractSeconds
+	local _,hum=alive(player);local previousHealth=hum.Health
+	Service.Send(player,"Extracting — stay inside the green zone. Taking damage cancels extraction.")
+	task.spawn(function()
+		while s.ExtractToken==token do
+			local root,h=alive(player)
+			local offset=root and zone.Pad.CFrame:PointToObjectSpace(root.Position)
+			if not active(player) or not root or math.abs(offset.X)>8 or math.abs(offset.Z)>8 or math.abs(offset.Y)>7 or h.Health<previousHealth then
+				s.ExtractToken=nil;s.ExtractUntil=nil;Service.Send(player,"Extraction cancelled. Stay in the zone and avoid damage.");return
+			end
+			previousHealth=h.Health
+			if workspace:GetServerTimeNow()>=s.ExtractUntil then Service.Secure(player,"extract");return end
+			task.wait(0.1)
+		end
+	end)
+	return true
+end
+function Service.Sell(player)
+	local s=states[player];local root=alive(player)
+	if not s or s.Status=="Active" or not root or (root.Position-C.WaitingPosition).Magnitude>30 then return false end
+	local value=L.Sell(s);if value==0 then Service.Send(player,"No secured items to sell.");return false end
+	player:SetAttribute("Coins",(player:GetAttribute("Coins") or 0)+value)
+	Service.Send(player,"Sold secured loot for "..value.." shop coins.")
+	task.spawn(function()Profiles.Save(player,s,false)end);return true
+end
+function Service.Heal(player,id)
+	if not active(player) or type(id)~="string" then return false end
+	local s=states[player];local def=C.Items[id];local _,hum=alive(player)
+	if not def or not def.Heal or (s.Unsecured[id] or 0)<1 or hum.Health>=hum.MaxHealth then return false end
+	s.Unsecured[id]-=1;if s.Unsecured[id]==0 then s.Unsecured[id]=nil end
+	hum.Health=math.min(hum.MaxHealth,hum.Health+def.Heal);Service.Send(player,"Used "..def.Name..".");return true
+end
+local function nextSpawn()
+	for _,i in ipairs(spawnOrder) do if not usedSpawns[i] then return i end end
+	return nil
+end
+local function deploy(player)
+	local s=states[player];local index=nextSpawn()
+	if not s or not index or s.Participated==Service.RoundId or not alive(player) then return false end
+	local spawn=map.Spawns:FindFirstChild("Start"..index)
+	-- Late entrants never appear next to a surviving opponent.
+	for p,other in pairs(states) do
+		local root=alive(p)
+		if other.Status=="Active" and root and (root.Position-spawn.Position).Magnitude<65 then return false end
+	end
+	usedSpawns[index]=true;s.Participated=Service.RoundId;s.SpawnName=C.Spawns[index].Name;s.Unsecured={}
+	status(player,"Active");restoreLoadout(player)
+	player.Neutral=true;player.Team=nil
+	local ff=player.Character:FindFirstChild("ScavengerSafe");if ff then ff:Destroy() end
+	local initial=player.Character:FindFirstChildOfClass("ForceField");if initial then initial:Destroy() end
+	player.Character:PivotTo(spawn.CFrame+Vector3.new(0,3,0));s.LastPosition=spawn.Position+Vector3.new(0,3,0)
+	local _,hum=alive(player);hum.Health=hum.MaxHealth
+	RS.FirstPersonEvent:FireClient(player)
+	Service.Send(player,"FIND → SURVIVE → EXTRACT. One life. Start: "..s.SpawnName)
+	return true
+end
+local function onCharacter(player,ch)
+	local hum=ch:WaitForChild("Humanoid",10);local root=ch:WaitForChild("HumanoidRootPart",10)
+	if not hum or not root or not states[player] then return end
+	restoreLoadout(player);protect(player)
+	hum.Died:Connect(function()
+		eliminate(player)
+		task.delay(3,function()if player.Parent and player.Character==ch then player:LoadCharacterAsync() end end)
+	end)
+	if Service.Phase=="Active" and Service.Deadline-workspace:GetServerTimeNow()>C.LateJoinCutoff then deploy(player) end
+end
+local function addPlayer(player)
+	player.Neutral=true;player.Team=nil;player:SetAttribute("ScavengerStatus","Loading")
+	player:SetAttribute("Kills",0);player:SetAttribute("Deaths",0)
+	local profile=Profiles.Load(player)
+	if not profile then player:Kick("Your Scavenger stash could not be safely loaded. Please rejoin shortly.");return end
+	local folder=Instance.new("Folder");folder.Name=tostring(player.UserId);folder.Parent=storage
+	local s={Status="Waiting",Unsecured={},Secured=profile.Secured,SessionOnly=profile.SessionOnly,Loadout=folder,Participated=-1}
+	states[player]=s;player:SetAttribute("Coins",profile.Coins);player:SetAttribute("ScavengerDataReady",true)
+	if not player.Parent then Profiles.Save(player,s,true);states[player]=nil;folder:Destroy();return end
+	player.CharacterAdded:Connect(function(ch)onCharacter(player,ch)end)
+	player.CharacterRemoving:Connect(function()if s.Status=="Active" then eliminate(player) end end)
+	player:GetAttributeChangedSignal("Coins"):Connect(function()Service.Send(player)end)
+	player:LoadCharacterAsync()
+	Service.Send(player,"Find shared containers. Unsecured loot drops on death; survive or extract to secure it.")
+end
+function Service.StartRound()
+	Service.RoundId+=1;Service.Phase="Active";Service.Deadline=workspace:GetServerTimeNow()+C.RoundSeconds
+	usedSpawns={};spawnOrder={1,2,3,4}
+	for i=4,2,-1 do local j=rng:NextInteger(1,i);spawnOrder[i],spawnOrder[j]=spawnOrder[j],spawnOrder[i] end
+	for model in pairs(drops) do holds[model.PrimaryPart.Search]=nil;model:Destroy() end;drops={}
+	for _,model in ipairs(map.Containers:GetChildren()) do contents[model]=L.Roll(model:GetAttribute("LootTable"),rng);renderContainer(model,false) end
+	SSS.Shop.RoundPhase:Fire("start")
+	local queue=Players:GetPlayers()
+	-- Longest waiting players go first; ties shuffle so join order cannot dominate.
+	for i=#queue,2,-1 do local j=rng:NextInteger(1,i);queue[i],queue[j]=queue[j],queue[i] end
+	table.sort(queue,function(a,b)return (states[a] and states[a].Participated or 0)<(states[b] and states[b].Participated or 0)end)
+	for _,p in ipairs(queue) do
+		if states[p] then status(p,"Waiting");p:SetAttribute("Kills",0);p:SetAttribute("Deaths",0);deploy(p) end
+	end
+	broadcast()
+end
+function Service.EndRound()
+	if Service.Phase~="Active" then return end
+	Service.Phase="Results";Service.Deadline=workspace:GetServerTimeNow()+C.ResultsSeconds
+	for p,s in pairs(states) do
+		if s.Status=="Active" then if alive(p) then Service.Secure(p,"timer") else eliminate(p) end end
+	end
+	for _,m in ipairs(map.Containers:GetChildren()) do m.Base.Search.Enabled=false end
+	SSS.Shop.RoundPhase:Fire("end");broadcast()
+end
+function Service.Init()
+	if initialized then return end;initialized=true
+	Players.CharacterAutoLoads=false
+	workspace.BlueSpawn.Enabled=false;workspace.RedSpawn.Enabled=false
+	for _,m in ipairs(map.Containers:GetChildren()) do bindSearch(m.Base.Search,function(p)Service.Loot(p,m)end) end
+	for _,z in ipairs(map.Extractions:GetChildren()) do z.Beacon.Extract.Triggered:Connect(function(p)Service.StartExtract(p,z)end) end
+	map.Trader.Trade.Triggered:Connect(Service.Sell)
+	remote.OnServerEvent:Connect(function(p,action,id)
+		if type(action)~="string" or not states[p] then return end
+		local now=os.clock();if now-(requestTimes[p] or 0)<0.25 then return end;requestTimes[p]=now
+		if action=="Sync" then Service.Send(p)
+		elseif action=="Sell" then Service.Sell(p)
+		elseif action=="Heal" then Service.Heal(p,id) end
+	end)
+	SSS.Blaster.Events.Eliminated.Event:Connect(function(killer,hum)
+		if not killer or not states[killer] or states[killer].Status~="Active" then return end
+		if hum:GetAttribute("ScavengerCounted") then return end;hum:SetAttribute("ScavengerCounted",true)
+		killer:SetAttribute("Kills",(killer:GetAttribute("Kills") or 0)+1)
+	end)
+	RS.TDM.LeaveRoom.OnServerEvent:Connect(function(p)
+		if Run:IsStudio() then Service.Send(p,"Return to lobby is available in the published experience.");return end
+		local s=states[p];if not s or s.Leaving then return end;s.Leaving=true
+		-- Leaving forfeits unsecured loot through PlayerRemoving after teleport succeeds.
+		local ok=pcall(function()game:GetService("TeleportService"):TeleportAsync(C.LobbyPlaceId,{p})end)
+		if not ok then s.Leaving=false;Service.Send(p,"Could not return to lobby. Please try again.") end
+	end)
+	Players.PlayerAdded:Connect(function(p)task.spawn(addPlayer,p)end)
+	Players.PlayerRemoving:Connect(function(p)
+		local s=states[p];if not s then return end
+		if s.Status=="Active" then status(p,"Left");Service.Drop(p) end
+		Profiles.Save(p,s,true);s.Loadout:Destroy();states[p]=nil;requestTimes[p]=nil
+		for _,h in pairs(holds) do h[p]=nil end
+	end)
+	for _,p in ipairs(Players:GetPlayers()) do task.spawn(addPlayer,p) end
+	game:BindToClose(function()
+		local pending=0
+		for p,s in pairs(states) do pending+=1;task.spawn(function()Profiles.Save(p,s,true);pending-=1 end) end
+		local untilTime=os.clock()+25;while pending>0 and os.clock()<untilTime do task.wait(0.1) end
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(60)
+			for p,s in pairs(states) do task.spawn(function()
+				if not Profiles.Save(p,s,false) and p.Parent then p:Kick("Stash saving is unavailable. Rejoin shortly to keep your profile safe.") end
+			end) end
+		end
+	end)
+	task.spawn(function()
+		while true do
+			for p,s in pairs(states) do
+				local root=alive(p)
+				if root then
+					if s.Status=="Active" and root.Position.Y>-137 and root.Position.Y<0 then s.LastPosition=root.Position
+					elseif s.Status~="Active" and (root.Position-C.WaitingPosition).Magnitude>25 then protect(p) end
+				end
+			end
+			task.wait(0.5)
+		end
+	end)
+	task.spawn(function()
+		while true do
+			Service.Phase="Intermission";Service.Deadline=workspace:GetServerTimeNow()+C.IntermissionSeconds;broadcast()
+			while workspace:GetServerTimeNow()<Service.Deadline or #Players:GetPlayers()==0 do task.wait(0.5) end
+			Service.StartRound()
+			while Service.Phase=="Active" and workspace:GetServerTimeNow()<Service.Deadline do task.wait(0.25) end
+			Service.EndRound()
+			while workspace:GetServerTimeNow()<Service.Deadline do task.wait(0.25) end
+		end
+	end)
+end
+return Service

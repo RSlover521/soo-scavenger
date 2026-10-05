@@ -1,0 +1,126 @@
+{
+  "checks": [
+    {
+      "name": "Player deployed into existing map",
+      "pass": true
+    },
+    {
+      "name": "Keyboard prompt awarded unsecured loot",
+      "pass": true
+    },
+    {
+      "name": "Global chest cannot be claimed twice",
+      "pass": true
+    },
+    {
+      "name": "Distant container request rejected",
+      "pass": true
+    },
+    {
+      "name": "Unsecured loot cannot be sold",
+      "pass": true
+    },
+    {
+      "name": "Unknown medical item rejected",
+      "pass": true
+    },
+    {
+      "name": "Death drops only unsecured loot",
+      "pass": true
+    },
+    {
+      "name": "No weapon tools in death drop",
+      "pass": true
+    },
+    {
+      "name": "Normal loadout restored after death",
+      "pass": true
+    },
+    {
+      "name": "Eliminated player cannot recover loot",
+      "pass": true
+    },
+    {
+      "name": "Eligible survivor recovers shared death bag",
+      "pass": true
+    },
+    {
+      "name": "Claimed death bag cannot duplicate",
+      "pass": true
+    },
+    {
+      "name": "Upper hall high-value chest works",
+      "pass": true
+    },
+    {
+      "name": "Extraction starts",
+      "pass": true
+    },
+    {
+      "name": "Overlapping extraction rejected",
+      "pass": true
+    },
+    {
+      "name": "Damage cancels extraction without securing",
+      "pass": true
+    },
+    {
+      "name": "Extraction can restart",
+      "pass": true
+    },
+    {
+      "name": "Leaving zone cancels extraction",
+      "pass": true
+    },
+    {
+      "name": "Completed extraction secures exact loot once",
+      "pass": true
+    },
+    {
+      "name": "Extraction replay cannot duplicate rewards",
+      "pass": true
+    },
+    {
+      "name": "Secured loot sells into existing Coins",
+      "pass": true
+    },
+    {
+      "name": "Repeated sell cannot duplicate coins",
+      "pass": true
+    },
+    {
+      "name": "Extracted player cannot deal PvP damage",
+      "pass": true
+    },
+    {
+      "name": "Containers reset next round",
+      "pass": true
+    },
+    {
+      "name": "Timer survival secures remaining loot",
+      "pass": true
+    },
+    {
+      "name": "Round-end replay is idempotent",
+      "pass": true
+    },
+    {
+      "name": "Shop currency survives round boundaries",
+      "pass": true
+    },
+    {
+      "name": "Two-inventory death transfer conserves ownership",
+      "pass": true
+    },
+    {
+      "name": "Two-inventory secure replay does not duplicate",
+      "pass": true
+    }
+  ],
+  "complete": true,
+  "notes": [
+    "Single connected Studio client; eligible second looter simulated in server harness; separate two-inventory ownership assertions.",
+    "Live E-key chest interaction separately verified.",
+    "DataStore persistence deliberately bypassed in Studio."
+  ]
+}
