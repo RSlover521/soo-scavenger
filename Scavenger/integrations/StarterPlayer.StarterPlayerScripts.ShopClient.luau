@@ -484,3 +484,6 @@ UserInputService.InputBegan:Connect(function(input, processed)
 end)
 
 -- Initial state (cards will be built when catalog arrives from server)
+-- Request only after both response handlers are connected.
+sendCatalogRemote:FireServer()
+task.delay(2,function() if #WEAPON_CATALOG==0 then sendCatalogRemote:FireServer() end end)

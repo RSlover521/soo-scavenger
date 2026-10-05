@@ -33,7 +33,17 @@ local function resize()
 	summaryScale.Scale=view.X<700 and 0.78 or 1
 end
 resize();workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
-local function toggle()bag.Visible=not bag.Visible end
+local previousMouse,previousIcon
+local function toggle()
+	if not gui.Enabled then return end
+	bag.Visible=not bag.Visible
+	if bag.Visible then
+		previousMouse=UIS.MouseBehavior;previousIcon=UIS.MouseIconEnabled
+	else
+		UIS.MouseBehavior=previousMouse or Enum.MouseBehavior.LockCenter
+		if previousIcon~=nil then UIS.MouseIconEnabled=previousIcon end
+	end
+end
 button(hud,"OpenBag",UDim2.fromOffset(12,130),UDim2.new(1,-24,0,22),"Bag [V]  ·  Heal [J]",toggle)
 label(bag,"Title",UDim2.fromOffset(18,10),UDim2.new(1,-70,0,30),"SCAVENGER / YOUR STASH",green)
 local close=button(bag,"Close",UDim2.new(1,-48,0,10),UDim2.fromOffset(32,30),"×",toggle);close.Modal=true
@@ -63,7 +73,9 @@ local function render(d)
 	if #d.Secured==0 then table.insert(lines,"Empty — extract or survive the timer.") end
 	items.Text=table.concat(lines,"\n")
 	sell.Text=d.Status=="Active" and "Extract before selling secured loot" or "Sell all secured loot: "..d.SecuredValue.." coins [Y]"
-	save.Text=d.SessionOnly and "Studio test: stash and shop coins last for this play session." or "Stash and shop coins save to your Scavenger profile."
+	save.Text=d.SessionOnly and "Studio test: stash and shop coins last for this play session." or
+		(d.SaveStatus=="Save failed" and "SAVE FAILED — recent progress may not have saved." or
+		(d.SaveStatus=="Saving" and "Saving stash and shop coins…" or "Stash and shop coins save to your Scavenger profile."))
 	if d.Message then msg.Text=d.Message;notice.Visible=true;noticeUntil=os.clock()+7 end
 end
 net.Update.OnClientEvent:Connect(render)
@@ -74,7 +86,7 @@ UIS.InputBegan:Connect(function(input,processed)
 	elseif input.KeyCode==Enum.KeyCode.Y then net.Action:FireServer("Sell") end
 end)
 Run.RenderStepped:Connect(function()
-	if bag.Visible then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
+	if bag.Visible and gui.Enabled then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
 	if notice.Visible and os.clock()>noticeUntil then notice.Visible=false end
 	if not data then return end
 	local remaining=math.max(0,math.ceil(data.Deadline-workspace:GetServerTimeNow()))

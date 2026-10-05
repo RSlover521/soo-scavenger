@@ -3,8 +3,12 @@ assert(game:GetService("RunService"):IsStudio())
 local S=require(game.ServerScriptService.Scavenger.Service)
 local L=require(game.ServerScriptService.Scavenger.Ledger)
 local C=require(game.ReplicatedStorage.Scavenger.Config)
+assert(#game.Players:GetPlayers()==1,"Run this destructive harness in a dedicated single-client Studio session; use TESTING.md for real multiplayer QA.")
 local p=game.Players:GetPlayers()[1]
 local s=S.States[p]
+assert(s,"Wait for your profile and character to load before running QA.")
+game.ReplicatedStorage.Scavenger:SetAttribute("QAComplete",false)
+game.ReplicatedStorage.Scavenger:SetAttribute("QAError",nil)
 local results={}
 local function check(name,condition)
 	table.insert(results,{name=name,pass=not not condition})
@@ -14,6 +18,7 @@ end
 local function go(pos)
 	p.Character:PivotTo(CFrame.new(pos));p.Character.HumanoidRootPart.AssemblyLinearVelocity=Vector3.zero
 end
+local oldResults,oldIntermission=C.ResultsSeconds,C.IntermissionSeconds
 C.ResultsSeconds=600;C.IntermissionSeconds=600
 local ok,err=xpcall(function()
 	check("Player deployed into existing map",s.Status=="Active" and p.Character:GetPivot().Position.Y<0)
@@ -60,13 +65,16 @@ local ok,err=xpcall(function()
 	check("Repeated sell cannot duplicate coins",not S.Sell(p) and p:GetAttribute("Coins")==expected)
 	local damage=require(game.ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid)
 	check("Extracted player cannot deal PvP damage",not damage(p,p.Character.Humanoid))
-	S.StartRound()
+	S.EndRound();S.StartRound()
+	task.wait(0.6) -- RoundPhase listeners are asynchronous in Roblox.
+	check("Delayed round-start callbacks preserve sold Coins",p:GetAttribute("Coins")==expected)
 	local c=workspace.ScavengerMap.Containers.C07;go(c.Base.Position+Vector3.new(0,2,-5));S.Loot(p,c)
 	local carry=L.Value(s.Unsecured);check("Containers reset next round",carry>0)
 	S.EndRound()
 	check("Timer survival secures remaining loot",s.Status=="Survived" and L.Count(s.Unsecured)==0 and L.Value(s.Secured)==carry)
 	S.EndRound();check("Round-end replay is idempotent",L.Value(s.Secured)==carry)
-	check("Shop currency survives round boundaries",p:GetAttribute("Coins")==expected)
+	task.wait(0.6)
+	check("Shop currency survives delayed round-end callbacks",p:GetAttribute("Coins")==expected)
 	-- Pure two-inventory ownership test complements the single connected client.
 	local a={Unsecured={gem=2},Secured={watch=1}};local b={Unsecured={},Secured={}}
 	local shared=a.Unsecured;a.Unsecured={};L.Take(shared,b.Unsecured,C.CarryLimit)
@@ -75,3 +83,6 @@ local ok,err=xpcall(function()
 	game.ReplicatedStorage.Scavenger:SetAttribute("QAComplete",true)
 end,debug.traceback)
 if not ok then game.ReplicatedStorage.Scavenger:SetAttribute("QAError",tostring(err));warn(err) end
+
+C.ResultsSeconds=oldResults;C.IntermissionSeconds=oldIntermission
+-- Stop Play after this harness: it deliberately mutates round and player state.

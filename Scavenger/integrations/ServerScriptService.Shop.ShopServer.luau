@@ -61,6 +61,7 @@ local WEAPON_CATALOG = {
 -- Track per-player state
 local playerPurchases = {} -- [Player] = { [weaponName] = true }
 local roundActive = false
+local syncTimes = {}
 
 local function getWeaponDef(weaponName)
 	for _, def in ipairs(WEAPON_CATALOG) do
@@ -107,7 +108,9 @@ end
 
 local function giveWeaponToPlayer(player, weaponName)
 	local template = weaponTemplates:FindFirstChild(weaponName)
-	if not template then return end
+	if not template or not template:IsA("Tool") then return false end
+	local backpack = player:FindFirstChild("Backpack")
+	if not backpack then return false end
 
 	local tool = template:Clone()
 
@@ -118,12 +121,9 @@ local function giveWeaponToPlayer(player, weaponName)
 	end
 	tool:SetAttribute("_reloading", false)
 
-	local backpack = player:FindFirstChild("Backpack")
-	if backpack then
-		tool.Parent = backpack
-	elseif player.Character then
-		tool.Parent = player.Character
-	end
+	if SCAVENGER then tool.CanBeDropped=false end
+	tool.Parent = backpack
+	return true
 end
 
 -- Award coins on kill
@@ -157,7 +157,11 @@ end)
 buyWeaponRemote.OnServerEvent:Connect(function(player, weaponName)
 	if typeof(weaponName) ~= "string" then return end
 	if not roundActive and not SCAVENGER then return end
-	if SCAVENGER and not player:GetAttribute("ScavengerDataReady") then return end
+	if SCAVENGER then
+		if not player:GetAttribute("ScavengerDataReady") then return end
+		local hum=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if not hum or hum.Health<=0 then return end
+	end
 
 	local weaponDef = getWeaponDef(weaponName)
 	if not weaponDef then return end
@@ -169,12 +173,11 @@ buyWeaponRemote.OnServerEvent:Connect(function(player, weaponName)
 	local coins = player:GetAttribute("Coins") or 0
 	if coins < weaponDef.price then return end
 
-	-- Deduct coins and track purchase
-	player:SetAttribute("Coins", coins - weaponDef.price)
+	-- No yielding between delivery, ownership and debit. Missing templates/backpacks
+	-- must not consume coins or mark an undelivered weapon as owned.
+	if not giveWeaponToPlayer(player, weaponName) then return end
 	purchases[weaponName] = true
-
-	-- Give weapon
-	giveWeaponToPlayer(player, weaponName)
+	player:SetAttribute("Coins", coins - weaponDef.price)
 
 	-- Update client
 	sendShopUpdate(player)
@@ -189,7 +192,7 @@ local function onCharacterAdded(player, character)
 	if not purchases then return end
 
 	task.delay(0.5, function()
-		if not character.Parent then return end
+		if not player.Parent or player.Character~=character or not character.Parent then return end
 		local backpack = player:FindFirstChild("Backpack")
 		if not backpack then return end
 
@@ -204,6 +207,7 @@ end
 
 -- Player management
 local function onPlayerAdded(player)
+	if playerPurchases[player] then return end
 	playerPurchases[player] = {}
 	if not SCAVENGER then player:SetAttribute("Coins", STARTING_COINS) end
 	player:GetAttributeChangedSignal("Coins"):Connect(function() sendShopUpdate(player) end)
@@ -225,6 +229,17 @@ local function onPlayerAdded(player)
 	end)
 end
 
+-- Reuse the existing catalog remote for a rate-limited client readiness handshake.
+-- The old one-shot delay could fire before the shop LocalScript was connected.
+if sendCatalogRemote then
+	sendCatalogRemote.OnServerEvent:Connect(function(player)
+		if not playerPurchases[player] then return end
+		local now=os.clock()
+		if syncTimes[player] and now-syncTimes[player]<1 then return end
+		syncTimes[player]=now;sendCatalog(player);sendShopUpdate(player)
+	end)
+end
+
 -- Initialize existing and future players
 for _, player in ipairs(Players:GetPlayers()) do
 	onPlayerAdded(player)
@@ -233,5 +248,6 @@ Players.PlayerAdded:Connect(onPlayerAdded)
 
 Players.PlayerRemoving:Connect(function(player)
 	playerPurchases[player] = nil
+	syncTimes[player] = nil
 	if not SCAVENGER then player:SetAttribute("Coins", nil) end
 end)

@@ -8,7 +8,10 @@ local POSITION_BUFFER_CONSTANT = 5
 local POSITION_BUFFER_FACTOR = 0.4
 
 local function validateShot(player: Player, timestamp: number, blaster: Tool, origin: CFrame): boolean
-	if ReplicatedStorage:GetAttribute("GameMode") == "Scavenger" and player:GetAttribute("ScavengerStatus") ~= "Active" then return false end
+	if ReplicatedStorage:GetAttribute("GameMode") == "Scavenger" then
+		local round=ReplicatedStorage:FindFirstChild("Scavenger")
+		if player:GetAttribute("ScavengerStatus")~="Active" or not round or round:GetAttribute("Phase")~="Active" or Workspace:GetServerTimeNow()>=(round:GetAttribute("Deadline") or 0) then return false end
+	end
 	-- Validate timestamp
 	local now = Workspace:GetServerTimeNow()
 	if timestamp > now then

@@ -2,6 +2,8 @@ local Players = game:GetService("Players")
 
 local function canPlayerDamageHumanoid(player: Player, taggedHumanoid: Humanoid): boolean
 	if game.ReplicatedStorage:GetAttribute("GameMode") == "Scavenger" then
+		local round=game.ReplicatedStorage:FindFirstChild("Scavenger")
+		if not round or round:GetAttribute("Phase")~="Active" or workspace:GetServerTimeNow()>=(round:GetAttribute("Deadline") or 0) then return false end
 		local target=Players:GetPlayerFromCharacter(taggedHumanoid.Parent)
 		if player:GetAttribute("ScavengerStatus")~="Active" or (target and target:GetAttribute("ScavengerStatus")~="Active") then return false end
 	end

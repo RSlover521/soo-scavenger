@@ -1,4 +1,85 @@
-# Scavenger migration checkpoint
+# Scavenger continuation checkpoint
+
+The current **root `SOO Scavenger.rbxl` contains the updated gameplay scripts** in
+the existing deathschool map. Exported sources match the embedded scripts. Open
+that file in Roblox Studio; no BuildMap or manual script installation is needed.
+The old ZIP and `backup/` are historical migration artifacts.
+
+## Changes in this cloud continuation
+
+- Preserved all 1,504 saved instances, four starts, 14 containers, two exits,
+  terrain, map geometry and manual placements. Only the three binary Source
+  property chunks were updated; all other 2,714 chunks remained byte-identical
+  to the original repository place. The embedded scoreboard ping fix was missing
+  from that original binary and is now included.
+- Completed round progression: finish early after all deployed scavengers are
+  done; retry waiting players while starts are available; try another unused
+  start if the first is occupied; honor MaxPlayersPerRound; reject duplicate
+  StartRound calls that could otherwise refill containers mid-match.
+- Extraction now listens for health decreases as well as checking position, so
+  a hit followed by healing between polling ticks cancels extraction. Centralized
+  cleanup removes extraction listeners on completion, death and disconnect.
+  Secure rejects premature extraction and out-of-phase timer requests.
+- Normal tools are retained through active deaths and safe-area resets, and
+  cannot be manually dropped. Scavenged death bags still contain only unsecured
+  item counts. Purchased weapons remain session-owned through existing shop logic.
+- Shop purchases require a live character and successful tool delivery before
+  debit/ownership. Missing templates/backpacks cannot consume Coins. Client
+  readiness now requests the catalog through the existing SendCatalog remote,
+  fixing the possibility of missing its one-shot initial event.
+- Profile leases are unique per join (including reconnects to the same server).
+  Final saves detach player state before yielding, wait for in-flight saves and
+  snapshot current stash/Coins. Failed extraction/sale saves immediately disable
+  rewards and shop access and disconnect the player with an honest save warning.
+  Shutdown tracks outstanding releases and loading profiles. Save state reaches
+  the HUD. Live service guarantees remain unverified.
+- Blaster damage/shot validation now also enforces phase and deadline. Existing
+  fall damage ignores safe-area players and nonfinite reports. The shared kill
+  tracker skips live DataStore access during Studio sessions; published behavior
+  is preserved. Failed asynchronous lobby teleports can be retried.
+- Inventory closing restores prior mouse state; hidden inventory does not force
+  cursor changes while the existing shop owns the screen.
+
+## Validation in this continuation
+
+- Luau 0.722 compiled all 18 current Luau files (including the QA/test harnesses).
+- **54 automated checks passed** using the actual exported server modules with
+  deterministic Roblox API test doubles. See `cloud-qa-results.json` for current
+  names, source hashes and limitations. Coverage includes the gameplay flow,
+  distinct starts/queue, delayed shop callbacks, loadout restoration, save/release
+  races, stale leases, failures, PvP boundaries and early round completion.
+- The binary sync utility verified all 15 exported runtime scripts match the
+  place and proved every non-Source chunk stayed unchanged. Geometry was not
+  regenerated or reserialized. The legacy ToolDropSystem remains disabled.
+- **No Studio gameplay, real multiplayer, UI/physics, teleport or live DataStore
+  validation was performed in the cloud.** The 29 checks in `qa-results.json`
+  remain historical evidence. They are not a fresh pass of this revision.
+- `GameplayQA.server.luau` now clears stale result attributes, checks its
+  single-client precondition, waits for asynchronous round callbacks and restores
+  its temporary timing configuration. It remains a manual destructive harness,
+  not embedded in the game.
+
+Read `TESTING.md` for reproducible commands and the local Studio checklist. The
+first required local regression is **sell -> buy AK-47 -> death -> next-round
+retention**, observing Coins at least one second after each round transition.
+Then run real multiplayer, timer survival, mobile/UI and published persistence
+checks. No game publication has been performed.
+
+## Deliberate limits
+
+Keys/locked rooms are deferred. Secured stash and Coins persist in published
+servers; purchased weapon ownership is session-only, matching the existing shop.
+Studio uses session-only profiles. Unsecured loot is forfeited on departure or
+shutdown. Save outages can lose changes since the last successful write; the
+code stops further play when a save fails rather than promising durability.
+The existing client-reported fall damage model and movement replication are
+retained; this pass is not a complete movement/anti-cheat redesign. Existing
+sound/animation authorization still needs checking under the publishing owner.
+
+---
+
+# Original migration checkpoint (historical)
+
 
 Implemented directly in the existing deathschool classic school map. User requested a stopping point to shut down the laptop and migrate to cloud. Studio is stopped in Edit mode. No cloud publication was performed.
 
@@ -23,7 +104,7 @@ Live keyboard E successfully looted a chest and displayed its open/empty state. 
 
 The harness used one connected client and temporarily made that player an eligible survivor for death-bag recovery. Two-inventory ownership transfer was also tested in pure server logic. A real multi-client match remains necessary.
 
-IMPORTANT: after the passing harness, an asynchronous existing Shop RoundPhase listener reset Coins. Fixed the real round-start call to skip reset in Scavenger; the previous synchronous test assertion had run before the event callback. This final fix still needs a fresh playtest with a delay after round transitions and a sale -> buy AK-47 -> death -> next-round retention test. Do not treat the old coin-survival assertion as conclusive.
+IMPORTANT: after the passing harness, an asynchronous existing Shop RoundPhase listener reset Coins. Fixed the real round-start call to skip reset in Scavenger; the previous synchronous test assertion had run before the event callback. The cloud continuation now covers delayed callbacks with simulated APIs; a fresh Studio playtest with a delay after round transitions and a sale -> buy AK-47 -> death -> next-round retention test is still required. Do not treat the old coin-survival assertion as conclusive.
 
 Also fixed an existing ShopClient forward-reference error and protected a restricted scoreboard ping API call. Changed healing from H to J to avoid existing chat's H shortcut. These last small edits need a fresh playtest after migration.
 

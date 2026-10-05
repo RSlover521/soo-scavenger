@@ -1,0 +1,249 @@
+{
+  "environment": "Luau CLI 0.722; deterministic Roblox API test doubles",
+  "generated_at_utc": "2026-10-05T03:17:52.683764+00:00",
+  "compiled_luau_files": 18,
+  "checks": [
+    {
+      "name": "round starts",
+      "pass": true
+    },
+    {
+      "name": "four distinct starts with a fifth player waiting",
+      "pass": true
+    },
+    {
+      "name": "active round cannot reset loot or participation",
+      "pass": true
+    },
+    {
+      "name": "global chest awards unsecured loot",
+      "pass": true
+    },
+    {
+      "name": "second player cannot claim searched chest",
+      "pass": true
+    },
+    {
+      "name": "distant chest rejected",
+      "pass": true
+    },
+    {
+      "name": "full bag does not consume global container",
+      "pass": true
+    },
+    {
+      "name": "death bag contains only unsecured loot",
+      "pass": true
+    },
+    {
+      "name": "another player recovers shared bag",
+      "pass": true
+    },
+    {
+      "name": "recovery cannot replay",
+      "pass": true
+    },
+    {
+      "name": "medical item consumed once and heals",
+      "pass": true
+    },
+    {
+      "name": "arbitrary medical reward rejected",
+      "pass": true
+    },
+    {
+      "name": "premature direct extraction cannot secure",
+      "pass": true
+    },
+    {
+      "name": "extraction starts once",
+      "pass": true
+    },
+    {
+      "name": "damage then healing between polling ticks still cancels",
+      "pass": true
+    },
+    {
+      "name": "extraction restarts",
+      "pass": true
+    },
+    {
+      "name": "moving out cancels extraction",
+      "pass": true
+    },
+    {
+      "name": "completed extraction secures once",
+      "pass": true
+    },
+    {
+      "name": "secure replay rejected",
+      "pass": true
+    },
+    {
+      "name": "safe-area sale credits existing Coins once",
+      "pass": true
+    },
+    {
+      "name": "timer secures living survivors exactly once",
+      "pass": true
+    },
+    {
+      "name": "waiting player receives priority next round",
+      "pass": true
+    },
+    {
+      "name": "sale coins buy existing AK-47",
+      "pass": true
+    },
+    {
+      "name": "purchase replay cannot debit twice",
+      "pass": true
+    },
+    {
+      "name": "missing weapon template cannot debit coins",
+      "pass": true
+    },
+    {
+      "name": "delayed round callbacks retain Coins and ownership",
+      "pass": true
+    },
+    {
+      "name": "ownership survives round transitions",
+      "pass": true
+    },
+    {
+      "name": "dead character cannot purchase and lose a weapon",
+      "pass": true
+    },
+    {
+      "name": "late client can request catalog",
+      "pass": true
+    },
+    {
+      "name": "fresh profile acquires lease",
+      "pass": true
+    },
+    {
+      "name": "profile save persists stash and coins together",
+      "pass": true
+    },
+    {
+      "name": "second same-server join cannot steal live lease",
+      "pass": true
+    },
+    {
+      "name": "final save waits then snapshots newest state",
+      "pass": true
+    },
+    {
+      "name": "released profile can reconnect with unique token",
+      "pass": true
+    },
+    {
+      "name": "released state cannot overwrite newer session",
+      "pass": true
+    },
+    {
+      "name": "stale lease cannot overwrite another session",
+      "pass": true
+    },
+    {
+      "name": "DataStore outage never loads defaults",
+      "pass": true
+    },
+    {
+      "name": "safe-area reset preserves normal loadout too",
+      "pass": true
+    },
+    {
+      "name": "late join selects another start when first unused start is occupied",
+      "pass": true
+    },
+    {
+      "name": "actual death callback preserves equipped loadout on respawn",
+      "pass": true
+    },
+    {
+      "name": "normal tools cannot be manually dropped",
+      "pass": true
+    },
+    {
+      "name": "actual death drop is recoverable by another survivor",
+      "pass": true
+    },
+    {
+      "name": "disconnect detaches state before final save yields",
+      "pass": true
+    },
+    {
+      "name": "disconnect blocks further rewards",
+      "pass": true
+    },
+    {
+      "name": "automatic next round deploys surviving session",
+      "pass": true
+    },
+    {
+      "name": "extraction save failure freezes gameplay and shop access",
+      "pass": true
+    },
+    {
+      "name": "round finishes early when all deployed players are done",
+      "pass": true
+    },
+    {
+      "name": "active neutral survivors can fight",
+      "pass": true
+    },
+    {
+      "name": "extracted players cannot be damaged",
+      "pass": true
+    },
+    {
+      "name": "extracted players cannot attack",
+      "pass": true
+    },
+    {
+      "name": "damage stops at exact round deadline",
+      "pass": true
+    },
+    {
+      "name": "stale fall report cannot kill extracted player",
+      "pass": true
+    },
+    {
+      "name": "nonfinite fall reports rejected",
+      "pass": true
+    },
+    {
+      "name": "Studio kill tracker avoids live DataStore access",
+      "pass": true
+    }
+  ],
+  "source_sha256": {
+    "Scavenger/Bootstrap.server.luau": "510cfc1351b08a11369e95a9efbee8de7e4f482e8c0678eab7282adddd304db7",
+    "Scavenger/BuildMap.luau": "1bf83dcbb389bf88cb6bd2528c3aa506af59e0a194cf5150584bb16b7967b6b5",
+    "Scavenger/Client.client.luau": "ca781977c32850e180d1f0b2d80987cdaca9ed31ba5bf06005f3a0f1488af513",
+    "Scavenger/Config.luau": "ca12be8d39a6250d33626b1521e384d3c8c4141d8456fbdba0c9002d2c0e696d",
+    "Scavenger/GameplayQA.server.luau": "0be32acb1fe670103a64a160deb644979744a58d3fa55a83b9a0463344f9a068",
+    "Scavenger/Ledger.luau": "14a4c5ae10fab3e70b7c96d6b86ad5990e730e6c7874b151ff19841492285985",
+    "Scavenger/Profiles.luau": "0f912955491ac61a7f40cb8b79631294923575d6e1c349274e67100bbfbf2e24",
+    "Scavenger/Service.luau": "82f448a8a8ecf695f696d5f4a6962100ceb58b07faa0bd6b9d64706aafa62068",
+    "Scavenger/integrations/ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid.luau": "d132a1a2f9566d82f89525a5c9e6d2c02ec3ae0d0aa45acda7590a53c21598e4",
+    "Scavenger/integrations/ServerScriptService.Blaster.Scripts.Blaster.validateShot.luau": "8577c066ee0ae1b92eae828353a68becb0466304a594885e298c8c45a019d4fd",
+    "Scavenger/integrations/ServerScriptService.FallDmg.luau": "93cb31e214cd55726b6cd2853e5314d7ce84c8daf1426825d96151a1c81d867b",
+    "Scavenger/integrations/ServerScriptService.Shop.ShopServer.luau": "7e15f3482c8a5c2558fe187aa0e805bfcf0d413a0aa91f28dde4034912d7956a",
+    "Scavenger/integrations/ServerScriptService.SubPlaceKillTracker.luau": "5b062a380639d4ba4a9e80879782bca9e3fd88575c4821ad3eee9afac18a8467",
+    "Scavenger/integrations/ServerScriptService.TDM.TDMServer.luau": "1bf0e6966e814c14353b1da796cd721cbcde9b7d227ae83ac522d54a242dbe64",
+    "Scavenger/integrations/StarterGui.StatBoard.StatBoardClient.luau": "9a11fb78fa03ef549dc97bf88f88e79496642e6b5ed3eb978f5f028b2ae6c826",
+    "Scavenger/integrations/StarterGui.TDMScoreboard.TDMScoreboardClient.luau": "cbbf626bbf1d6808f4d2137a19a0e87e45675250cca39307946ff4b0526a2df7",
+    "Scavenger/integrations/StarterPlayer.StarterPlayerScripts.ShopClient.luau": "a33b661947a0274e62438b618527640226061ff6e86bc8a7e388e22b29c321be",
+    "Scavenger/tests/runtime.luau": "63b91d62bd2fc77538536808f47267d2a1e3fa0c071ea0b131164f7a7547572b"
+  },
+  "studio_executed": false,
+  "live_datastores_executed": false,
+  "limitations": [
+    "No real physics, replication, rendering, asset loading, or networking.",
+    "Historical qa-results.json is from the pre-handoff Studio session."
+  ]
+}

@@ -1,7 +1,7 @@
 -- ReplicatedStorage.Scavenger.Config: balancing and map coordinates live here.
 local C = {
 	RoundSeconds = 600, IntermissionSeconds = 15, ResultsSeconds = 10,
-	MaxPlayersPerRound = 4, LateJoinCutoff = 60, CarryLimit = 24,
+	SpawnSafetyDistance = 65, MaxPlayersPerRound = 4, LateJoinCutoff = 60, CarryLimit = 24,
 	InteractDistance = 10, SearchSeconds = 1.2, ExtractSeconds = 6,
 	DataStoreName = "SOO_Scavenger_v1", LeaseSeconds = 180,
 	LobbyPlaceId = 131140113742026,
