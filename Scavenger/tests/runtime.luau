@@ -265,6 +265,7 @@ for _,old in ipairs(Players:GetPlayers()) do old.Parent=nil end
 queue={};S.States={}; -- The module closes over its original table; load a fresh module instead.
 S=loadSource('Service.luau',{script=modules.Service});S.Init()
 local a=player();Players.PlayerAdded:Fire(a);advance(0.6)
+check('loaded waiting player publishes Waiting instead of Loading',S.States[a].Status=='Waiting' and a:GetAttribute('ScavengerStatus')=='Waiting' and a:GetAttribute('ScavengerDataReady')==true)
 local safeTool=object('Tool','SafeAreaLoadout',a.Backpack)
 a.Character.Humanoid.Health=0;advance(3.6)
 check('safe-area reset preserves normal loadout too',a.Backpack:FindFirstChild('SafeAreaLoadout')==safeTool)

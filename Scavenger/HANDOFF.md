@@ -1,4 +1,75 @@
-# Scavenger continuation checkpoint
+# Local Studio handoff - 2026-10-05
+
+This is the current checkpoint, superseding the historical sections below.
+Started from Cloud commit `54f8aae26e98dd6dbd326ac68d2cc709075ee775` on `main`.
+The authoritative root `SOO Scavenger.rbxl` now includes the small local fix below;
+all 15 runtime exports match it and all 1,504 instances/non-Source chunks remain
+preserved. Do not open the historical ZIP or rerun BuildMap.
+
+## What changed locally
+
+- Reproduced a fifth-client bug: profile loading completed and internal state/HUD
+  said Waiting, but the replicated `ScavengerStatus` attribute stayed Loading
+  until the next round. `Service.addPlayer` now publishes Waiting immediately
+  after installing the loaded state. Added a regression check. This fix passed
+  the mocked suite and was synchronized into the saved place and Studio Edit
+  source; a fresh Studio join with the patched source is still required.
+- Fixed Windows cp1252 decoding failures in the Python test/sync tools by using
+  explicit UTF-8 for Luau sources, temporary bundles, reports and captured output.
+- Removed the machine-specific Studio `.rbxl.lock` file from version control and
+  ignored future lock files; the local Studio lock itself remains untouched.
+- Added actual Studio evidence under `validation/2026-10-05/`. No new gameplay
+  features, map edits, economy changes, publication or production data access.
+
+## Actual validation
+
+- PASS: normal Studio Play and a real local server with four clients, then a
+  fifth waiting client. Four distinct starts, shared chest contention/replication,
+  actual Blaster PvP death, cross-player death-bag recovery, extraction while
+  others remain active, extracted-player protection, timeout securing, queue
+  priority and next-round container/drop reset were exercised.
+- PASS: real E/V/J/Y/B interactions; both exits; sell 129 Coins, buy AK-47 for 75,
+  retain 54 Coins and exactly one AK-47/Deagle five seconds after death and five
+  seconds into the next round. No delayed shop callback reset was observed.
+- PASS with fixture limits: six-second extraction and damage/movement cancellation;
+  remote replay checks; desktop and landscape phone simulator inventory/shop
+  layout; engine paths from all four starts. Some tests used runtime teleports,
+  anchored characters, shortened deadlines or temporary scripts. These were
+  isolated Play-session fixtures, never installed in the saved place.
+- PASS: 55 deterministic automated checks and compilation of all 18 Luau files.
+  `validation/2026-10-05/automated-results.json` is the latest automated report;
+  the 29/54-check reports are historical. See TESTING.md for precise limits.
+
+## Next developer / Cloud instructions
+
+1. Read TESTING.md and the evidence README before drawing conclusions. Preserve
+   the school, existing Blaster/shop/TDM integrations and session-only weapons.
+   Keys/vaults remain deferred. Make only demonstrated, minimal fixes.
+2. First remaining Studio regression: cold-start the patched place, join a fifth
+   client during a full round and verify ready=true, internal Waiting and
+   replicated Waiting agree before the next round. The fix has not yet had this
+   final live retest.
+3. Investigate the C12 stair route through actual player traversal. An automated
+   Humanoid MoveTo route stalled near (-122.10, -101.97, 233.62) despite a successful
+   computed path; the return upstairs route succeeded. This is an unresolved
+   navigation observation, not proof the map needs rebuilding. C12 itself was
+   lootable from its level-floor side. Confirm C06 using the real prompt as a
+   living participant; only its service path was conclusively exercised.
+4. Finish occupied-start fallback in real clients, precise isolated healing
+   amounts, full unassisted route traversal, touch controls and remaining UI
+   polish (inventory notification/footer overlap and small phone text).
+5. Published persistence/reconnect/leases/shutdown and lobby teleport remain
+   NOT TESTED. Local placeId/gameId were 0 and Studio uses session-only profiles.
+   Use a private test experience with a separate DataStore name; do not touch
+   production data. Cloud mocks cannot substitute for these service tests.
+
+The core loop has substantial real Studio evidence, but this is a continuation
+checkpoint, not a claim of exhaustive validation or readiness for public release.
+Studio was returned to Edit mode. Reopen the root place for a fresh test session.
+
+---
+
+# Cloud continuation checkpoint (historical)
 
 The current **root `SOO Scavenger.rbxl` contains the updated gameplay scripts** in
 the existing deathschool map. Exported sources match the embedded scripts. Open

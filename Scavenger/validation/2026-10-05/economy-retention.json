@@ -1,0 +1,4 @@
+{
+  "results": "[{\"tools\":{\"Deagle\":1,\"AK-47\":1},\"label\":\"Before equipped AK-47 death\",\"status\":\"Active\",\"round\":2,\"phase\":\"Active\",\"coins\":54},{\"tools\":{\"AK-47\":1,\"Deagle\":1},\"label\":\"Five seconds after death\",\"status\":\"Eliminated\",\"round\":2,\"phase\":\"Results\",\"coins\":54},{\"tools\":{\"Deagle\":1,\"AK-47\":1},\"label\":\"Five seconds after next round\",\"status\":\"Active\",\"round\":3,\"phase\":\"Active\",\"coins\":54}]",
+  "complete": true
+}

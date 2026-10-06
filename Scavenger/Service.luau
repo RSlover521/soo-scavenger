@@ -273,7 +273,7 @@ local function addPlayer(player)
 	if not profile then loading[player]=nil; player:Kick("Your Scavenger stash could not be safely loaded. Please rejoin shortly.");return end
 	local folder=Instance.new("Folder");folder.Name=tostring(player.UserId);folder.Parent=storage
 	local s={Status="Waiting",Unsecured={},Secured=profile.Secured,SessionOnly=profile.SessionOnly,Loadout=folder,Participated=-1,LeaseToken=profile.LeaseToken}
-	states[player]=s;player:SetAttribute("Coins",profile.Coins);player:SetAttribute("ScavengerDataReady",true)
+	states[player]=s;status(player,"Waiting");player:SetAttribute("Coins",profile.Coins);player:SetAttribute("ScavengerDataReady",true)
 	if not player.Parent or closing then s.Closing=true;player:SetAttribute("ScavengerDataReady",false);states[player]=nil;Profiles.Save(player,s,true);folder:Destroy();loading[player]=nil;return end
 	loading[player]=nil
 	player.CharacterAdded:Connect(function(ch)onCharacter(player,ch)end)

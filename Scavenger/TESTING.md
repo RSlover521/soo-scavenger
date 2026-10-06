@@ -1,6 +1,49 @@
 # Scavenger verification
 
-## Current evidence and limits
+## Local Studio results - 2026-10-05 (current)
+
+Base revision: `54f8aae`. Tests below ran against that cloud implementation;
+the Waiting-attribute fix was made afterward and verified by the automated
+suite. It still needs a fresh Studio regression. Evidence and fixture caveats
+are in `validation/2026-10-05/README.md`; raw results remain unchanged.
+
+| Area | Result | Actual scope / remaining limit |
+| --- | --- | --- |
+| Saved place and integrations | PASS | Root place opened; school/ScavengerMap, four starts, 12 chests, two medical cases, two exits and existing systems retained. Final sync: 15 exports, 1,504 instances, non-Source chunks unchanged. |
+| Startup / rounds | PASS | Normal Play; four actual clients deployed at distinct starts; fifth queued and received priority next round; early completion and timeout/reset exercised. Occupied-start fallback remains mock-tested only. |
+| Global container claim | PASS | Two actual clients simultaneously held the same prompt; only Player1 received two Copper Wire. All four clients saw Looted=true, disabled prompt and SEARCHED / EMPTY. Next round reset confirmed. |
+| Death / recovery | PASS | Player2 killed Player1 using existing Deagle client firing/controller. Victim became Eliminated; bag contained scavenged items, no tools. Player2 recovered both Copper Wire through E; bag removed, victim inventory empty. |
+| Extraction | PASS | Real E at Court and East secured loot; East extraction left another player active. Controlled server fixtures verified cancellation on damage and movement, not complete at five seconds, complete after six. Some fixtures anchored characters; reward conservation came from the separate real loot/extract flow. |
+| Safe area / replay | PASS within scope | Existing Deagle could not damage extracted Player2 or let Player2 damage active Player3. Repeated extracted-client Sell/Secure/Loot/Heal and malformed requests left only the legitimate 24-Coin sale, no stash/unsecured duplication, HP 100. This is not exhaustive exploit coverage. |
+| Shop / delayed callbacks | PASS | Sold 129, purchased/delivered AK-47 for 75 through existing shop. 54 Coins and one AK-47/Deagle remained five seconds after equipped death and five seconds into next round. |
+| Healing | PARTIAL / NOT TESTED | J consumed bandage and first-aid items in real Play. Health regeneration affected sampled values; exact isolated +30/+65 and repeated-heal timing require another live test. Automated validation passes. |
+| Fifth-client status | FAIL / FIXED IN SOURCE | Loaded fifth client internally Waiting but attribute Loading. addPlayer now publishes Waiting; regression passes. Final patched-source Studio join remains NOT TESTED. |
+| Containers / physics | PARTIAL / NOT TESTED | All except C06 conclusively interacted with using actual prompts, sometimes after runtime positioning/camera adjustment. C06 service loot/path worked, but later prompt attempt occurred while eliminated. C12 initially failed from stair side, succeeded from level-floor +X side. Full unassisted traversal remains incomplete. |
+| Stair navigation | UNRESOLVED | C12-to-ground automated MoveTo stalled at waypoint 22 near (-122.10,-101.97,233.62), although PathfindingService reported Success. Return upstairs succeeded. Reproduce manually before changing geometry. |
+| UI | PASS within scope | HUD, V inventory/mouse restoration, J/Y/B and E holds exercised. Desktop plus landscape iPhone simulator inventory/shop fit observed. Small phone text and notification/footer overlap need review; touch hardware and exhaustive resolutions NOT TESTED. |
+| Logs | PASS within scope | No attributable gameplay exceptions found in reviewed server/client output. Known unrelated asset authorization errors retained in initial-output.txt; not repaired. Diagnostic probe/API-context errors were test tooling, not gameplay failures. |
+| Persistence / teleport | NOT TESTED / BLOCKED | Unpublished placeId/gameId 0; Studio intentionally bypasses live profiles. No live load/save, reconnect, lease, shutdown or teleport claim. No production data touched. |
+| Automated final regression | PASS | 55 checks, all 18 Luau files compile with Luau 0.722. Windows UTF-8 tooling fixes verified. These are deterministic doubles, separate from Studio evidence. |
+
+### Reproduce final automated/sync checks
+
+Use Python with `Scavenger/tools/requirements.txt` installed, plus Luau 0.722 and
+the matching luau-compile executable in the same directory:
+
+```sh
+python Scavenger/tools/sync_place.py
+python Scavenger/tests/run.py --luau /path/to/luau --report Scavenger/validation/2026-10-05/automated-results.json
+```
+
+Local Windows dependencies were installed only in temporary directories, not
+committed. The report records source hashes. After future source edits, close
+Studio or synchronize its Edit source before running sync_place.py --write;
+reopen the authoritative root place so old in-memory scripts cannot overwrite it.
+
+The checklist below remains useful for remaining regressions; its historical
+cloud-only statements describe the earlier checkpoint, not the results above.
+
+## Cloud evidence and limits (historical)
 
 `qa-results.json` is the previous session's 29-check Studio report, preserved as
 history. Its original synchronous Coins assertion did not prove the asynchronous

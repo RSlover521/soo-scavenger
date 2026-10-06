@@ -1,0 +1,332 @@
+{
+  "StudioBagProbe": {
+    "status": "Active",
+    "distance": 6.045643329620361,
+    "phase": "Active",
+    "pos": "-300, -125.4375, 114.8857421875"
+  },
+  "StudioMultiRecovery": {
+    "victim": [],
+    "bags": 0,
+    "recovered": {
+      "copper": 2
+    },
+    "coins": 0
+  },
+  "StudioClaimAt": 1791233543.147763,
+  "StudioPathComplete": true,
+  "StudioFifthBefore": {
+    "state": "Waiting",
+    "name": "Player5",
+    "participated": -1,
+    "round": 1,
+    "attribute": "Loading",
+    "ready": true
+  },
+  "StudioMultiComplete": true,
+  "StudioRemoteReplay": {
+    "hp": 100,
+    "unsecured": 0,
+    "secured": 0,
+    "coins": 24
+  },
+  "StudioMultiClaim": {
+    "looted": true,
+    "players": [
+      {
+        "status": "Active",
+        "count": 0,
+        "name": "Player4",
+        "unsecured": []
+      },
+      {
+        "status": "Active",
+        "count": 0,
+        "name": "Player2",
+        "unsecured": []
+      },
+      {
+        "status": "Active",
+        "count": 0,
+        "name": "Player3",
+        "unsecured": []
+      },
+      {
+        "status": "Active",
+        "count": 2,
+        "name": "Player1",
+        "unsecured": {
+          "copper": 2
+        }
+      }
+    ]
+  },
+  "StudioMultiTimeout": {
+    "secured": 24,
+    "phase": "Results",
+    "status": "Survived",
+    "expected": 24,
+    "looted": true,
+    "unsecured": 0
+  },
+  "StudioPathResults": [
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "Start1 to school",
+      "waypoints": 80
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "Start2 to school",
+      "waypoints": 83
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "Start3 to school",
+      "waypoints": 125
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "Start4 to school",
+      "waypoints": 136
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C01",
+      "waypoints": 68
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C02",
+      "waypoints": 74
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C03",
+      "waypoints": 123
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C04",
+      "waypoints": 138
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C05",
+      "waypoints": 88
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C06",
+      "waypoints": 135
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C07",
+      "waypoints": 39
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C08",
+      "waypoints": 38
+    },
+    {
+      "status": "Enum.PathStatus.NoPath",
+      "pass": false,
+      "name": "School to C09",
+      "waypoints": 0
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C10",
+      "waypoints": 35
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C11",
+      "waypoints": 47
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to C12",
+      "waypoints": 88
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to M01",
+      "waypoints": 44
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to M02",
+      "waypoints": 40
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to Exit1",
+      "waypoints": 87
+    },
+    {
+      "status": "Enum.PathStatus.Success",
+      "pass": true,
+      "name": "School to Exit2",
+      "waypoints": 146
+    }
+  ],
+  "StudioMultiDeath": {
+    "players": [
+      {
+        "kills": 0,
+        "name": "Player4",
+        "status": "Active",
+        "deaths": 0,
+        "hp": 100,
+        "unsecured": []
+      },
+      {
+        "kills": 1,
+        "name": "Player2",
+        "status": "Active",
+        "deaths": 0,
+        "hp": 100,
+        "unsecured": []
+      },
+      {
+        "kills": 0,
+        "name": "Player3",
+        "status": "Active",
+        "deaths": 0,
+        "hp": 100,
+        "unsecured": []
+      },
+      {
+        "kills": 0,
+        "name": "Player1",
+        "status": "Eliminated",
+        "deaths": 1,
+        "hp": 100,
+        "unsecured": []
+      }
+    ],
+    "bags": [
+      {
+        "hasTool": false,
+        "children": 1,
+        "name": "ScavengedLoot_-1",
+        "pos": "-299.9990234375, -128.6614990234375, 120"
+      }
+    ]
+  },
+  "StudioMultiNextRound": {
+    "players": [
+      {
+        "status": "Active",
+        "attribute": "Active",
+        "name": "Player4",
+        "spawn": "Southwest Walk"
+      },
+      {
+        "status": "Waiting",
+        "attribute": "Waiting",
+        "name": "Player1",
+        "spawn": "Northwest Walk"
+      },
+      {
+        "status": "Active",
+        "attribute": "Active",
+        "name": "Player5",
+        "spawn": "Southeast Service Road"
+      },
+      {
+        "status": "Active",
+        "attribute": "Active",
+        "name": "Player3",
+        "spawn": "Northwest Walk"
+      },
+      {
+        "status": "Active",
+        "attribute": "Active",
+        "name": "Player2",
+        "spawn": "Northeast Parking"
+      }
+    ],
+    "oldDrops": 0,
+    "chestReset": true,
+    "phase": "Active",
+    "round": 2
+  },
+  "StudioMultiSafePvP": {
+    "extractedStatus": "Extracted",
+    "extractedHP": 100,
+    "activeHP": 100
+  },
+  "StudioMultiSpawns": [
+    {
+      "status": "Active",
+      "pos": "-300, -125.1875, 380",
+      "name": "Player4",
+      "spawn": "Southwest Walk"
+    },
+    {
+      "status": "Active",
+      "pos": "310, -126.5439453125, 370",
+      "name": "Player2",
+      "spawn": "Southeast Service Road"
+    },
+    {
+      "status": "Active",
+      "pos": "300, -126.5439453125, 60",
+      "name": "Player3",
+      "spawn": "Northeast Parking"
+    },
+    {
+      "status": "Active",
+      "pos": "-300, -125.1875, 60",
+      "name": "Player1",
+      "spawn": "Northwest Walk"
+    }
+  ],
+  "containerReplication": {
+    "clients": [
+      "Player1",
+      "Player2",
+      "Player3",
+      "Player4"
+    ],
+    "looted": true,
+    "promptEnabled": false,
+    "label": "SEARCHED / EMPTY"
+  },
+  "C09AlternateApproaches": [
+    {
+      "offset": "5,3,0",
+      "status": "Success"
+    },
+    {
+      "offset": "-5,3,0",
+      "status": "Success"
+    },
+    {
+      "offset": "0,3,5",
+      "status": "Success"
+    }
+  ]
+}

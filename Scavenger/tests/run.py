@@ -17,18 +17,18 @@ parser.add_argument('--report', type=Path, help='Write current successful-run ev
 args = parser.parse_args()
 files = sorted((ROOT/'Scavenger').rglob('*.luau'))
 subprocess.run([str(Path(args.luau).with_name('luau-compile')), '--null', *map(str, files)], check=True)
-sources = {p.relative_to(ROOT/'Scavenger').as_posix(): p.read_text() for p in files if 'tests' not in p.parts}
+sources = {p.relative_to(ROOT/'Scavenger').as_posix(): p.read_text(encoding='utf-8') for p in files if 'tests' not in p.parts}
 def literal(text):
     delimiter = '='
     while ']'+delimiter+']' in text:
         delimiter += '='
     return '['+delimiter+'[\n'+text+']'+delimiter+']'
 bundle = 'local Sources = {\n'+''.join('['+json.dumps(name)+']='+literal(source)+',\n' for name,source in sources.items())+'}\n'
-bundle += (ROOT/'Scavenger/tests/runtime.luau').read_text()
+bundle += (ROOT/'Scavenger/tests/runtime.luau').read_text(encoding='utf-8')
 with tempfile.TemporaryDirectory(prefix='scavenger-tests-') as temp:
     script = Path(temp)/'tests.luau'
-    script.write_text(bundle)
-    result = subprocess.run([args.luau, str(script)], text=True, capture_output=True)
+    script.write_text(bundle, encoding='utf-8')
+    result = subprocess.run([args.luau, str(script)], text=True, encoding='utf-8', capture_output=True)
     print(result.stdout, end='')
     if result.stderr:
         print(result.stderr, end='')
@@ -44,5 +44,5 @@ if args.report:
         'studio_executed': False, 'live_datastores_executed': False,
         'limitations': ['No real physics, replication, rendering, asset loading, or networking.',
                         'Historical qa-results.json is from the pre-handoff Studio session.']
-    }, indent=2) + '\n')
+    }, indent=2) + '\n', encoding='utf-8')
 print(f'PASS: compiled {len(files)} Luau files. No Studio validation performed.')

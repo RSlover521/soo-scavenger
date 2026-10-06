@@ -129,8 +129,8 @@ def sources():
              'ServerScriptService.Scavenger.Bootstrap': 'Bootstrap.server.luau'}
     for name in ('Service', 'Ledger', 'Profiles'):
         files['ServerScriptService.Scavenger.' + name] = name + '.luau'
-    result = {path: (ROOT / 'Scavenger' / file).read_text() for path, file in files.items()}
-    result.update({p.stem: p.read_text() for p in (ROOT / 'Scavenger/integrations').glob('*.luau')})
+    result = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in files.items()}
+    result.update({p.stem: p.read_text(encoding='utf-8') for p in (ROOT / 'Scavenger/integrations').glob('*.luau')})
     return result
 
 
