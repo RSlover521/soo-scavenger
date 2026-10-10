@@ -1,21 +1,28 @@
 -- ReplicatedStorage.Scavenger.Config: balancing and map coordinates live here.
 local C = {
 	RoundSeconds = 600, IntermissionSeconds = 15, ResultsSeconds = 10,
-	SpawnSafetyDistance = 65, MaxPlayersPerRound = 4, LateJoinCutoff = 60, CarryLimit = 24,
+	SpawnSafetyDistance = 65, MaxPlayersPerRound = 4, LateJoinCutoff = 60,
+	CarryLimit = 24, -- Backpack slots; every scavenged item occupies one slot.
+	DiscardDroppedItems = true, -- false disables manual drops until world drops are implemented.
 	InteractDistance = 10, SearchSeconds = 1.2, ExtractSeconds = 6,
 	DataStoreName = "SOO_Scavenger_v1", LeaseSeconds = 180,
+	Economy = {
+		CurrencyName = "Scavenger Cash", StartingCash = 0,
+		MaxCash = 9007199254740991, -- largest exact integer; reject overflow, never truncate a payout.
+		WeaponPrices = {["AK-47"]=50000, MP5=65000, Sniper=150000},
+	},
 	LobbyPlaceId = 131140113742026,
 	WaitingPosition = Vector3.new(-0.842, 124, 84.499),
 	Items = {
-		copper = {Name="Copper Wire", Value=12, Kind="Valuable"},
-		watch = {Name="Pocket Watch", Value=25, Kind="Valuable"},
-		camera = {Name="Vintage Camera", Value=40, Kind="Valuable"},
-		medal = {Name="Silver Medal", Value=55, Kind="Valuable"},
-		chain = {Name="Gold Chain", Value=85, Kind="Valuable"},
-		trophy = {Name="School Trophy", Value=120, Kind="Valuable"},
-		gem = {Name="Cut Sapphire", Value=180, Kind="Valuable"},
-		bandage = {Name="Field Bandage", Value=8, Kind="Medical", Heal=30},
-		medkit = {Name="First Aid Kit", Value=20, Kind="Medical", Heal=65},
+		copper = {Name="Copper Wire", Value=900, Kind="Valuable"},
+		watch = {Name="Pocket Watch", Value=1600, Kind="Valuable"},
+		camera = {Name="Vintage Camera", Value=3200, Kind="Valuable"},
+		medal = {Name="Silver Medal", Value=4800, Kind="Valuable"},
+		chain = {Name="Gold Chain", Value=7500, Kind="Valuable"},
+		trophy = {Name="School Trophy", Value=12000, Kind="Valuable"},
+		gem = {Name="Cut Sapphire", Value=24000, Kind="Valuable"},
+		bandage = {Name="Field Bandage", Value=300, Kind="Medical", Heal=30},
+		medkit = {Name="First Aid Kit", Value=1800, Kind="Medical", Heal=65},
 	},
 	LootTables = {
 		Perimeter = {Rolls=2, Entries={{"copper",55},{"watch",30},{"camera",15}}},

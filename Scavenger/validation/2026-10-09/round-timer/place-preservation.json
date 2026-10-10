@@ -1,0 +1,9 @@
+{
+  "changed_scripts": [
+    "ServerScriptService.Scavenger.Service"
+  ],
+  "instances_preserved": 1504,
+  "all_non_source_chunks_preserved": true,
+  "before_sha256": "8856d0b83e2bbff0fa1d24ec9743f8ebcf69fba4ef0474696a8947bc38ca0f83",
+  "after_sha256": "248920b20a41b7f58248f892e510ca6ee25a71b77ad4843b4b9f8dcd9cc08b09"
+}

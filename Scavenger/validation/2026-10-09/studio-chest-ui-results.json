@@ -1,0 +1,97 @@
+{
+  "date": "2026-10-09",
+  "studio_id": "ac545c7a-5eca-4411-b022-cb1cbd8ed19c",
+  "place_name": "RSlover521's Place: 10092026_1",
+  "place_id": 134096595082325,
+  "cause": "The open Studio place was running an older automatic-looting client and server; the saved repository place already had manual-looting scripts.",
+  "updated_studio_scripts": [
+    "ReplicatedStorage.Scavenger.Config",
+    "StarterPlayer.StarterPlayerScripts.ScavengerClient",
+    "ServerScriptService.Scavenger.Service",
+    "ServerScriptService.Scavenger.Ledger",
+    "ServerScriptService.Scavenger.Profiles",
+    "ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid",
+    "ServerScriptService.Blaster.Scripts.Blaster.validateShot",
+    "ServerScriptService.FallDmg",
+    "ServerScriptService.Shop.ShopServer",
+    "ServerScriptService.SubPlaceKillTracker",
+    "StarterGui.StatBoard.StatBoardClient",
+    "StarterPlayer.StarterPlayerScripts.ShopClient"
+  ],
+  "additional_fix": "Client window sizes against ScreenGui.AbsoluteSize, accounting for Roblox top-bar and device safe insets.",
+  "checks": [
+    {
+      "name": "Actual E held for 1.6 seconds opens chest UI",
+      "pass": true
+    },
+    {
+      "name": "Opening alone preserves zero carried slots/value",
+      "pass": true
+    },
+    {
+      "name": "Item names, coin values and Take buttons render",
+      "pass": true
+    },
+    {
+      "name": "Click Take collects one Vintage Camera, leaving one chest item",
+      "pass": true,
+      "capacity": "1 / 24 slots",
+      "carried_value": 40
+    },
+    {
+      "name": "Backpack tab shows the carried item and Drop",
+      "pass": true
+    },
+    {
+      "name": "Click Drop removes camera and frees slot/value",
+      "pass": true,
+      "capacity": "0 / 24 slots",
+      "authoritative_carried_value": 0
+    },
+    {
+      "name": "Return to Chest and take remaining item; empty container state",
+      "pass": true,
+      "note": "Exercised in first updated-runtime Play before the sizing-only patch."
+    },
+    {
+      "name": "Close restores LockCenter mouse control",
+      "pass": true
+    },
+    {
+      "name": "Final panel and footer fit usable ScreenGui",
+      "pass": true,
+      "viewport": {
+        "x": 1148,
+        "y": 536
+      },
+      "gui": {
+        "x": 1148,
+        "y": 478
+      },
+      "panel": {
+        "x": 560,
+        "y": 454
+      },
+      "panel_position": {
+        "x": 294,
+        "y": 12
+      }
+    },
+    {
+      "name": "No Scavenger errors in reviewed client LogService history",
+      "pass": true
+    }
+  ],
+  "fixtures": [
+    "One actual Studio client.",
+    "Runtime character teleport to C03 and anchoring, with scriptable camera; anchoring/camera restored before stopping Play."
+  ],
+  "final_studio_mode": "Edit",
+  "published": false,
+  "limitations": [
+    "No fresh real multiplayer or touch hardware validation.",
+    "No live DataStore or teleport validation.",
+    "Unrelated preexisting asset authorization errors remain.",
+    "Open Studio edits are in memory; user should save through their normal workflow."
+  ]
+}

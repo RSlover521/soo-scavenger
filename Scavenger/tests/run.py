@@ -25,6 +25,8 @@ def literal(text):
     return '['+delimiter+'[\n'+text+']'+delimiter+']'
 bundle = 'local Sources = {\n'+''.join('['+json.dumps(name)+']='+literal(source)+',\n' for name,source in sources.items())+'}\n'
 bundle += (ROOT/'Scavenger/tests/runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/economy_runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/client_runtime.luau').read_text(encoding='utf-8')
 with tempfile.TemporaryDirectory(prefix='scavenger-tests-') as temp:
     script = Path(temp)/'tests.luau'
     script.write_text(bundle, encoding='utf-8')

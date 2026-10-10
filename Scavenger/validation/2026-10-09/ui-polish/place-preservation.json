@@ -1,0 +1,15 @@
+{
+  "before_sha256": "260ef93180c52e576bb1633795a179335d519bda670e498ebcc48c112f8eaffc",
+  "after_sha256": "1a642a245d078437b3cf16eb1d7b4216e8ef535b0d663250ed26a3053e270872",
+  "changed_script_paths": [
+    "ServerScriptService.Scavenger.Service",
+    "ServerScriptService.Shop.ShopServer",
+    "StarterPlayer.StarterPlayerScripts.ScavengerClient",
+    "StarterPlayer.StarterPlayerScripts.ShopClient"
+  ],
+  "mapped_scripts_match": 15,
+  "instances_preserved": 1504,
+  "non_source_chunks_preserved_byte_for_byte": 2714,
+  "hierarchy_and_header_preserved": true,
+  "studio_executed": false
+}

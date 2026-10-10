@@ -1,0 +1,17 @@
+{
+  "before_place_sha256": "999ad8b75977d58325182c55caecbf2b2b2a5fe3e78f6f98fffd3315a9cd25f7",
+  "after_place_sha256": "8856d0b83e2bbff0fa1d24ec9743f8ebcf69fba4ef0474696a8947bc38ca0f83",
+  "instances_preserved": 1504,
+  "non_source_chunks_preserved_byte_for_byte": 2714,
+  "exported_scripts_matching": 15,
+  "changed_runtime_scripts": [
+    "ReplicatedStorage.Scavenger.Config",
+    "StarterPlayer.StarterPlayerScripts.ScavengerClient",
+    "ServerScriptService.Scavenger.Service",
+    "ServerScriptService.Scavenger.Ledger"
+  ],
+  "preexisting_place_changes_preserved": true,
+  "studio_modified": true,
+  "published": false,
+  "studio_followup_report": "studio-chest-ui-results.json"
+}

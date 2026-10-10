@@ -1,6 +1,145 @@
 # Scavenger verification
 
-## Local Studio results - 2026-10-05 (current)
+## SOO 2 UI polish — latest validation
+
+Read [the UI polish validation and manual checklist](validation/2026-10-09/ui-polish/README.md)
+for the current revision. It records 206 passing deterministic checks, compilation
+of 20 Luau files, additive remote response contracts, preservation evidence and
+the required fresh Studio desktop/mobile/multiplayer/Classic checks. No fresh
+Studio or published-service validation was performed for this UI revision. Older
+Studio results below apply to their documented source versions.
+
+## Independent economy — 2026-10-09
+
+Current deterministic evidence: `validation/2026-10-09/economy/automated-results.json`.
+All 162 checks pass and 20 Luau files compile; all 15 mapped sources match the root place.
+See [ECONOMY.md](ECONOMY.md) for prices, assumptions and migration. The current
+tests cover both gamemodes and shop clients in addition to server/profile paths.
+The saved root RBXL is synchronized; the open Studio Edit window is older.
+No fresh engine Play or live DataStore test is claimed for this economy revision.
+
+```sh
+python Scavenger/tests/run.py --luau /path/to/luau --report Scavenger/validation/2026-10-09/economy/automated-results.json
+python Scavenger/tools/sync_place.py
+```
+
+Fresh validation checklist (supersedes old Coins/sale instructions below):
+
+1. Reopen root RBXL. A new Studio session starts with 0 Scavenger Cash and free
+   Deagle. The shop shows AK-47 50,000, MP5 65,000 and Sniper 150,000. Check both
+   balance counters, chest/backpack values, compact phone layout and trader sign.
+2. Take Copper Wire (900), another valuable and medicine. Drop the valuable and
+   consume the medicine after damage. Extraction should immediately pay 900 once;
+   Y/Sell must not pay again. Classic Coins must remain untouched. Check extraction
+   cancellation, death-bag recovery and full 24-slot capacity with multiple clients.
+3. In an isolated session, give a server state sufficient cash, publish its display
+   and purchase each weapon. Rapid repeated/invalid names and insufficient balance
+   must cause no debit/delivery. Delete a template temporarily in Play to test
+   failed delivery. Check cash, owned buttons and exactly one restored weapon after
+   death/round transition. Fixtures are disposable; never alter production cash.
+4. Retest timer survival: cash is paid once for remaining loot. Death/disconnect
+   gives no reward. Check the existing empty-battlefield timer behavior.
+5. In a private published test experience using a separate disposable DataStore,
+   seed a v1 profile with Coins, secured counts and an unrelated field. Confirm
+   migration adds cash=0 without changing those fields; sale credits only new cash.
+   Purchase, extract, leave immediately and reconnect: cash and ownership restore.
+   Test concurrent servers/leases, failures, save serialization and shutdown.
+6. Use a Classic test place with the shared shop integrations: original 75/125/225
+   prices, 25-Coins kill reward and round reset remain; ScavengerCash never changes.
+7. Play full rounds with 1, 2 and 4 players. Record route duration, items carried,
+   medicine consumed, extraction rate and earnings. Compare ordinary vs upstairs
+   runs and time to each weapon against ECONOMY.md; tune Config using observations.
+
+Before rollout, deploy all economy sources together and drain older Scavenger
+servers. Their v1 writer would drop new fields; do not roll back to that writer.
+Studio intentionally does not persist across Play sessions; use private published
+test servers for persistence claims. Historical results below belong to earlier
+revisions and are not evidence for the new economy.
+
+## Empty battlefield timer — 2026-10-09
+
+The latest regression report is
+`validation/2026-10-09/round-timer/automated-results.json`: 132 passing checks,
+19 compiled Luau files. Existing gameplay tests still pass; new tests exercise
+immediate completion on last death/disconnect, partial/final extraction and
+disconnect, character reset, repeated/simultaneous callbacks, normal timeout,
+timeout/death contention, stale dead Active status, initial deployment gating,
+save failure, observer updates and client timer text. Results shows 0:00; its
+configured pause and the following Intermission/round reset are preserved.
+
+The saved root RBXL is synchronized. Fresh Studio gameplay and multiplayer
+validation remain pending for this fix; the open published-place Edit window
+was only read and still contains its pre-fix Service. Reopen the root file.
+See `validation/2026-10-09/round-timer/README.md` for inspection findings and the
+manual checklist. Earlier reports below describe earlier revisions.
+
+## Manual loot and backpack overhaul — 2026-10-09
+
+Follow-up: the missing chest window was reproduced as a version mismatch in the
+open Studio place. After updating its scripts with user authorization, fresh
+single-client Play confirmed E-hold opening, selective Take, Backpack/Chest tab
+switching, individual Drop, empty chest state and mouse restoration. Actual
+rendering exposed footer clipping; sizing now uses ScreenGui.AbsoluteSize rather
+than camera viewport size. Final Play confirmed that the whole window/footer fits.
+See `validation/2026-10-09/studio-chest-ui-results.json`. These tests used temporary
+teleport/anchor/camera fixtures. Real multiplayer and touch tests remain pending.
+
+Current sources and the root RBXL implement manual chest selection, individual
+backpack drops, shared chest snapshots and server-enforced slots. The automated
+report is `validation/2026-10-09/automated-results.json`. These tests run the real
+Service/Ledger and Client code against deterministic doubles. Client checks cover
+callbacks, UI contents, disabled actions, cursor restoration and authored viewport
+sizes; they do **not** prove engine rendering, touch behavior or real replication.
+The automated report is separate from the single-client Studio results above.
+No fresh real multiplayer or published-service test was performed for this change.
+The older Studio evidence below describes the previous automatic looting behavior.
+
+Settings remain in `Config.luau`: `CarryLimit=24` (one item per slot),
+`InteractDistance=10` studs, and `DiscardDroppedItems=true`. Setting discard to
+false disables manual dropping; physical world drops are a future extension.
+Existing recoverable death bags still use their original recovery prompt and
+respect available capacity. Secured stash/profile counts are unchanged.
+
+Fresh Studio checklist for this revision:
+
+1. Open the **root saved place** in a fresh Studio session, or use the updated
+   `RSlover521's Place: 10092026_1` Edit session. That open Studio place was updated
+   with authorization during the UI follow-up; it has not been published.
+2. Hold E at a chest/medical case. Its contents should appear with names, per-item
+   values and Take actions; backpack usage must remain unchanged until Take.
+   Take one duplicate item and confirm the other remains. Close/reopen; inspect
+   an empty chest and an empty backpack. V or the Bag button opens the backpack.
+3. In a disposable Play session, temporarily set the required Config table's
+   CarryLimit to 2 before the round begins. Take two items; Take should display
+   Full. Open the Backpack tab, drop one item, then return to the Chest tab and
+   take another. Confirm carried value/slots update and no world object appears.
+4. With two actual clients at the same chest, take different items and then
+   attempt the same remaining item simultaneously. Both lists must update and
+   the item must belong to only one backpack. With one slot left, rapidly
+   request two items; capacity must remain at the configured limit.
+5. Walk away from an open chest: its view should close, and stale requests should
+   fail. Die/extract/end the round with a view open; item actions must stop.
+   Next round refills containers and invalidates old item/container identifiers.
+6. Drop a valuable before extraction. Complete the existing six-second extraction
+   and sale; reward must include only carried items. Retest damage/movement
+   cancellation, timer survival, death-bag partial recovery, shop purchases and
+   retained weapon loadouts.
+7. Test desktop, portrait and short landscape phone simulation: lists scroll,
+   Take/Drop stay reachable, compact mode retains capacity and carried value,
+   closing restores the cursor, and opening/closing the existing shop remains
+   usable. Actual touch hardware is still needed for a touch claim.
+
+Reproduce the current automated evidence with Luau 0.722:
+
+```sh
+python Scavenger/tests/run.py --luau /path/to/luau --report Scavenger/validation/2026-10-09/automated-results.json
+python Scavenger/tools/sync_place.py
+```
+
+If the host blocks temporary-directory writes, set TEMP and TMP to an empty,
+writable scratch directory inside the workspace before running the test runner.
+
+## Local Studio results - 2026-10-05 (historical)
 
 Base revision: `54f8aae`. Tests below ran against that cloud implementation;
 the Waiting-attribute fix was made afterward and verified by the automated
@@ -118,8 +257,8 @@ version, resolve that explicitly rather than bypassing these checks.
    clear route into school. Verify all 14 containers and both extraction zones
    are reachable. Static preservation proves placement was retained, not that
    current Studio physics/pathfinding works.
-3. Hold E on a chest; check unsecured inventory, visible open/empty state and
-   inability to search again. Use V/touch Bag; damage yourself, then use J/touch
+3. Hold E on a chest; check manual selection, per-item Take and visible open/empty
+   state without automatic collection. Use V/touch Bag; damage yourself, then use J/touch
    Heal on a medical item. Confirm closing the bag restores mouse control and
    using the shop while the bag is open does not trap the cursor. Test mobile UI.
 4. Enter either green exit and press E. Moving outside its 16-by-16 pad or taking
@@ -145,13 +284,14 @@ version, resolve that explicitly rather than bypassing these checks.
 
 ### Optional destructive single-client harness
 
-In a **dedicated one-client Studio Play session**, first loot C03 using the real E
-prompt. While still Active, paste `GameplayQA.server.luau` into the **server**
+In a **dedicated one-client Studio Play session**, first inspect C03 using the real E
+prompt and manually take every item. While still Active and near C03, paste `GameplayQA.server.luau` into the **server**
 Command Bar (or a temporary server Script). It moves/kills the player, alters
 rounds, and simulates eligibility for recovery. Do not run in a live server.
 It resets QAComplete/QAError first, records results in ReplicatedStorage.Scavenger
 attributes, and now waits for delayed shop callbacks. Stop Play afterward. This
-harness still does not replace the real shop-purchase and multi-client passes.
+harness uses a one-copper fixture for its timer check and still does not replace
+the real manual-selection, shop-purchase and multi-client passes.
 
 ## Published persistence pass
 

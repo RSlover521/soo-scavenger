@@ -2,6 +2,9 @@ local SCAVENGER = game:GetService("ReplicatedStorage"):GetAttribute("GameMode") 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local scavengerService = SCAVENGER and require(ServerScriptService.Scavenger.Service)
+local scavengerConfig = SCAVENGER and require(ReplicatedStorage.Scavenger.Config)
+local balanceAttribute = SCAVENGER and "ScavengerCash" or "Coins"
 
 -- Remotes and events
 local shopRemotes = ReplicatedStorage.Shop
@@ -62,6 +65,28 @@ local WEAPON_CATALOG = {
 local playerPurchases = {} -- [Player] = { [weaponName] = true }
 local roundActive = false
 local syncTimes = {}
+local function purchasesFor(player)
+	if SCAVENGER then
+		local s=scavengerService.States[player]
+		return s and s.OwnedWeapons
+	end
+	return playerPurchases[player]
+end
+local function priceFor(weapon)
+	if SCAVENGER then return assert(scavengerConfig.Economy.WeaponPrices[weapon.name],"Missing Scavenger weapon price") end
+	return weapon.price
+end
+local function statsFor(weapon)
+	if not SCAVENGER then return weapon.statsText end
+	local template=weaponTemplates:FindFirstChild(weapon.name)
+	if not template then return weapon.statsText end
+	local damage=template:GetAttribute("damage")
+	local rate=template:GetAttribute("rateOfFire")
+	local rays=template:GetAttribute("raysPerShot")
+	local magazine=template:GetAttribute("magazineSize")
+	if not damage or not rate or not rays or not magazine then return weapon.statsText end
+	return string.format("DMG: %g x %d | RPM: %g | Mag: %d",damage,rays,rate,magazine)
+end
 
 local function getWeaponDef(weaponName)
 	for _, def in ipairs(WEAPON_CATALOG) do
@@ -78,26 +103,27 @@ local function sendCatalog(player)
 	for _, weapon in ipairs(WEAPON_CATALOG) do
 		table.insert(catalog, {
 			name = weapon.name,
-			price = weapon.price,
+			price = priceFor(weapon),
 			icon = weapon.icon,
 			description = weapon.description,
-			statsText = weapon.statsText,
+			statsText = statsFor(weapon),
 			mirrorImage = weapon.mirrorImage -- Adds the flag to the shop data
 		})
 	end
 	sendCatalogRemote:FireClient(player, catalog)
 end
 
-local function sendShopUpdate(player)
-	local coins = player:GetAttribute("Coins") or 0
+local function sendShopUpdate(player,result)
+	local s=SCAVENGER and scavengerService.States[player]
+	local coins = SCAVENGER and (s and s.ScavengerCash or 0) or (player:GetAttribute("Coins") or 0)
 	local owned = {}
-	local purchases = playerPurchases[player]
+	local purchases = purchasesFor(player)
 	if purchases then
 		for weaponName in pairs(purchases) do
 			table.insert(owned, weaponName)
 		end
 	end
-	updateShopRemote:FireClient(player, coins, owned)
+	updateShopRemote:FireClient(player, coins, owned, result)
 end
 
 local function resetPlayer(player)
@@ -154,14 +180,18 @@ roundPhaseEvent.Event:Connect(function(phase)
 end)
 
 -- Handle purchase requests
-buyWeaponRemote.OnServerEvent:Connect(function(player, weaponName)
+buyWeaponRemote.OnServerEvent:Connect(function(player, weaponName, requestId)
+	if SCAVENGER then
+		local ok,message
+		if typeof(weaponName)~="string" or not getWeaponDef(weaponName) then
+			ok=false;message="That weapon is unavailable."
+		else ok,message=scavengerService.TryPurchase(player,weaponName,giveWeaponToPlayer) end
+		-- Always refresh ownership after commit, independently of attribute replication.
+		sendShopUpdate(player,{Id=type(requestId)=="string" and #requestId<=64 and requestId or nil,Ok=ok==true,Message=message})
+		return
+	end
 	if typeof(weaponName) ~= "string" then return end
 	if not roundActive and not SCAVENGER then return end
-	if SCAVENGER then
-		if not player:GetAttribute("ScavengerDataReady") then return end
-		local hum=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		if not hum or hum.Health<=0 then return end
-	end
 
 	local weaponDef = getWeaponDef(weaponName)
 	if not weaponDef then return end
@@ -188,7 +218,7 @@ local function onCharacterAdded(player, character)
 	if not roundActive and not SCAVENGER then return end
 	if not SCAVENGER and (not player.Team or player.Neutral) then return end
 
-	local purchases = playerPurchases[player]
+	local purchases = purchasesFor(player)
 	if not purchases then return end
 
 	task.delay(0.5, function()
@@ -210,7 +240,7 @@ local function onPlayerAdded(player)
 	if playerPurchases[player] then return end
 	playerPurchases[player] = {}
 	if not SCAVENGER then player:SetAttribute("Coins", STARTING_COINS) end
-	player:GetAttributeChangedSignal("Coins"):Connect(function() sendShopUpdate(player) end)
+	player:GetAttributeChangedSignal(balanceAttribute):Connect(function() sendShopUpdate(player) end)
 
 	player.CharacterAdded:Connect(function(character)
 		onCharacterAdded(player, character)

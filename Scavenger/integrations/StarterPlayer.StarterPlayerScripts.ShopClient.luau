@@ -2,6 +2,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local SCAVENGER=ReplicatedStorage:GetAttribute("GameMode")=="Scavenger"
+local currency=SCAVENGER and require(ReplicatedStorage:WaitForChild("Scavenger").Config).Economy.CurrencyName or "coins"
 
 local player = Players.LocalPlayer
 local shopRemotes = ReplicatedStorage.Shop
@@ -14,6 +16,8 @@ local WEAPON_CATALOG = {}
 
 local currentCoins = 0
 local ownedWeapons = {}
+local catalogLoaded=false;local balanceLoaded=false;local pendingPurchase;local requestSerial=0
+local connectingSince=os.clock();local feedbackUntil=0
 
 -- Colors
 local BG_COLOR = Color3.fromRGB(25, 25, 30)
@@ -87,7 +91,7 @@ titleLabel.Size = UDim2.new(0.5, -10, 1, 0)
 titleLabel.Position = UDim2.new(0, 20, 0, 0)
 titleLabel.TextScaled = true
 titleLabel.BackgroundTransparency = 1
-titleLabel.Text = "WEAPON SHOP"
+titleLabel.Text = SCAVENGER and "SCAVENGER SHOP" or "WEAPON SHOP"
 titleLabel.Font = Enum.Font.Oswald
 titleLabel.TextSize = 22
 titleLabel.TextColor3 = TEXT_COLOR
@@ -123,6 +127,7 @@ coinsLabel.BackgroundTransparency = 1
 coinsLabel.Text = "0"
 coinsLabel.Font = Enum.Font.Oswald
 coinsLabel.TextSize = 18
+if SCAVENGER then coinsLabel.TextScaled=true;coinsLabel.TextWrapped=true end
 coinsLabel.TextColor3 = PRICE_COLOR
 coinsLabel.TextXAlignment = Enum.TextXAlignment.Right
 coinsLabel.Parent = coinsFrame
@@ -204,6 +209,7 @@ coinsCounter.AnchorPoint = Vector2.new(1, 0)
 
 local coinsCounterSizeConstraint = Instance.new("UISizeConstraint")
 coinsCounterSizeConstraint.MaxSize = Vector2.new(160, 40)
+if SCAVENGER then coinsCounterSizeConstraint.MaxSize=Vector2.new(250,40);coinsCounter.Size=UDim2.new(0.5,0,0,40) end
 coinsCounterSizeConstraint.Parent = coinsCounter
 coinsCounter.BackgroundTransparency=1
 coinsCounter.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -226,7 +232,7 @@ coinsCounterLabel.Name = "CoinsLabel"
 coinsCounterLabel.Size = UDim2.new(1, -35, 1, 0)
 coinsCounterLabel.Position = UDim2.new(0, 30, 0, 0)
 coinsCounterLabel.BackgroundTransparency = 1
-coinsCounterLabel.Text = "0 coins"
+coinsCounterLabel.Text = "0 "..currency
 coinsCounterLabel.Font = Enum.Font.Oswald
 coinsCounterLabel.TextSize = 32
 coinsCounterLabel.TextScaled=true
@@ -241,6 +247,48 @@ coinsCounterLabel.Parent = coinsCounter
 -- =====================================================================
 
 local buyButtons = {}
+local shopFeedback=Instance.new("TextLabel");shopFeedback.Name="Feedback";shopFeedback.Parent=shopFrame;shopFeedback.Visible=SCAVENGER
+shopFeedback.BackgroundTransparency=1;shopFeedback.TextWrapped=true;shopFeedback.Font=Enum.Font.GothamMedium;shopFeedback.TextSize=14
+shopFeedback.TextColor3=PRICE_COLOR;shopFeedback.Text="Loading weapons and Scavenger Cash…"
+shopFeedback.Position=UDim2.new(0,16,1,-60);shopFeedback.Size=UDim2.new(1,-32,0,52)
+local function defaultFeedback()
+	if not catalogLoaded or not balanceLoaded then return "Loading weapons and Scavenger Cash…" end
+	if #WEAPON_CATALOG==0 then return "No weapons available. Close and reopen the shop to refresh." end
+	if not player:GetAttribute("ScavengerDataReady") then return "Loading your Scavenger profile. Purchases will be available shortly." end
+	return "Scavenger weapons stay owned across rounds and rejoins."
+end
+
+if SCAVENGER then
+	BG_COLOR=Color3.fromRGB(20,29,32);CARD_COLOR=Color3.fromRGB(29,42,45);ACCENT_COLOR=Color3.fromRGB(43,64,63)
+	TEXT_COLOR=Color3.fromRGB(236,240,224);PRICE_COLOR=Color3.fromRGB(255,196,94);OWNED_COLOR=Color3.fromRGB(124,231,175);CANT_AFFORD_COLOR=Color3.fromRGB(60,72,74)
+	screenGui.IgnoreGuiInset=false;toggleGui.IgnoreGuiInset=false
+	toggleGui.DisplayOrder=16 -- The shop control sits over the summary panel (order 15).
+	shopFrame.BackgroundColor3=BG_COLOR;shopFrame.BorderSizePixel=0;shopCorner.CornerRadius=UDim.new(0,8)
+	shopStroke.Color=ACCENT_COLOR;titleBar.BackgroundColor3=BG_COLOR
+	titleBar.Size=UDim2.new(1,0,0,92);titleLabel.Size=UDim2.new(1,-80,0,32);titleLabel.Position=UDim2.fromOffset(16,8)
+	titleLabel.Font=Enum.Font.GothamBold;titleLabel.TextScaled=false;titleLabel.TextSize=18;titleLabel.TextColor3=OWNED_COLOR
+	coinsFrame.Position=UDim2.fromOffset(16,46);coinsFrame.AnchorPoint=Vector2.new(0,0);coinsFrame.Size=UDim2.new(1,-32,0,40);coinsFrame.BackgroundColor3=ACCENT_COLOR
+	coinsIcon.Visible=false;coinsLabel.Position=UDim2.fromOffset(8,0);coinsLabel.Size=UDim2.new(1,-16,1,0)
+	coinsLabel.Font=Enum.Font.GothamMedium;coinsLabel.TextScaled=false;coinsLabel.TextSize=15;coinsLabel.Text="Loading Scavenger Cash…";coinsLabel.TextXAlignment=Enum.TextXAlignment.Left
+	closeButton.Position=UDim2.new(1,-60,0,4);closeButton.Size=UDim2.fromOffset(44,44);closeButton.BackgroundColor3=ACCENT_COLOR;closeCorner.CornerRadius=UDim.new(0,6)
+	closeButton.Modal=true
+	closeButton.Font=Enum.Font.GothamBold;closeButton.TextScaled=false;closeButton.TextSize=16
+	scrollFrame.Position=UDim2.fromOffset(16,98);scrollFrame.Size=UDim2.new(1,-32,1,-164);scrollFrame.ScrollBarImageColor3=OWNED_COLOR;listLayout.Padding=UDim.new(0,8)
+	shopSizeConstraint.MaxSize=Vector2.new(560,560)
+	toggleSizeConstraint.MaxSize=Vector2.new(144,44);toggleButton.Size=UDim2.fromOffset(144,44);toggleButton.Position=UDim2.new(1,-12,0,12);toggleButton.AnchorPoint=Vector2.new(1,0)
+	toggleButton.BackgroundTransparency=0;toggleButton.BackgroundColor3=ACCENT_COLOR;toggleButton.Font=Enum.Font.GothamBold;toggleButton.TextScaled=false;toggleButton.TextSize=14;toggleButton.TextStrokeTransparency=1;toggleCorner.CornerRadius=UDim.new(0,6)
+	-- Cash is already visible in the Scavenger summary and in the shop header.
+	coinsCounter.Visible=false
+	local function inventoryVisibility() toggleButton.Visible=not player.PlayerGui:GetAttribute("ScavengerInventoryOpen") end
+	inventoryVisibility();player.PlayerGui:GetAttributeChangedSignal("ScavengerInventoryOpen"):Connect(inventoryVisibility)
+	local function resizeShop()
+		local view=screenGui.AbsoluteSize;if view.X<=0 or view.Y<=0 then return end
+		shopFrame.Size=UDim2.fromOffset(math.min(560,view.X-24),math.min(560,view.Y-12))
+		local summaryWidth=math.min(292,view.X-24)
+		toggleButton.Position=UDim2.fromOffset(12+summaryWidth/2+4,188);toggleButton.AnchorPoint=Vector2.new(0,0);toggleButton.Size=UDim2.fromOffset(summaryWidth/2-16,44)
+	end
+	resizeShop();screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeShop)
+end
 
 local updateBuyButtons
 local function buildCards(catalog)
@@ -303,6 +351,7 @@ local function buildCards(catalog)
 		statsLabel.Text = weapon.statsText or ""
 		statsLabel.Font = Enum.Font.SourceSans
 		statsLabel.TextSize = 14
+		if SCAVENGER then statsLabel.TextScaled=true end
 		statsLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
 		statsLabel.TextXAlignment = Enum.TextXAlignment.Left
 		statsLabel.Parent = card
@@ -324,7 +373,7 @@ local function buildCards(catalog)
 		priceLabel.Size = UDim2.new(1, -120, 0, 18)
 		priceLabel.Position = UDim2.new(0, 90, 0, 74)
 		priceLabel.BackgroundTransparency = 1
-		priceLabel.Text = string.format("Price: %d coins", weapon.price)
+		priceLabel.Text = string.format("Price: %d %s", weapon.price,currency)
 		priceLabel.Font = Enum.Font.Oswald
 		priceLabel.TextSize = 14
 		priceLabel.TextScaled=true
@@ -349,11 +398,28 @@ local function buildCards(catalog)
 		local buyCorner = Instance.new("UICorner")
 		buyCorner.CornerRadius = UDim.new(0, 0)
 		buyCorner.Parent = buyButton
+		if SCAVENGER then
+			card.Size=UDim2.new(1,-8,0,160);card.BorderSizePixel=0;cardCorner.CornerRadius=UDim.new(0,6)
+			icon.Size=UDim2.fromOffset(48,48);icon.Position=UDim2.fromOffset(12,12);icon.AnchorPoint=Vector2.new(0,0)
+			nameLabel.Position=UDim2.fromOffset(76,8);nameLabel.Size=UDim2.new(1,-88,0,24);nameLabel.Font=Enum.Font.GothamBold;nameLabel.TextScaled=false;nameLabel.TextSize=16
+			statsLabel.Position=UDim2.fromOffset(76,34);statsLabel.Size=UDim2.new(1,-88,0,38);statsLabel.Font=Enum.Font.GothamMedium;statsLabel.TextScaled=false;statsLabel.TextWrapped=true;statsLabel.TextSize=13
+			descLabel.Position=UDim2.fromOffset(12,74);descLabel.Size=UDim2.new(1,-24,0,26);descLabel.Font=Enum.Font.GothamMedium;descLabel.TextWrapped=true;descLabel.TextSize=13
+			priceLabel.Position=UDim2.fromOffset(12,106);priceLabel.Size=UDim2.new(1,-124,0,44);priceLabel.Font=Enum.Font.GothamMedium;priceLabel.TextScaled=false;priceLabel.TextWrapped=true;priceLabel.TextSize=13
+			buyButton.Position=UDim2.new(1,-12,0,106);buyButton.AnchorPoint=Vector2.new(1,0);buyButton.Size=UDim2.fromOffset(96,44);buyButton.Font=Enum.Font.GothamBold;buyButton.TextScaled=false;buyButton.TextWrapped=true;buyButton.TextSize=13;buyButton.BorderSizePixel=0;buyCorner.CornerRadius=UDim.new(0,6)
+		end
 
 		buyButtons[weapon.name] = buyButton
 
 		-- Buy button click handler
-		buyButton.MouseButton1Click:Connect(function()
+		local buySignal=SCAVENGER and buyButton.Activated or buyButton.MouseButton1Click
+		buySignal:Connect(function()
+			if SCAVENGER then
+				if pendingPurchase or not catalogLoaded or not balanceLoaded or not player:GetAttribute("ScavengerDataReady") then return end
+				if ownedWeapons[weapon.name] or currentCoins<weapon.price then return end
+				requestSerial+=1;pendingPurchase={Id="shop:"..requestSerial,Until=os.clock()+5,Name=weapon.name}
+				shopFeedback.Text="Purchasing "..weapon.name.."…";shopFeedback.TextColor3=PRICE_COLOR;updateBuyButtons()
+				buyWeaponRemote:FireServer(weapon.name,pendingPurchase.Id);return
+			end
 			buyWeaponRemote:FireServer(weapon.name)
 		end)
 	end
@@ -373,19 +439,25 @@ updateBuyButtons = function()
 
 		local isOwned = ownedWeapons[weapon.name] ~= nil
 		local canAfford = currentCoins >= weapon.price
+		if SCAVENGER then btn.TextColor3=TEXT_COLOR end
 
-		if isOwned then
+		if SCAVENGER and pendingPurchase then
+			btn.Text=pendingPurchase.Name==weapon.name and "Buying…" or "Wait…";btn.BackgroundColor3=CANT_AFFORD_COLOR;btn.Active=false;btn.AutoButtonColor=false
+		elseif SCAVENGER and (not balanceLoaded or not player:GetAttribute("ScavengerDataReady")) then
+			btn.Text="Loading…";btn.BackgroundColor3=CANT_AFFORD_COLOR;btn.Active=false;btn.AutoButtonColor=false
+		elseif isOwned then
 			btn.Text = "Owned"
 			btn.BackgroundColor3 = OWNED_COLOR
 			btn.Active = false
 			btn.AutoButtonColor = false
+			if SCAVENGER then btn.TextColor3=BG_COLOR end
 		elseif canAfford then
 			btn.Text = "Buy"
 			btn.BackgroundColor3 = ACCENT_COLOR
 			btn.Active = true
 			btn.AutoButtonColor = true
 		else
-			btn.Text = "Buy"
+			btn.Text = SCAVENGER and "Need Cash" or "Buy"
 			btn.BackgroundColor3 = CANT_AFFORD_COLOR
 			btn.Active = false
 			btn.AutoButtonColor = false
@@ -397,10 +469,12 @@ local mouseUnlockConnection = nil
 local hiddenGuis = {}
 
 local function setShopVisible(visible)
+	if SCAVENGER and shopFrame.Visible==visible then return end
 	shopFrame.Visible = visible
 	local playerGui = player:FindFirstChild("PlayerGui")
 
 	if visible then
+		if SCAVENGER then sendCatalogRemote:FireServer() end
 		-- Hide all other ScreenGuis while shop is open
 		if playerGui then
 			for _, gui in ipairs(playerGui:GetChildren()) do
@@ -449,29 +523,53 @@ end
 
 -- Receive catalog from server
 sendCatalogRemote.OnClientEvent:Connect(function(catalog)
+	catalogLoaded=true
 	buildCards(catalog)
+	if SCAVENGER and not pendingPurchase and os.clock()>=feedbackUntil then shopFeedback.Text=defaultFeedback() end
 end)
 
 -- Update from server
-updateShopRemote.OnClientEvent:Connect(function(coins, owned)
+updateShopRemote.OnClientEvent:Connect(function(coins, owned,result)
+	balanceLoaded=true
 	currentCoins = coins
 	ownedWeapons = {}
 	for _, weaponName in ipairs(owned) do
 		ownedWeapons[weaponName] = true
 	end
 
-	coinsLabel.Text = tostring(coins)
-	coinsCounterLabel.Text = tostring(coins) .. " coins"
+	coinsLabel.Text = tostring(coins)..(SCAVENGER and " "..currency or "")
+	coinsCounterLabel.Text = tostring(coins) .. " "..currency
+	if SCAVENGER then
+		if pendingPurchase and result and result.Id==pendingPurchase.Id then
+			pendingPurchase=nil;shopFeedback.Text=result.Message or "Purchase could not be completed.";shopFeedback.TextColor3=result.Ok and OWNED_COLOR or Color3.fromRGB(255,151,140)
+			feedbackUntil=os.clock()+7
+		elseif not pendingPurchase and not result and os.clock()>=feedbackUntil then shopFeedback.Text=defaultFeedback();shopFeedback.TextColor3=OWNED_COLOR end
+	end
 	updateBuyButtons()
 end)
 
+if SCAVENGER then
+	player:GetAttributeChangedSignal("ScavengerDataReady"):Connect(function()
+		updateBuyButtons();if not pendingPurchase and os.clock()>=feedbackUntil then shopFeedback.Text=defaultFeedback() end
+	end)
+	RunService.RenderStepped:Connect(function()
+		if (not catalogLoaded or not balanceLoaded) and os.clock()-connectingSince>8 then shopFeedback.Text="Shop connection delayed. Close and reopen to refresh." end
+		if pendingPurchase and os.clock()>=pendingPurchase.Until then
+			pendingPurchase=nil;shopFeedback.Text="Server response delayed. Refreshing cash and ownership; check before retrying.";shopFeedback.TextColor3=Color3.fromRGB(255,151,140);updateBuyButtons();sendCatalogRemote:FireServer()
+			feedbackUntil=os.clock()+7
+		end
+	end)
+end
+
 -- Toggle button click
-toggleButton.MouseButton1Click:Connect(function()
+local toggleSignal=SCAVENGER and toggleButton.Activated or toggleButton.MouseButton1Click
+toggleSignal:Connect(function()
 	setShopVisible(not shopFrame.Visible)
 end)
 
 -- Close button click
-closeButton.MouseButton1Click:Connect(function()
+local closeSignal=SCAVENGER and closeButton.Activated or closeButton.MouseButton1Click
+closeSignal:Connect(function()
 	setShopVisible(false)
 end)
 

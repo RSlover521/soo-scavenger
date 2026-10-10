@@ -1,0 +1,20 @@
+{
+  "place": "SOO Scavenger.rbxl",
+  "before_sha256": "248920b20a41b7f58248f892e510ca6ee25a71b77ad4843b4b9f8dcd9cc08b09",
+  "after_sha256": "260ef93180c52e576bb1633795a179335d519bda670e498ebcc48c112f8eaffc",
+  "instances_preserved": 1504,
+  "hierarchy_unchanged": true,
+  "non_source_chunks_byte_identical": true,
+  "non_source_chunk_count": 2714,
+  "changed_scripts": [
+    "ReplicatedStorage.Scavenger.Config",
+    "ServerScriptService.Scavenger.Ledger",
+    "ServerScriptService.Scavenger.Profiles",
+    "ServerScriptService.Scavenger.Service",
+    "ServerScriptService.Shop.ShopServer",
+    "StarterPlayer.StarterPlayerScripts.ScavengerClient",
+    "StarterPlayer.StarterPlayerScripts.ShopClient"
+  ],
+  "mapped_scripts": 15,
+  "preexisting_local_changes_preserved": true
+}

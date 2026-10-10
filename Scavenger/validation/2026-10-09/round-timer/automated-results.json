@@ -1,0 +1,562 @@
+{
+  "environment": "Luau CLI 0.722; deterministic Roblox API test doubles",
+  "generated_at_utc": "2026-10-09T20:32:05.368515+00:00",
+  "compiled_luau_files": 19,
+  "checks": [
+    {
+      "name": "round starts",
+      "pass": true
+    },
+    {
+      "name": "four distinct starts with a fifth player waiting",
+      "pass": true
+    },
+    {
+      "name": "active round cannot reset loot or participation",
+      "pass": true
+    },
+    {
+      "name": "opening chest displays loot without awarding any items",
+      "pass": true
+    },
+    {
+      "name": "duplicate definitions have unique instance IDs and authoritative display values",
+      "pass": true
+    },
+    {
+      "name": "another player can inspect the same shared chest",
+      "pass": true
+    },
+    {
+      "name": "selected item alone transfers and unselected item remains",
+      "pass": true
+    },
+    {
+      "name": "all chest viewers receive the remaining shared contents",
+      "pass": true
+    },
+    {
+      "name": "another player cannot replay the claimed instance",
+      "pass": true
+    },
+    {
+      "name": "remaining instance can be taken by another player",
+      "pass": true
+    },
+    {
+      "name": "empty chest is inspectable and cannot duplicate items",
+      "pass": true
+    },
+    {
+      "name": "distant chest rejected",
+      "pass": true
+    },
+    {
+      "name": "full backpack can inspect a chest",
+      "pass": true
+    },
+    {
+      "name": "capacity rejection leaves item inside chest",
+      "pass": true
+    },
+    {
+      "name": "cross-player drop cannot remove another inventory item",
+      "pass": true
+    },
+    {
+      "name": "drop immediately frees exactly one slot",
+      "pass": true
+    },
+    {
+      "name": "discard replay and arbitrary item IDs are rejected",
+      "pass": true
+    },
+    {
+      "name": "simultaneous requests for last slot cannot exceed capacity",
+      "pass": true
+    },
+    {
+      "name": "wrong container ID and malformed item requests rejected",
+      "pass": true
+    },
+    {
+      "name": "moving out of range blocks an already-open chest and clears view",
+      "pass": true
+    },
+    {
+      "name": "obstruction blocks taking through a wall",
+      "pass": true
+    },
+    {
+      "name": "save-failed state blocks take and drop",
+      "pass": true
+    },
+    {
+      "name": "closing state blocks take and drop",
+      "pass": true
+    },
+    {
+      "name": "extracted state cannot mutate backpack",
+      "pass": true
+    },
+    {
+      "name": "disabling discard never silently deletes an item",
+      "pass": true
+    },
+    {
+      "name": "simultaneous players cannot duplicate a shared item",
+      "pass": true
+    },
+    {
+      "name": "exact round deadline rejects take and discard",
+      "pass": true
+    },
+    {
+      "name": "closing chest clears server session and rejects stale take",
+      "pass": true
+    },
+    {
+      "name": "removed container interaction part rejects safely and clears view",
+      "pass": true
+    },
+    {
+      "name": "death bag contains only unsecured loot",
+      "pass": true
+    },
+    {
+      "name": "another player recovers shared bag",
+      "pass": true
+    },
+    {
+      "name": "recovery cannot replay",
+      "pass": true
+    },
+    {
+      "name": "full recovery rejects without deleting a death bag",
+      "pass": true
+    },
+    {
+      "name": "partial death recovery respects capacity and leaves remainder",
+      "pass": true
+    },
+    {
+      "name": "death recovery preserves the transferred item identity",
+      "pass": true
+    },
+    {
+      "name": "remaining death loot stays recoverable without duplication",
+      "pass": true
+    },
+    {
+      "name": "medical item consumed once and heals",
+      "pass": true
+    },
+    {
+      "name": "healing removes the medical instance and frees a slot",
+      "pass": true
+    },
+    {
+      "name": "arbitrary medical reward rejected",
+      "pass": true
+    },
+    {
+      "name": "discarded valuable is excluded from carried reward value",
+      "pass": true
+    },
+    {
+      "name": "premature direct extraction cannot secure",
+      "pass": true
+    },
+    {
+      "name": "extraction starts once",
+      "pass": true
+    },
+    {
+      "name": "damage then healing between polling ticks still cancels",
+      "pass": true
+    },
+    {
+      "name": "extraction restarts",
+      "pass": true
+    },
+    {
+      "name": "moving out cancels extraction",
+      "pass": true
+    },
+    {
+      "name": "completed extraction secures once",
+      "pass": true
+    },
+    {
+      "name": "extraction clears transient identities and excludes discarded loot",
+      "pass": true
+    },
+    {
+      "name": "secure replay rejected",
+      "pass": true
+    },
+    {
+      "name": "safe-area sale credits existing Coins once",
+      "pass": true
+    },
+    {
+      "name": "timer secures living survivors exactly once",
+      "pass": true
+    },
+    {
+      "name": "waiting player receives priority next round",
+      "pass": true
+    },
+    {
+      "name": "old round container and item IDs cannot replay after refill",
+      "pass": true
+    },
+    {
+      "name": "sale coins buy existing AK-47",
+      "pass": true
+    },
+    {
+      "name": "purchase replay cannot debit twice",
+      "pass": true
+    },
+    {
+      "name": "missing weapon template cannot debit coins",
+      "pass": true
+    },
+    {
+      "name": "delayed round callbacks retain Coins and ownership",
+      "pass": true
+    },
+    {
+      "name": "ownership survives round transitions",
+      "pass": true
+    },
+    {
+      "name": "dead character cannot purchase and lose a weapon",
+      "pass": true
+    },
+    {
+      "name": "late client can request catalog",
+      "pass": true
+    },
+    {
+      "name": "fresh profile acquires lease",
+      "pass": true
+    },
+    {
+      "name": "profile save persists stash and coins together",
+      "pass": true
+    },
+    {
+      "name": "second same-server join cannot steal live lease",
+      "pass": true
+    },
+    {
+      "name": "final save waits then snapshots newest state",
+      "pass": true
+    },
+    {
+      "name": "released profile can reconnect with unique token",
+      "pass": true
+    },
+    {
+      "name": "released state cannot overwrite newer session",
+      "pass": true
+    },
+    {
+      "name": "stale lease cannot overwrite another session",
+      "pass": true
+    },
+    {
+      "name": "DataStore outage never loads defaults",
+      "pass": true
+    },
+    {
+      "name": "loaded waiting player publishes Waiting instead of Loading",
+      "pass": true
+    },
+    {
+      "name": "safe-area reset preserves normal loadout too",
+      "pass": true
+    },
+    {
+      "name": "real search handler opens selection without collecting",
+      "pass": true
+    },
+    {
+      "name": "take remote ignores forged values and uses server definition",
+      "pass": true
+    },
+    {
+      "name": "throttled request cannot mutate inventory",
+      "pass": true
+    },
+    {
+      "name": "close remote is honored even immediately after taking",
+      "pass": true
+    },
+    {
+      "name": "drop remote removes only the owned instance",
+      "pass": true
+    },
+    {
+      "name": "malformed remote container cannot inject inventory",
+      "pass": true
+    },
+    {
+      "name": "late join selects another start when first unused start is occupied",
+      "pass": true
+    },
+    {
+      "name": "actual death callback preserves equipped loadout on respawn",
+      "pass": true
+    },
+    {
+      "name": "normal tools cannot be manually dropped",
+      "pass": true
+    },
+    {
+      "name": "actual death drop is recoverable by another survivor",
+      "pass": true
+    },
+    {
+      "name": "disconnect detaches state before final save yields",
+      "pass": true
+    },
+    {
+      "name": "disconnect blocks further rewards",
+      "pass": true
+    },
+    {
+      "name": "automatic next round deploys surviving session",
+      "pass": true
+    },
+    {
+      "name": "extraction save failure freezes gameplay and shop access",
+      "pass": true
+    },
+    {
+      "name": "round finishes early when all deployed players are done",
+      "pass": true
+    },
+    {
+      "name": "active neutral survivors can fight",
+      "pass": true
+    },
+    {
+      "name": "extracted players cannot be damaged",
+      "pass": true
+    },
+    {
+      "name": "extracted players cannot attack",
+      "pass": true
+    },
+    {
+      "name": "damage stops at exact round deadline",
+      "pass": true
+    },
+    {
+      "name": "stale fall report cannot kill extracted player",
+      "pass": true
+    },
+    {
+      "name": "nonfinite fall reports rejected",
+      "pass": true
+    },
+    {
+      "name": "Studio kill tracker avoids live DataStore access",
+      "pass": true
+    },
+    {
+      "name": "last death immediately completes battlefield and broadcasts zero timer",
+      "pass": true
+    },
+    {
+      "name": "last death still drops loot and records elimination once",
+      "pass": true
+    },
+    {
+      "name": "repeated death and timer-loop wakeup cannot complete Results twice",
+      "pass": true
+    },
+    {
+      "name": "zero battlefield timer preserves Results pause then Intermission",
+      "pass": true
+    },
+    {
+      "name": "existing lifecycle starts next round and removes old death bags",
+      "pass": true
+    },
+    {
+      "name": "death leaves timer running while another participant is alive",
+      "pass": true
+    },
+    {
+      "name": "two deaths in same tick complete once and update every player",
+      "pass": true
+    },
+    {
+      "name": "successful extraction preserves round while another participant remains",
+      "pass": true
+    },
+    {
+      "name": "extracted player is excluded when final battlefield participant dies",
+      "pass": true
+    },
+    {
+      "name": "final extraction ends battlefield and retains reward exactly once",
+      "pass": true
+    },
+    {
+      "name": "final disconnect ends before yielding profile release and updates observers",
+      "pass": true
+    },
+    {
+      "name": "disconnect preserves countdown while another participant remains",
+      "pass": true
+    },
+    {
+      "name": "character removal ends battlefield without redeploying same-round player",
+      "pass": true
+    },
+    {
+      "name": "normal timer stays active until deadline with a living participant",
+      "pass": true
+    },
+    {
+      "name": "normal timer expiration secures survivor and completes once",
+      "pass": true
+    },
+    {
+      "name": "death after timer expiration cannot repeat rewards or transition",
+      "pass": true
+    },
+    {
+      "name": "death racing timer expiration completes once and conserves loot",
+      "pass": true
+    },
+    {
+      "name": "fallback ignores stale Active status on a dead character and runs elimination",
+      "pass": true
+    },
+    {
+      "name": "empty battlefield before first deployment does not end prematurely",
+      "pass": true
+    },
+    {
+      "name": "first delayed deployment then death completes battlefield immediately",
+      "pass": true
+    },
+    {
+      "name": "autosave failure removes final participant and completes battlefield",
+      "pass": true
+    },
+    {
+      "name": "client active countdown runs while battlefield is occupied",
+      "pass": true
+    },
+    {
+      "name": "client Results update clears previous battlefield countdown to zero",
+      "pass": true
+    },
+    {
+      "name": "client next phase receives its own Intermission countdown",
+      "pass": true
+    },
+    {
+      "name": "client empty backpack opens with capacity and empty-state guidance",
+      "pass": true
+    },
+    {
+      "name": "inventory releases first-person mouse while open",
+      "pass": true
+    },
+    {
+      "name": "closing inventory restores prior mouse and icon state",
+      "pass": true
+    },
+    {
+      "name": "chest snapshot opens manual loot interface with carried total",
+      "pass": true
+    },
+    {
+      "name": "full backpack disables client Take and sends no request",
+      "pass": true
+    },
+    {
+      "name": "player can switch from chest to backpack with individual drop buttons",
+      "pass": true
+    },
+    {
+      "name": "client drop sends only the selected instance ID",
+      "pass": true
+    },
+    {
+      "name": "drop snapshot updates capacity and total while backpack stays open",
+      "pass": true
+    },
+    {
+      "name": "returning to chest enables Take after a slot is freed",
+      "pass": true
+    },
+    {
+      "name": "client shared-container update removes taken rows and shows empty state",
+      "pass": true
+    },
+    {
+      "name": "invalidated container session closes chest interface",
+      "pass": true
+    },
+    {
+      "name": "inactive client state disables drop requests",
+      "pass": true
+    },
+    {
+      "name": "panel respects Roblox top-bar inset instead of overflowing the screen",
+      "pass": true
+    },
+    {
+      "name": "portrait phone panel fits safe viewport without shrinking item text",
+      "pass": true
+    },
+    {
+      "name": "short landscape panel retains a scrollable list and accessible footer",
+      "pass": true
+    },
+    {
+      "name": "compact layout still displays carried value and capacity",
+      "pass": true
+    },
+    {
+      "name": "Escape closes inventory",
+      "pass": true
+    }
+  ],
+  "source_sha256": {
+    "Scavenger\\Bootstrap.server.luau": "73063c0649ae901ad627299d7eb759fa87868ce3f52776be759c41aaa820c938",
+    "Scavenger\\BuildMap.luau": "2686e7638dec63c3069c81d4a064b5dfdf800628611d7d578af8c2b625593cb6",
+    "Scavenger\\Client.client.luau": "4d969dad33103a5463aae83381d123890634111692f44a3a21a98c7323533873",
+    "Scavenger\\Config.luau": "d7b44c4787a89f26fb4c2d2b523b9a94a0f651c3bc473918499522f1b3ce8293",
+    "Scavenger\\GameplayQA.server.luau": "5351124690b6ba0a651937c919c43b07f9a4bf7da2b2e5783fd28d78f5603b5b",
+    "Scavenger\\integrations\\ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid.luau": "823e54d6c67b5d7a3e2f0cc18253d78f555ea4791c42261367a7a0bf17d82d10",
+    "Scavenger\\integrations\\ServerScriptService.Blaster.Scripts.Blaster.validateShot.luau": "5020dcc3840127097cfaa88d0b17b3ea6c834a0fcb5c41e13b04c8399ac6fa0b",
+    "Scavenger\\integrations\\ServerScriptService.FallDmg.luau": "6c9690bb6a95e27682fb612fd4cd0c5a258dad87511632e12fca53af1dfcbf1c",
+    "Scavenger\\integrations\\ServerScriptService.Shop.ShopServer.luau": "41aabfb13178553861af32b32f74be581ecb53168d091f40385731c8c82e937b",
+    "Scavenger\\integrations\\ServerScriptService.SubPlaceKillTracker.luau": "da347c1e5d54dc26e4c2219ddd53b38bad3bfaffe9a690ea2537f2b5de2037ae",
+    "Scavenger\\integrations\\ServerScriptService.TDM.TDMServer.luau": "50d2e31e4474c76ceab2fa4881e2cdbea2d4abdda5d8fb6bb04b87184e1347c4",
+    "Scavenger\\integrations\\StarterGui.StatBoard.StatBoardClient.luau": "898f48147bd3a9da4ebb60815ad3c03661101ae20fa208889795c70b0d635db8",
+    "Scavenger\\integrations\\StarterGui.TDMScoreboard.TDMScoreboardClient.luau": "15d08d35ba5f4bad41617ab2baf8cd05b024a30bc93301788aa4915a95323ac1",
+    "Scavenger\\integrations\\StarterPlayer.StarterPlayerScripts.ShopClient.luau": "3328f5bb389a05f43506d2447a71d64c90a6d5148dfc17ddd5813fd1a588f2a4",
+    "Scavenger\\Ledger.luau": "68c965302a686fce1306eac1440fea4806052b78e0c9c37739f56ea58750e592",
+    "Scavenger\\Profiles.luau": "9dcff8f1d0daf3ce2e358b4faf72e817b9e69481b90ed825b59c96f8791f4ee2",
+    "Scavenger\\Service.luau": "f5cf04da7e651ec7abcb18d133d080a9ace2edc887ed8e519e455848c8390598",
+    "Scavenger\\tests\\client_runtime.luau": "c7a3129868696d632225b308cebe7e24bc103054cf110ae87fb9b52f099c45a2",
+    "Scavenger\\tests\\runtime.luau": "3305e6b49e946a280dffb17ea385908a11153561327011ba3273c1ce02fe159c"
+  },
+  "studio_executed": false,
+  "live_datastores_executed": false,
+  "limitations": [
+    "No real physics, replication, rendering, asset loading, or networking.",
+    "Historical qa-results.json is from the pre-handoff Studio session."
+  ]
+}

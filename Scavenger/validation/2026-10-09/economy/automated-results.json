@@ -1,0 +1,683 @@
+{
+  "environment": "Luau CLI 0.722; deterministic Roblox API test doubles",
+  "generated_at_utc": "2026-10-09T20:45:02.545012+00:00",
+  "compiled_luau_files": 20,
+  "checks": [
+    {
+      "name": "round starts",
+      "pass": true
+    },
+    {
+      "name": "four distinct starts with a fifth player waiting",
+      "pass": true
+    },
+    {
+      "name": "active round cannot reset loot or participation",
+      "pass": true
+    },
+    {
+      "name": "opening chest displays loot without awarding any items",
+      "pass": true
+    },
+    {
+      "name": "duplicate definitions have unique instance IDs and authoritative display values",
+      "pass": true
+    },
+    {
+      "name": "another player can inspect the same shared chest",
+      "pass": true
+    },
+    {
+      "name": "selected item alone transfers and unselected item remains",
+      "pass": true
+    },
+    {
+      "name": "all chest viewers receive the remaining shared contents",
+      "pass": true
+    },
+    {
+      "name": "another player cannot replay the claimed instance",
+      "pass": true
+    },
+    {
+      "name": "remaining instance can be taken by another player",
+      "pass": true
+    },
+    {
+      "name": "empty chest is inspectable and cannot duplicate items",
+      "pass": true
+    },
+    {
+      "name": "distant chest rejected",
+      "pass": true
+    },
+    {
+      "name": "full backpack can inspect a chest",
+      "pass": true
+    },
+    {
+      "name": "capacity rejection leaves item inside chest",
+      "pass": true
+    },
+    {
+      "name": "cross-player drop cannot remove another inventory item",
+      "pass": true
+    },
+    {
+      "name": "drop immediately frees exactly one slot",
+      "pass": true
+    },
+    {
+      "name": "discard replay and arbitrary item IDs are rejected",
+      "pass": true
+    },
+    {
+      "name": "simultaneous requests for last slot cannot exceed capacity",
+      "pass": true
+    },
+    {
+      "name": "wrong container ID and malformed item requests rejected",
+      "pass": true
+    },
+    {
+      "name": "moving out of range blocks an already-open chest and clears view",
+      "pass": true
+    },
+    {
+      "name": "obstruction blocks taking through a wall",
+      "pass": true
+    },
+    {
+      "name": "save-failed state blocks take and drop",
+      "pass": true
+    },
+    {
+      "name": "closing state blocks take and drop",
+      "pass": true
+    },
+    {
+      "name": "extracted state cannot mutate backpack",
+      "pass": true
+    },
+    {
+      "name": "disabling discard never silently deletes an item",
+      "pass": true
+    },
+    {
+      "name": "simultaneous players cannot duplicate a shared item",
+      "pass": true
+    },
+    {
+      "name": "exact round deadline rejects take and discard",
+      "pass": true
+    },
+    {
+      "name": "closing chest clears server session and rejects stale take",
+      "pass": true
+    },
+    {
+      "name": "removed container interaction part rejects safely and clears view",
+      "pass": true
+    },
+    {
+      "name": "death bag contains only unsecured loot",
+      "pass": true
+    },
+    {
+      "name": "another player recovers shared bag",
+      "pass": true
+    },
+    {
+      "name": "recovery cannot replay",
+      "pass": true
+    },
+    {
+      "name": "full recovery rejects without deleting a death bag",
+      "pass": true
+    },
+    {
+      "name": "partial death recovery respects capacity and leaves remainder",
+      "pass": true
+    },
+    {
+      "name": "death recovery preserves the transferred item identity",
+      "pass": true
+    },
+    {
+      "name": "remaining death loot stays recoverable without duplication",
+      "pass": true
+    },
+    {
+      "name": "medical item consumed once and heals",
+      "pass": true
+    },
+    {
+      "name": "healing removes the medical instance and frees a slot",
+      "pass": true
+    },
+    {
+      "name": "arbitrary medical reward rejected",
+      "pass": true
+    },
+    {
+      "name": "discarded valuable is excluded from carried reward value",
+      "pass": true
+    },
+    {
+      "name": "premature direct extraction cannot secure",
+      "pass": true
+    },
+    {
+      "name": "extraction starts once",
+      "pass": true
+    },
+    {
+      "name": "damage then healing between polling ticks still cancels",
+      "pass": true
+    },
+    {
+      "name": "extraction restarts",
+      "pass": true
+    },
+    {
+      "name": "moving out cancels extraction",
+      "pass": true
+    },
+    {
+      "name": "completed extraction pays cash once and retains legacy stash",
+      "pass": true
+    },
+    {
+      "name": "extraction clears transient identities and excludes discarded loot",
+      "pass": true
+    },
+    {
+      "name": "secure replay rejected",
+      "pass": true
+    },
+    {
+      "name": "safe-area legacy sale credits only Scavenger Cash once",
+      "pass": true
+    },
+    {
+      "name": "timer pays living survivors exactly once",
+      "pass": true
+    },
+    {
+      "name": "waiting player receives priority next round",
+      "pass": true
+    },
+    {
+      "name": "old round container and item IDs cannot replay after refill",
+      "pass": true
+    },
+    {
+      "name": "Scavenger Cash buys AK-47 without touching Classic Coins",
+      "pass": true
+    },
+    {
+      "name": "purchase replay cannot debit twice",
+      "pass": true
+    },
+    {
+      "name": "missing weapon template cannot debit cash",
+      "pass": true
+    },
+    {
+      "name": "delayed round callbacks retain Cash and ownership",
+      "pass": true
+    },
+    {
+      "name": "ownership survives round transitions",
+      "pass": true
+    },
+    {
+      "name": "dead character cannot purchase and lose a weapon",
+      "pass": true
+    },
+    {
+      "name": "late client can request catalog",
+      "pass": true
+    },
+    {
+      "name": "fresh profile acquires lease",
+      "pass": true
+    },
+    {
+      "name": "profile save persists stash cash and owned weapons together",
+      "pass": true
+    },
+    {
+      "name": "second same-server join cannot steal live lease",
+      "pass": true
+    },
+    {
+      "name": "final save waits then snapshots newest state",
+      "pass": true
+    },
+    {
+      "name": "released profile can reconnect with unique token",
+      "pass": true
+    },
+    {
+      "name": "released state cannot overwrite newer session",
+      "pass": true
+    },
+    {
+      "name": "stale lease cannot overwrite another session",
+      "pass": true
+    },
+    {
+      "name": "DataStore outage never loads defaults",
+      "pass": true
+    },
+    {
+      "name": "loaded waiting player publishes Waiting instead of Loading",
+      "pass": true
+    },
+    {
+      "name": "safe-area reset preserves normal loadout too",
+      "pass": true
+    },
+    {
+      "name": "real search handler opens selection without collecting",
+      "pass": true
+    },
+    {
+      "name": "take remote ignores forged values and uses server definition",
+      "pass": true
+    },
+    {
+      "name": "throttled request cannot mutate inventory",
+      "pass": true
+    },
+    {
+      "name": "close remote is honored even immediately after taking",
+      "pass": true
+    },
+    {
+      "name": "drop remote removes only the owned instance",
+      "pass": true
+    },
+    {
+      "name": "malformed remote container cannot inject inventory",
+      "pass": true
+    },
+    {
+      "name": "late join selects another start when first unused start is occupied",
+      "pass": true
+    },
+    {
+      "name": "actual death callback preserves equipped loadout on respawn",
+      "pass": true
+    },
+    {
+      "name": "normal tools cannot be manually dropped",
+      "pass": true
+    },
+    {
+      "name": "actual death drop is recoverable by another survivor",
+      "pass": true
+    },
+    {
+      "name": "disconnect detaches state before final save yields",
+      "pass": true
+    },
+    {
+      "name": "disconnect blocks further rewards",
+      "pass": true
+    },
+    {
+      "name": "automatic next round deploys surviving session",
+      "pass": true
+    },
+    {
+      "name": "extraction save failure freezes gameplay and shop access",
+      "pass": true
+    },
+    {
+      "name": "round finishes early when all deployed players are done",
+      "pass": true
+    },
+    {
+      "name": "active neutral survivors can fight",
+      "pass": true
+    },
+    {
+      "name": "extracted players cannot be damaged",
+      "pass": true
+    },
+    {
+      "name": "extracted players cannot attack",
+      "pass": true
+    },
+    {
+      "name": "damage stops at exact round deadline",
+      "pass": true
+    },
+    {
+      "name": "stale fall report cannot kill extracted player",
+      "pass": true
+    },
+    {
+      "name": "nonfinite fall reports rejected",
+      "pass": true
+    },
+    {
+      "name": "Studio kill tracker avoids live DataStore access",
+      "pass": true
+    },
+    {
+      "name": "last death immediately completes battlefield and broadcasts zero timer",
+      "pass": true
+    },
+    {
+      "name": "last death still drops loot and records elimination once",
+      "pass": true
+    },
+    {
+      "name": "repeated death and timer-loop wakeup cannot complete Results twice",
+      "pass": true
+    },
+    {
+      "name": "zero battlefield timer preserves Results pause then Intermission",
+      "pass": true
+    },
+    {
+      "name": "existing lifecycle starts next round and removes old death bags",
+      "pass": true
+    },
+    {
+      "name": "death leaves timer running while another participant is alive",
+      "pass": true
+    },
+    {
+      "name": "two deaths in same tick complete once and update every player",
+      "pass": true
+    },
+    {
+      "name": "successful extraction preserves round while another participant remains",
+      "pass": true
+    },
+    {
+      "name": "extracted player is excluded when final battlefield participant dies",
+      "pass": true
+    },
+    {
+      "name": "final extraction ends battlefield and retains reward exactly once",
+      "pass": true
+    },
+    {
+      "name": "final disconnect ends before yielding profile release and updates observers",
+      "pass": true
+    },
+    {
+      "name": "disconnect preserves countdown while another participant remains",
+      "pass": true
+    },
+    {
+      "name": "character removal ends battlefield without redeploying same-round player",
+      "pass": true
+    },
+    {
+      "name": "normal timer stays active until deadline with a living participant",
+      "pass": true
+    },
+    {
+      "name": "normal timer expiration pays survivor and completes once",
+      "pass": true
+    },
+    {
+      "name": "death after timer expiration cannot repeat rewards or transition",
+      "pass": true
+    },
+    {
+      "name": "death racing timer expiration completes once and conserves loot",
+      "pass": true
+    },
+    {
+      "name": "fallback ignores stale Active status on a dead character and runs elimination",
+      "pass": true
+    },
+    {
+      "name": "empty battlefield before first deployment does not end prematurely",
+      "pass": true
+    },
+    {
+      "name": "first delayed deployment then death completes battlefield immediately",
+      "pass": true
+    },
+    {
+      "name": "autosave failure removes final participant and completes battlefield",
+      "pass": true
+    },
+    {
+      "name": "Scavenger catalog uses central differentiated weapon prices",
+      "pass": true
+    },
+    {
+      "name": "Scavenger shop describes actual MP5 multi-ray damage and fire rate",
+      "pass": true
+    },
+    {
+      "name": "Classic balance and forged display cannot fund Scavenger purchase",
+      "pass": true
+    },
+    {
+      "name": "malformed unknown and starting-weapon purchases cannot debit cash",
+      "pass": true
+    },
+    {
+      "name": "loading failed-save and closing states cannot purchase",
+      "pass": true
+    },
+    {
+      "name": "exact-balance purchase reaches zero once and schedules persistence",
+      "pass": true
+    },
+    {
+      "name": "loaded ownership restores weapon once on respawn",
+      "pass": true
+    },
+    {
+      "name": "Scavenger kills award neither economy currency",
+      "pass": true
+    },
+    {
+      "name": "MP5 rejects a balance one below its price",
+      "pass": true
+    },
+    {
+      "name": "MP5 charges its own price and Sniper enforces high-tier price",
+      "pass": true
+    },
+    {
+      "name": "Sniper exact-balance purchase charges 150000 Cash only",
+      "pass": true
+    },
+    {
+      "name": "healed and discarded items earn nothing while carried copper pays 900",
+      "pass": true
+    },
+    {
+      "name": "automatic payout cannot be resold or repeated",
+      "pass": true
+    },
+    {
+      "name": "balance overflow retains legacy stash and cannot wrap negative",
+      "pass": true
+    },
+    {
+      "name": "extraction at cash limit preserves unpaid loot in stash",
+      "pass": true
+    },
+    {
+      "name": "v1 migration adds zero cash while preserving legacy coins stash and unknown fields",
+      "pass": true
+    },
+    {
+      "name": "migration save preserves original coins and ignores both display attributes",
+      "pass": true
+    },
+    {
+      "name": "reconnect restores independent cash and purchased ownership under new lease",
+      "pass": true
+    },
+    {
+      "name": "reconnected profile ownership is delivered once without charging again",
+      "pass": true
+    },
+    {
+      "name": "corrupt new balance fails closed without resetting stored data",
+      "pass": true
+    },
+    {
+      "name": "stale session cannot overwrite cash or ownership after reconnect",
+      "pass": true
+    },
+    {
+      "name": "Classic catalog and starting balance remain unchanged",
+      "pass": true
+    },
+    {
+      "name": "Classic catalog retains original stats presentation",
+      "pass": true
+    },
+    {
+      "name": "Classic purchase deducts original 75 Coins once and never Scavenger Cash",
+      "pass": true
+    },
+    {
+      "name": "Classic kill reward remains 25 Coins only",
+      "pass": true
+    },
+    {
+      "name": "Classic round resets preserve original behavior and independent cash",
+      "pass": true
+    },
+    {
+      "name": "client active countdown runs while battlefield is occupied",
+      "pass": true
+    },
+    {
+      "name": "client Results update clears previous battlefield countdown to zero",
+      "pass": true
+    },
+    {
+      "name": "client next phase receives its own Intermission countdown",
+      "pass": true
+    },
+    {
+      "name": "client empty backpack opens with capacity and empty-state guidance",
+      "pass": true
+    },
+    {
+      "name": "inventory releases first-person mouse while open",
+      "pass": true
+    },
+    {
+      "name": "closing inventory restores prior mouse and icon state",
+      "pass": true
+    },
+    {
+      "name": "chest snapshot opens manual loot interface with carried total",
+      "pass": true
+    },
+    {
+      "name": "chest shows revised cash value and HUD shows independent balance",
+      "pass": true
+    },
+    {
+      "name": "full backpack disables client Take and sends no request",
+      "pass": true
+    },
+    {
+      "name": "player can switch from chest to backpack with individual drop buttons",
+      "pass": true
+    },
+    {
+      "name": "client drop sends only the selected instance ID",
+      "pass": true
+    },
+    {
+      "name": "drop snapshot updates capacity and total while backpack stays open",
+      "pass": true
+    },
+    {
+      "name": "returning to chest enables Take after a slot is freed",
+      "pass": true
+    },
+    {
+      "name": "client shared-container update removes taken rows and shows empty state",
+      "pass": true
+    },
+    {
+      "name": "invalidated container session closes chest interface",
+      "pass": true
+    },
+    {
+      "name": "inactive client state disables drop requests",
+      "pass": true
+    },
+    {
+      "name": "panel respects Roblox top-bar inset instead of overflowing the screen",
+      "pass": true
+    },
+    {
+      "name": "portrait phone panel fits safe viewport without shrinking item text",
+      "pass": true
+    },
+    {
+      "name": "short landscape panel retains a scrollable list and accessible footer",
+      "pass": true
+    },
+    {
+      "name": "compact layout still displays carried value and capacity",
+      "pass": true
+    },
+    {
+      "name": "Escape closes inventory",
+      "pass": true
+    },
+    {
+      "name": "Scavenger shop and persistent counter label correct currency",
+      "pass": true
+    },
+    {
+      "name": "Scavenger shop shows ownership after balance debit",
+      "pass": true
+    },
+    {
+      "name": "Classic shop keeps original coin labels",
+      "pass": true
+    }
+  ],
+  "source_sha256": {
+    "Scavenger\\Bootstrap.server.luau": "73063c0649ae901ad627299d7eb759fa87868ce3f52776be759c41aaa820c938",
+    "Scavenger\\BuildMap.luau": "97ae94afa4601d38e20c4ce2b982cbaefdc67ba0041415adbe656f3acabe0897",
+    "Scavenger\\Client.client.luau": "03fd91c1361afa927bcc3f6e0ba1b4cf684dc98790c26f70cda92eaa95242346",
+    "Scavenger\\Config.luau": "e7335a51e7aff70e9d666fbac1a446e545714dbd0e7c4ea1c36e5f110bbad2d0",
+    "Scavenger\\GameplayQA.server.luau": "30365316229db93a7dfeae98adc1e91fedb8b58740e74b6b0c3c827800585a0e",
+    "Scavenger\\integrations\\ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid.luau": "823e54d6c67b5d7a3e2f0cc18253d78f555ea4791c42261367a7a0bf17d82d10",
+    "Scavenger\\integrations\\ServerScriptService.Blaster.Scripts.Blaster.validateShot.luau": "5020dcc3840127097cfaa88d0b17b3ea6c834a0fcb5c41e13b04c8399ac6fa0b",
+    "Scavenger\\integrations\\ServerScriptService.FallDmg.luau": "6c9690bb6a95e27682fb612fd4cd0c5a258dad87511632e12fca53af1dfcbf1c",
+    "Scavenger\\integrations\\ServerScriptService.Shop.ShopServer.luau": "5a7431d6e91250b1459020243c0de1141bfe99580fd8ae497f22ca400c6a9af0",
+    "Scavenger\\integrations\\ServerScriptService.SubPlaceKillTracker.luau": "da347c1e5d54dc26e4c2219ddd53b38bad3bfaffe9a690ea2537f2b5de2037ae",
+    "Scavenger\\integrations\\ServerScriptService.TDM.TDMServer.luau": "50d2e31e4474c76ceab2fa4881e2cdbea2d4abdda5d8fb6bb04b87184e1347c4",
+    "Scavenger\\integrations\\StarterGui.StatBoard.StatBoardClient.luau": "898f48147bd3a9da4ebb60815ad3c03661101ae20fa208889795c70b0d635db8",
+    "Scavenger\\integrations\\StarterGui.TDMScoreboard.TDMScoreboardClient.luau": "15d08d35ba5f4bad41617ab2baf8cd05b024a30bc93301788aa4915a95323ac1",
+    "Scavenger\\integrations\\StarterPlayer.StarterPlayerScripts.ShopClient.luau": "38063743f83768fce4c3dca3c55c74d63b76ea2e86c6ac750d8fdb3d5337ee83",
+    "Scavenger\\Ledger.luau": "2c8440750a1b52627c977079441678443a33fdbd1e740455c535acdd34b1bc7a",
+    "Scavenger\\Profiles.luau": "aed2e6a2b11b7e40b1a6ccf816f810aca49fe9a927c76f8418074c7d34b6f0d3",
+    "Scavenger\\Service.luau": "a12adbe0f8f96435cf5d04b262e5ac74c37b43e3d611b2eea6eb19fa5c73c08d",
+    "Scavenger\\tests\\client_runtime.luau": "28ad2d42a5f56690637fe88ccc26e9a62e693037ee2ef84d0ce9a33888f2539b",
+    "Scavenger\\tests\\economy_runtime.luau": "00932b3e7bca18ec4a3d48067c0f17e619eae8e00462c6748aa6a5768517c592",
+    "Scavenger\\tests\\runtime.luau": "07a88f55a56905c26ef3f6b610da2462813799d792b44950b84e465f81559da1"
+  },
+  "studio_executed": false,
+  "live_datastores_executed": false,
+  "limitations": [
+    "No real physics, replication, rendering, asset loading, or networking.",
+    "Historical qa-results.json is from the pre-handoff Studio session."
+  ]
+}

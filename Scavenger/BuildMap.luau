@@ -42,7 +42,7 @@ for i,def in ipairs(C.Extractions) do
 	local p=Instance.new("ProximityPrompt");p.Name="Extract";p.ActionText="Begin extraction";p.ObjectText=def.Name;p.HoldDuration=0.5;p.MaxActivationDistance=10;p.Parent=beacon
 end
 local trader=part(map,"Trader",Vector3.new(3,3,2),CFrame.new(C.WaitingPosition+Vector3.new(10,-1,0)),Color3.fromRGB(70,111,98))
-label(trader,"SAFE AREA / SECURED STASH\nSELL FOR SHOP COINS",Color3.fromRGB(124,255,176),45)
+label(trader,"SAFE AREA / SECURED STASH\nSELL FOR SCAVENGER CASH",Color3.fromRGB(124,255,176),45)
 local trade=Instance.new("ProximityPrompt");trade.Name="Trade";trade.ActionText="Sell secured loot";trade.ObjectText="Scavenger trader";trade.HoldDuration=0.5;trade.MaxActivationDistance=10;trade.Parent=trader
 -- Reuse the existing waiting platform; small rails stop idle players walking off.
 local center=workspace.WaitingPlatform.Position

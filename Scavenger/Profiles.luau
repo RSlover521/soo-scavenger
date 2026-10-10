@@ -1,4 +1,4 @@
--- A lease protects secured stash + existing shop Coins from cross-server overwrites.
+-- A lease protects Scavenger stash, cash and owned weapons from cross-server overwrites.
 -- Studio intentionally uses session data; never modifies a live player's profile.
 local DSS=game:GetService("DataStoreService")
 local Run=game:GetService("RunService")
@@ -7,16 +7,25 @@ local C=require(game.ReplicatedStorage.Scavenger.Config)
 local P={}; local store
 if not Run:IsStudio() then store=DSS:GetDataStore(C.DataStoreName) end
 local function clean(data)
-	local bag={};data=type(data)=="table" and data or {}
+	local bag={};data=type(data)=="table" and table.clone(data) or {}
 	for id,q in pairs(type(data.Secured)=="table" and data.Secured or {}) do
 		if C.Items[id] and type(q)=="number" and q==q and q>0 then bag[id]=math.min(100000,math.floor(q)) end
 	end
-	local coins=type(data.Coins)=="number" and data.Coins or 0
-	if coins~=coins then coins=0 end
-	return {Secured=bag,Coins=math.clamp(math.floor(coins),0,100000000)}
+	local cash=data.ScavengerCash
+	if cash==nil then cash=C.Economy.StartingCash end
+	-- Corrupt new fields must not silently replace a real balance with defaults.
+	assert(type(cash)=="number" and cash==cash and cash>=0 and cash<=C.Economy.MaxCash and cash%1==0,"Invalid Scavenger Cash")
+	local owned={}
+	for name,value in pairs(type(data.OwnedWeapons)=="table" and data.OwnedWeapons or {}) do
+		if C.Economy.WeaponPrices[name] and value==true then owned[name]=true end
+	end
+	-- Keep legacy Coins and unknown fields verbatim. Their mixed provenance makes
+	-- conversion unsafe; only the additive Scavenger fields belong to this economy.
+	data.Secured=bag;data.ScavengerCash=cash;data.OwnedWeapons=owned;data.Version=2
+	return data
 end
 function P.Load(player)
-	if not store then return {Secured={},Coins=0,SessionOnly=true} end
+	if not store then return {Secured={},ScavengerCash=C.Economy.StartingCash,OwnedWeapons={},SessionOnly=true} end
 	-- A distinct token per join also fences a reconnect to the SAME server.
 	local token=game.JobId..Http:GenerateGUID(false)
 	for attempt=1,3 do
@@ -41,14 +50,16 @@ function P.Save(player,state,release)
 	if not state.LeaseToken then return false end
 	state.Saving=true
 	player:SetAttribute("ScavengerSaveStatus","Saving")
-	local snapshot={Secured=table.clone(state.Secured),Coins=player:GetAttribute("Coins") or 0}
+	local snapshot={Secured=table.clone(state.Secured),ScavengerCash=state.ScavengerCash,OwnedWeapons=table.clone(state.OwnedWeapons)}
 	local saved=false
 	for attempt=1,3 do
 		local ok,data=pcall(function()
 			return store:UpdateAsync(tostring(player.UserId),function(old)
 				if type(old)~="table" or type(old.Lease)~="table" or old.Lease.Token~=state.LeaseToken then return nil end
-				return {Secured=snapshot.Secured,Coins=snapshot.Coins,Version=1,
-					Lease=not release and {Token=state.LeaseToken,Expires=os.time()+C.LeaseSeconds} or nil}
+				local d=table.clone(old)
+				d.Secured=snapshot.Secured;d.ScavengerCash=snapshot.ScavengerCash;d.OwnedWeapons=snapshot.OwnedWeapons;d.Version=2
+				d.Lease=not release and {Token=state.LeaseToken,Expires=os.time()+C.LeaseSeconds} or nil
+				return d
 			end)
 		end)
 		if ok and data then saved=true;break end

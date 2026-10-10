@@ -85,7 +85,9 @@ function methods:GetAttributeChangedSignal(k) self.signals[k]=self.signals[k] or
 function methods:Destroy() self.Parent=nil;self.Destroyed=true end
 function methods:Clone() local c=object(self.ClassName,self.Name);c.attrs=table.clone(self.attrs);return c end
 function methods:Fire(...) self.Event:Fire(...) end
-function methods:FireClient(player,data,owned) self.Last={player,data,owned} end
+function methods:FireClient(player,...)
+	self.Last={player,...};self.Updates=self.Updates or {};self.Updates[player]=self.Last[2]
+end
 function methods:PivotTo(value) self.HumanoidRootPart.CFrame=value end
 function methods:UnequipTools() end
 function methods:TakeDamage(value) self.Health=math.max(0,self.Health-value) end
@@ -132,7 +134,7 @@ local moduleValues={Config=C}
 env.require=function(module) return assert(moduleValues[module.Name],module.Name) end
 L=loadSource('Ledger.luau');moduleValues.Ledger=L
 local saves={}
-moduleValues.Profiles={Load=function()return {Secured={},Coins=0,SessionOnly=true}end,
+moduleValues.Profiles={Load=function()return {Secured={},ScavengerCash=0,OwnedWeapons={},SessionOnly=true}end,
 	Save=function(p,s,release) table.insert(saves,{p=p,s=s,release=release});return true end}
 for i,spawn in ipairs(C.Spawns) do object('SpawnLocation','Start'..i,map.Spawns).CFrame=cf(spawn.Position) end
 for _,d in ipairs(C.Containers) do
@@ -159,9 +161,10 @@ local function player()
 	p:LoadCharacterAsync();return p
 end
 local S=loadSource('Service.luau',{script=modules.Service})
+moduleValues.Service=S
 local function register(p)
 	local stash=object('Folder',p.Name,SS)
-	S.States[p]={Status='Waiting',Unsecured={},Secured={},Participated=-1,Loadout=stash,SessionOnly=true}
+	S.States[p]={Status='Waiting',Unsecured={},Secured={},ScavengerCash=0,OwnedWeapons={},Participated=-1,Loadout=stash,SessionOnly=true}
 	p:SetAttribute('ScavengerDataReady',true)
 end
 local p=player();register(p)
@@ -177,23 +180,94 @@ check('active round cannot reset loot or participation',not S.StartRound())
 for q,s in pairs(S.States) do if s.Status=='Active' then p=q;break end end
 local q;for other,s in pairs(S.States) do if other~=p and s.Status=='Active' then q=other;break end end
 local state=S.States[p];local chest=map.Containers.C03
+local function setBag(s,bag) s.Unsecured=bag;s.BackpackItems=L.Instances(bag) end
+local function snapshot(pl) return net.Update.Updates[pl] end
 p.Character:PivotTo(cf(chest.Base.Position));q.Character:PivotTo(cf(chest.Base.Position))
-check('global chest awards unsecured loot',S.Loot(p,chest) and L.Count(state.Unsecured)==2)
-check('second player cannot claim searched chest',not S.Loot(q,chest) and chest:GetAttribute('Looted') and not chest.Base.Search.Enabled)
+check('opening chest displays loot without awarding any items',S.Loot(p,chest) and L.Count(state.Unsecured)==0 and #snapshot(p).Container.Items==2)
+local first=snapshot(p).Container.Items[1];local second=snapshot(p).Container.Items[2];local containerId=snapshot(p).Container.Id
+check('duplicate definitions have unique instance IDs and authoritative display values',first.Id==second.Id and first.InstanceId~=second.InstanceId and first.Name==C.Items[first.Id].Name and first.Value==C.Items[first.Id].Value)
+check('another player can inspect the same shared chest',S.Loot(q,chest) and #snapshot(q).Container.Items==2)
+check('selected item alone transfers and unselected item remains',S.TakeItem(p,containerId,first.InstanceId) and L.Count(state.Unsecured)==1 and #snapshot(p).Container.Items==1)
+check('all chest viewers receive the remaining shared contents',#snapshot(q).Container.Items==1 and snapshot(q).Container.Items[1].InstanceId==second.InstanceId)
+check('another player cannot replay the claimed instance',not S.TakeItem(q,containerId,first.InstanceId) and L.Count(S.States[q].Unsecured)==0)
+check('remaining instance can be taken by another player',S.TakeItem(q,containerId,second.InstanceId) and L.Count(S.States[q].Unsecured)==1 and #snapshot(p).Container.Items==0)
+check('empty chest is inspectable and cannot duplicate items',S.Loot(p,chest) and chest:GetAttribute('Looted') and chest.Base.Search.Enabled and #snapshot(p).Container.Items==0 and not S.TakeItem(p,containerId,second.InstanceId))
 check('distant chest rejected',not S.Loot(p,map.Containers.C10))
-state.Unsecured={gem=C.CarryLimit};p.Character:PivotTo(cf(map.Containers.C04.Base.Position))
-check('full bag does not consume global container',not S.Loot(p,map.Containers.C04) and not map.Containers.C04:GetAttribute('Looted'))
-state.Unsecured={gem=2,bandage=1};state.Secured={watch=1}
+setBag(state,{gem=C.CarryLimit});p.Character:PivotTo(cf(map.Containers.C04.Base.Position))
+check('full backpack can inspect a chest',S.Loot(p,map.Containers.C04) and snapshot(p).Count==C.CarryLimit and snapshot(p).Capacity==C.CarryLimit)
+local fullLoot=snapshot(p).Container;local chosen=fullLoot.Items[1]
+check('capacity rejection leaves item inside chest',not S.TakeItem(p,fullLoot.Id,chosen.InstanceId) and #snapshot(p).Container.Items==2 and not map.Containers.C04:GetAttribute('Looted'))
+local discard=snapshot(p).Backpack[1].InstanceId
+check('cross-player drop cannot remove another inventory item',not S.DropItem(q,discard) and L.Count(state.Unsecured)==C.CarryLimit)
+check('drop immediately frees exactly one slot',S.DropItem(p,discard) and L.Count(state.Unsecured)==C.CarryLimit-1 and snapshot(p).Count==C.CarryLimit-1)
+check('discard replay and arbitrary item IDs are rejected',not S.DropItem(p,discard) and not S.DropItem(p,'gem') and not S.DropItem(p,{}))
+local successes=0
+for _,item in ipairs(fullLoot.Items) do task.spawn(function()if S.TakeItem(p,fullLoot.Id,item.InstanceId) then successes+=1 end end) end
+check('simultaneous requests for last slot cannot exceed capacity',successes==1 and L.Count(state.Unsecured)==C.CarryLimit and #snapshot(p).Container.Items==1)
+local remaining=snapshot(p).Container.Items[1].InstanceId
+check('wrong container ID and malformed item requests rejected',not S.TakeItem(p,'invented',remaining) and not S.TakeItem(p,fullLoot.Id,{Value=9999}) and not S.TakeItem(p,{},remaining))
+p.Character:PivotTo(cf(C.WaitingPosition))
+check('moving out of range blocks an already-open chest and clears view',not S.TakeItem(p,fullLoot.Id,remaining) and snapshot(p).Container==false)
+p.Character:PivotTo(cf(map.Containers.C04.Base.Position));S.Loot(p,map.Containers.C04)
+local savedRaycast=workspace.Raycast;workspace.Raycast=function()return {Distance=0} end
+p.Character:PivotTo(cf(map.Containers.C04.Base.Position+vector(3,0,0)))
+check('obstruction blocks taking through a wall',not S.TakeItem(p,fullLoot.Id,remaining))
+workspace.Raycast=savedRaycast
+p.Character:PivotTo(cf(map.Containers.C04.Base.Position));S.Loot(p,map.Containers.C04)
+state.SaveFailed=true
+check('save-failed state blocks take and drop',not S.TakeItem(p,fullLoot.Id,remaining) and not S.DropItem(p,next(state.BackpackItems)))
+state.SaveFailed=nil;state.Closing=true
+check('closing state blocks take and drop',not S.TakeItem(p,fullLoot.Id,remaining) and not S.DropItem(p,next(state.BackpackItems)))
+state.Closing=nil;state.Status='Extracted'
+check('extracted state cannot mutate backpack',not S.TakeItem(p,fullLoot.Id,remaining) and not S.DropItem(p,next(state.BackpackItems)))
+state.Status='Active'
+C.DiscardDroppedItems=false
+check('disabling discard never silently deletes an item',not S.DropItem(p,next(state.BackpackItems)) and L.Count(state.Unsecured)==C.CarryLimit)
+C.DiscardDroppedItems=true
+local contested=map.Containers.C05
+setBag(state,{});setBag(S.States[q],{})
+p.Character:PivotTo(cf(contested.Base.Position));q.Character:PivotTo(cf(contested.Base.Position))
+S.Loot(p,contested);S.Loot(q,contested)
+local contestedLoot=snapshot(p).Container;local winners=0
+for _,looter in ipairs({p,q}) do task.spawn(function()if S.TakeItem(looter,contestedLoot.Id,contestedLoot.Items[1].InstanceId) then winners+=1 end end) end
+check('simultaneous players cannot duplicate a shared item',winners==1 and L.Count(state.Unsecured)+L.Count(S.States[q].Unsecured)==1 and #snapshot(p).Container.Items==1 and #snapshot(q).Container.Items==1)
+local ownToken=next(state.BackpackItems) or next(S.States[q].BackpackItems)
+local deadline=S.Deadline;S.Deadline=now
+check('exact round deadline rejects take and discard',not S.TakeItem(p,contestedLoot.Id,contestedLoot.Items[2].InstanceId) and not S.DropItem(p,ownToken))
+S.Deadline=deadline
+S.CloseLoot(p)
+check('closing chest clears server session and rejects stale take',snapshot(p).Container==false and not S.TakeItem(p,contestedLoot.Id,contestedLoot.Items[2].InstanceId))
+S.Loot(p,contested);local removedBase=contested.Base;removedBase.Parent=nil
+local missingOK,missingResult=pcall(S.TakeItem,p,contestedLoot.Id,contestedLoot.Items[2].InstanceId)
+check('removed container interaction part rejects safely and clears view',missingOK and missingResult==false and snapshot(p).Container==false)
+removedBase.Parent=contested
+setBag(S.States[q],{})
+setBag(state,{gem=2,bandage=1});state.Secured={watch=1}
 local tool=object('Tool','AK-47',p.Backpack)
 local drop=S.Drop(p)
 check('death bag contains only unsecured loot',L.Count(state.Unsecured)==0 and state.Secured.watch==1 and tool.Parent==p.Backpack and #drop:GetChildren()==1)
 q.Character:PivotTo(cf(drop.PrimaryPart.Position))
 check('another player recovers shared bag',S.Pickup(q,drop) and S.States[q].Unsecured.gem==2)
 check('recovery cannot replay',not S.Pickup(q,drop))
-state.Unsecured={bandage=1};p.Character.Humanoid.Health=50
+setBag(state,{watch=2,copper=1});local droppedIds=table.clone(state.BackpackItems)
+setBag(S.States[q],{gem=C.CarryLimit})
+local partialDrop=S.Drop(p);q.Character:PivotTo(cf(partialDrop.PrimaryPart.Position))
+check('full recovery rejects without deleting a death bag',not S.Pickup(q,partialDrop) and not partialDrop.Destroyed and L.Count(S.States[q].Unsecured)==C.CarryLimit)
+S.DropItem(q,next(S.States[q].BackpackItems))
+check('partial death recovery respects capacity and leaves remainder',S.Pickup(q,partialDrop) and L.Count(S.States[q].Unsecured)==C.CarryLimit and not partialDrop.Destroyed)
+local preserved=0;for instanceId in pairs(droppedIds) do if S.States[q].BackpackItems[instanceId] then preserved+=1 end end
+check('death recovery preserves the transferred item identity',preserved==1)
+setBag(S.States[q],{})
+check('remaining death loot stays recoverable without duplication',S.Pickup(q,partialDrop) and L.Count(S.States[q].Unsecured)==2 and not S.Pickup(q,partialDrop))
+setBag(state,{bandage=1});p.Character.Humanoid.Health=50
+local healedId=next(state.BackpackItems)
 check('medical item consumed once and heals',S.Heal(p,'bandage') and p.Character.Humanoid.Health==80 and not S.Heal(p,'bandage'))
+check('healing removes the medical instance and frees a slot',L.Count(state.Unsecured)==0 and not S.DropItem(p,healedId) and #snapshot(p).Backpack==0)
 check('arbitrary medical reward rejected',not S.Heal(p,'gem'))
-state.Unsecured={gem=2};local zone=map.Extractions.Exit2;p.Character:PivotTo(cf(zone.Pad.Position))
+setBag(state,{gem=2,camera=1});local cameraId
+for instanceId,id in pairs(state.BackpackItems) do if id=='camera' then cameraId=instanceId end end
+check('discarded valuable is excluded from carried reward value',S.DropItem(p,cameraId) and L.Value(state.Unsecured)==48000)
+local zone=map.Extractions.Exit2;p.Character:PivotTo(cf(zone.Pad.Position))
 check('premature direct extraction cannot secure',not S.Secure(p,'extract') and not S.Secure(p,'timer'))
 check('extraction starts once',S.StartExtract(p,zone) and not S.StartExtract(p,zone))
 p.Character.Humanoid.Health=70;p.Character.Humanoid.Health=80
@@ -202,30 +276,36 @@ check('damage then healing between polling ticks still cancels',state.ExtractTok
 check('extraction restarts',S.StartExtract(p,zone));p.Character:PivotTo(cf(zone.Pad.Position+vector(20,0,0)));advance(0.2)
 check('moving out cancels extraction',state.ExtractToken==nil)
 p.Character:PivotTo(cf(zone.Pad.Position));S.StartExtract(p,zone);advance(C.ExtractSeconds+0.2)
-check('completed extraction secures once',state.Status=='Extracted' and state.Secured.gem==2 and L.Count(state.Unsecured)==0)
-check('secure replay rejected',not S.Secure(p,'extract') and state.Secured.gem==2)
-check('safe-area sale credits existing Coins once',S.Sell(p) and p:GetAttribute('Coins')==385 and not S.Sell(p))
-S.States[q].Unsecured={gem=1};S.EndRound();local worth=L.Value(S.States[q].Secured);S.EndRound()
-check('timer secures living survivors exactly once',worth>=180 and L.Value(S.States[q].Secured)==worth)
+check('completed extraction pays cash once and retains legacy stash',state.Status=='Extracted' and state.ScavengerCash==48000 and state.Secured.watch==1 and state.Secured.gem==nil and L.Count(state.Unsecured)==0)
+check('extraction clears transient identities and excludes discarded loot',next(state.BackpackItems)==nil and state.Secured.camera==nil)
+check('secure replay rejected',not S.Secure(p,'extract') and state.ScavengerCash==48000)
+check('safe-area legacy sale credits only Scavenger Cash once',S.Sell(p) and state.ScavengerCash==49600 and p:GetAttribute('Coins')==0 and not S.Sell(p))
+local prior=S.States[q].ScavengerCash
+setBag(S.States[q],{gem=1});S.EndRound();local worth=S.States[q].ScavengerCash;S.EndRound()
+check('timer pays living survivors exactly once',worth-prior==24000 and S.States[q].ScavengerCash==worth and L.Count(S.States[q].Secured)==0)
 check('waiting player receives priority next round',S.StartRound() and S.States[waiting].Status=='Active')
+check('old round container and item IDs cannot replay after refill',not S.TakeItem(p,fullLoot.Id,remaining))
 S.EndRound()
 -- Existing shop code and real remote callbacks.
 local shop=object('Folder','Shop',RS);local weapons=object('Folder','Weapons',shop)
 for _,name in ipairs({'BuyWeapon','UpdateShop','SendCatalog'}) do object('RemoteEvent',name,shop) end
 local template=object('Tool','AK-47',weapons);template:SetAttribute('magazineSize',30)
 loadSource('integrations/ServerScriptService.Shop.ShopServer.luau')
-p:SetAttribute('Coins',385);p.Character.Humanoid.Health=100
+p:SetAttribute('Coins',385);state.ScavengerCash=80000;p:SetAttribute('ScavengerCash',80000);p.Character.Humanoid.Health=100
 shop.BuyWeapon.OnServerEvent:Fire(p,'AK-47')
-check('sale coins buy existing AK-47',p:GetAttribute('Coins')==310 and p.Backpack:FindFirstChild('AK-47')~=nil)
+check('Scavenger Cash buys AK-47 without touching Classic Coins',state.ScavengerCash==30000 and p:GetAttribute('Coins')==385 and p.Backpack:FindFirstChild('AK-47')~=nil and state.OwnedWeapons['AK-47'])
 shop.BuyWeapon.OnServerEvent:Fire(p,'AK-47')
-check('purchase replay cannot debit twice',p:GetAttribute('Coins')==310)
+check('purchase replay cannot debit twice',state.ScavengerCash==30000)
+state.ScavengerCash=90000
 shop.BuyWeapon.OnServerEvent:Fire(p,'MP5')
-check('missing weapon template cannot debit coins',p:GetAttribute('Coins')==310)
+check('missing weapon template cannot debit cash',state.ScavengerCash==90000 and not state.OwnedWeapons.MP5)
+check('missing weapon template reports delivery failure without charging',not shop.UpdateShop.Last[4].Ok and string.find(shop.UpdateShop.Last[4].Message,'delivery failed',1,true))
 SSS.Shop.RoundPhase:Fire('end');task.delay(0.1,function()SSS.Shop.RoundPhase:Fire('start')end);advance(0.6)
-check('delayed round callbacks retain Coins and ownership',p:GetAttribute('Coins')==310)
-shop.BuyWeapon.OnServerEvent:Fire(p,'AK-47');check('ownership survives round transitions',p:GetAttribute('Coins')==310)
+check('delayed round callbacks retain Cash and ownership',state.ScavengerCash==90000 and p:GetAttribute('Coins')==385)
+shop.BuyWeapon.OnServerEvent:Fire(p,'AK-47');check('ownership survives round transitions',state.ScavengerCash==90000)
 local qCoins=q:GetAttribute('Coins');q:SetAttribute('Coins',200);q.Character.Humanoid.Health=0
 shop.BuyWeapon.OnServerEvent:Fire(q,'AK-47');check('dead character cannot purchase and lose a weapon',q:GetAttribute('Coins')==200)
+check('dead-player purchase reports respawn requirement',not shop.UpdateShop.Last[4].Ok and string.find(shop.UpdateShop.Last[4].Message,'respawn',1,true))
 shop.SendCatalog.OnServerEvent:Fire(p);check('late client can request catalog',#shop.SendCatalog.Last[2]==3)
 -- Profile persistence uses the real Profiles module and an isolated UpdateAsync fake.
 local data={};local serial=0;local fail=false;local duringSave
@@ -238,21 +318,21 @@ end}
 services.DataStoreService.GetDataStore=function()return store end
 Run.IsStudio=function()return false end
 local P=loadSource('Profiles.luau');local profile=P.Load(p)
-check('fresh profile acquires lease',profile and profile.LeaseToken and profile.Coins==0)
-local state1={Secured={gem=1},LeaseToken=profile.LeaseToken};p:SetAttribute('Coins',180)
-check('profile save persists stash and coins together',P.Save(p,state1,false) and data[tostring(p.UserId)].Coins==180)
+check('fresh profile acquires lease',profile and profile.LeaseToken and profile.ScavengerCash==0 and next(profile.OwnedWeapons)==nil)
+local state1={Secured={gem=1},ScavengerCash=18000,OwnedWeapons={['AK-47']=true},LeaseToken=profile.LeaseToken};p:SetAttribute('Coins',180)
+check('profile save persists stash cash and owned weapons together',P.Save(p,state1,false) and data[tostring(p.UserId)].ScavengerCash==18000 and data[tostring(p.UserId)].OwnedWeapons['AK-47'] and data[tostring(p.UserId)].Coins==nil)
 local blocked
  task.spawn(function()blocked=P.Load(p)end);advance(7)
 check('second same-server join cannot steal live lease',blocked==nil)
 local finalSaved
 state1.Secured.gem=2;duringSave=function()task.wait(0.5)end
  task.spawn(function()P.Save(p,state1,false)end)
-state1.Secured.gem=3;p:SetAttribute('Coins',300)
+state1.Secured.gem=3;state1.ScavengerCash=30000;p:SetAttribute('Coins',300)
  task.spawn(function()finalSaved=P.Save(p,state1,true)end);advance(1)
-check('final save waits then snapshots newest state',finalSaved and data[tostring(p.UserId)].Secured.gem==3 and data[tostring(p.UserId)].Coins==300 and not data[tostring(p.UserId)].Lease)
+check('final save waits then snapshots newest state',finalSaved and data[tostring(p.UserId)].Secured.gem==3 and data[tostring(p.UserId)].ScavengerCash==30000 and not data[tostring(p.UserId)].Lease)
 local rejoined=P.Load(p);check('released profile can reconnect with unique token',rejoined and rejoined.LeaseToken~=profile.LeaseToken)
 check('released state cannot overwrite newer session',P.Save(p,state1,true) and data[tostring(p.UserId)].Lease.Token==rejoined.LeaseToken)
-local stale={Secured={gem=99},LeaseToken=profile.LeaseToken};local staleResult
+local stale={Secured={gem=99},ScavengerCash=999999,OwnedWeapons={},LeaseToken=profile.LeaseToken};local staleResult
  task.spawn(function()staleResult=P.Save(p,stale,false)end);advance(7)
 check('stale lease cannot overwrite another session',staleResult==false and data[tostring(p.UserId)].Secured.gem==3)
 fail=true;local unavailable
@@ -271,11 +351,31 @@ a.Character.Humanoid.Health=0;advance(3.6)
 check('safe-area reset preserves normal loadout too',a.Backpack:FindFirstChild('SafeAreaLoadout')==safeTool)
 advance(C.IntermissionSeconds)
 local sa=S.States[a]
+local requestChest=map.Containers.C03
+a.Character:PivotTo(cf(requestChest.Base.Position))
+requestChest.Base.Search.PromptButtonHoldBegan:Fire(a);advance(C.SearchSeconds);requestChest.Base.Search.Triggered:Fire(a)
+check('real search handler opens selection without collecting',snapshot(a).OpenLoot and #snapshot(a).Container.Items==2 and L.Count(sa.Unsecured)==0)
+local requestLoot=snapshot(a).Container
+net.Action.OnServerEvent:Fire(a,'Take',requestLoot.Id,requestLoot.Items[1].InstanceId,'take:one',{Value=999999,Count=999})
+check('take remote ignores forged values and uses server definition',L.Count(sa.Unsecured)==1 and L.Value(sa.Unsecured)==C.Items[requestLoot.Items[1].Id].Value)
+check('inventory success acknowledges matching token with confirmed snapshot',snapshot(a).ActionResult.Id=='take:one' and snapshot(a).ActionResult.Ok and snapshot(a).Count==1)
+net.Action.OnServerEvent:Fire(a,'Take',requestLoot.Id,requestLoot.Items[2].InstanceId,'take:two')
+check('throttled request cannot mutate inventory',L.Count(sa.Unsecured)==1 and snapshot(a).Count==1 and #snapshot(a).Container.Items==1)
+check('throttled inventory request returns an explicit rejection',snapshot(a).ActionResult.Id=='take:two' and not snapshot(a).ActionResult.Ok and string.find(snapshot(a).ActionResult.Message,'wait',1,true))
+net.Action.OnServerEvent:Fire(a,'CloseLoot')
+check('close remote is honored even immediately after taking',sa.OpenContainer==nil and snapshot(a).Container==false)
+advance(0.3);net.Action.OnServerEvent:Fire(a,'Drop',requestLoot.Items[1].InstanceId,nil,'drop:one')
+check('drop remote removes only the owned instance',L.Count(sa.Unsecured)==0 and #snapshot(a).Backpack==0)
+check('drop success acknowledgement includes zero confirmed capacity usage',snapshot(a).ActionResult.Id=='drop:one' and snapshot(a).ActionResult.Ok and snapshot(a).Count==0)
+advance(0.3);net.Action.OnServerEvent:Fire(a,'Drop',requestLoot.Items[1].InstanceId,nil,'drop:stale')
+check('stale drop returns failure reason and refreshed inventory',not snapshot(a).ActionResult.Ok and string.find(snapshot(a).ActionResult.Message,'no longer',1,true) and snapshot(a).Count==0)
+advance(0.3);net.Action.OnServerEvent:Fire(a,'Take',{Items={gem=999}},'gem')
+check('malformed remote container cannot inject inventory',L.Count(sa.Unsecured)==0)
 a.Character:PivotTo(cf(map.Spawns.Start3.Position))
 local b=player();Players.PlayerAdded:Fire(b);advance(0.6)
 check('late join selects another start when first unused start is occupied',S.States[b].Status=='Active' and S.States[b].SpawnName==C.Spawns[4].Name)
 object('Tool','Deagle',a.Backpack);local ak=object('Tool','AK-47',a.Character)
-sa.Unsecured={gem=2};a.Character.Humanoid.Health=0;advance(3.6)
+setBag(sa,{gem=2});a.Character.Humanoid.Health=0;advance(3.6)
 check('actual death callback preserves equipped loadout on respawn',sa.Status=='Eliminated' and a.Backpack:FindFirstChild('AK-47')==ak and a.Backpack:FindFirstChild('Deagle')~=nil)
 check('normal tools cannot be manually dropped',not ak.CanBeDropped)
 local actualDrop=map.Drops:FindFirstChild('ScavengedLoot_'..a.UserId)
@@ -290,7 +390,7 @@ advance(0.6)
 -- Immediate save failure closes the economy rather than waiting for the autosave loop.
 advance(C.ResultsSeconds+C.IntermissionSeconds+1)
 check('automatic next round deploys surviving session',sa.Status=='Active')
-sa.Unsecured={gem=1};a.Character:PivotTo(cf(zone.Pad.Position))
+setBag(sa,{gem=1});a.Character:PivotTo(cf(zone.Pad.Position))
 moduleValues.Profiles.Save=function()return false end
 S.StartExtract(a,zone);advance(C.ExtractSeconds+0.2)
 check('extraction save failure freezes gameplay and shop access',sa.SaveFailed and a:GetAttribute('ScavengerDataReady')==false and a.Kicked~=nil and not S.Sell(a))
@@ -316,4 +416,95 @@ local touchedLiveStore=false
 services.DataStoreService.GetOrderedDataStore=function() touchedLiveStore=true;error('Live store must not be used in Studio') end
 local trackerOK=pcall(loadSource,'integrations/ServerScriptService.SubPlaceKillTracker.luau')
 check('Studio kill tracker avoids live DataStore access',trackerOK and not touchedLiveStore)
-print('TOTAL: '..passed..' checks passed (mocked Roblox APIs; no Studio, physics, network, or live DataStore validation).')
+
+-- Isolated, real Init/callback/scheduler regressions for the battlefield lifecycle.
+do
+	local timings={C.RoundSeconds,C.ResultsSeconds,C.IntermissionSeconds,C.LateJoinCutoff}
+	C.RoundSeconds=8;C.ResultsSeconds=1;C.IntermissionSeconds=1;C.LateJoinCutoff=0
+	local ends
+	local function fixture(count)
+		queue={}
+		for _,old in ipairs(Players:GetPlayers()) do old.Parent=nil end
+		Players.PlayerAdded=signal();Players.PlayerRemoving=signal()
+		SSS.Shop.RoundPhase.Event=signal();ends=0
+		SSS.Shop.RoundPhase.Event:Connect(function(phase) if phase=='end' then ends+=1 end end)
+		moduleValues.Profiles.Save=function()return true end
+		S=loadSource('Service.luau',{script=modules.Service});S.Init()
+		local players={}
+		for _=1,count do local pl=player();Players.PlayerAdded:Fire(pl);table.insert(players,pl) end
+		advance(1.1)
+		if count>0 then assert(S.Phase=='Active','Fixture did not start') end
+		return table.unpack(players)
+	end
+	local function zeroTimer(pl)
+		local d=net.Update.Updates[pl]
+		return S.Phase=='Results' and S.Deadline==0 and net:GetAttribute('Phase')=='Results'
+			and net:GetAttribute('Deadline')==0 and d.Phase=='Results' and d.Deadline==0
+	end
+	local last=fixture(1);setBag(S.States[last],{gem=1})
+	local deathDeadline=S.Deadline;last.Character.Humanoid.Health=0
+	check('last death immediately completes battlefield and broadcasts zero timer',zeroTimer(last) and now<deathDeadline and ends==1)
+	check('last death still drops loot and records elimination once',S.States[last].Status=='Eliminated' and last:GetAttribute('Deaths')==1 and map.Drops:FindFirstChild('ScavengedLoot_'..last.UserId)~=nil)
+	last.Character.Humanoid.Died:Fire();last.CharacterRemoving:Fire(last.Character);S.EndRound()
+	advance(0.3)
+	check('repeated death and timer-loop wakeup cannot complete Results twice',ends==1 and zeroTimer(last) and last:GetAttribute('Deaths')==1)
+	advance(0.95)
+	check('zero battlefield timer preserves Results pause then Intermission',S.Phase=='Intermission' and ends==1)
+	advance(1.1)
+	check('existing lifecycle starts next round and removes old death bags',S.Phase=='Active' and S.RoundId==2 and #map.Drops:GetChildren()==0)
+	local first,second=fixture(2);local remainingDeadline=S.Deadline
+	first.Character.Humanoid.Health=0
+	check('death leaves timer running while another participant is alive',S.Phase=='Active' and S.Deadline==remainingDeadline and ends==0)
+	second.Character.Humanoid.Health=0
+	check('two deaths in same tick complete once and update every player',ends==1 and zeroTimer(first) and zeroTimer(second))
+	local extracted,other=fixture(2)
+	setBag(S.States[extracted],{gem=1});extracted.Character:PivotTo(cf(zone.Pad.Position))
+	S.StartExtract(extracted,zone);advance(C.ExtractSeconds+0.15)
+	check('successful extraction preserves round while another participant remains',S.States[extracted].Status=='Extracted' and S.States[extracted].ScavengerCash==24000 and S.Phase=='Active' and ends==0)
+	other.Character.Humanoid.Health=0
+	check('extracted player is excluded when final battlefield participant dies',ends==1 and zeroTimer(extracted) and zeroTimer(other))
+	local solo=fixture(1);setBag(S.States[solo],{watch=1});solo.Character:PivotTo(cf(zone.Pad.Position))
+	S.StartExtract(solo,zone);advance(C.ExtractSeconds+0.15)
+	check('final extraction ends battlefield and retains reward exactly once',ends==1 and zeroTimer(solo) and S.States[solo].ScavengerCash==1600 and not S.Secure(solo,'extract'))
+	local departing,observer=fixture(2)
+	observer.Character.Humanoid.Health=0
+	moduleValues.Profiles.Save=function(pl,st,release) if release then task.wait(0.5) end;return true end
+	task.spawn(function()Players.PlayerRemoving:Fire(departing)end)
+	check('final disconnect ends before yielding profile release and updates observers',S.States[departing]==nil and ends==1 and zeroTimer(observer))
+	local leaving,remaining=fixture(2);local connectedDeadline=S.Deadline
+	Players.PlayerRemoving:Fire(leaving)
+	check('disconnect preserves countdown while another participant remains',S.Phase=='Active' and S.Deadline==connectedDeadline and ends==0 and S.States[remaining].Status=='Active')
+	local resetting=fixture(1);resetting:LoadCharacterAsync()
+	check('character removal ends battlefield without redeploying same-round player',ends==1 and zeroTimer(resetting) and S.States[resetting].Status=='Eliminated')
+	local survivor=fixture(1);setBag(S.States[survivor],{gem=2});local expiry=S.Deadline
+	advance(expiry-now-0.1)
+	check('normal timer stays active until deadline with a living participant',S.Phase=='Active' and ends==0 and S.States[survivor].Status=='Active')
+	advance(0.4)
+	check('normal timer expiration pays survivor and completes once',zeroTimer(survivor) and ends==1 and S.States[survivor].Status=='Survived' and S.States[survivor].ScavengerCash==48000)
+	survivor.Character.Humanoid.Health=0;S.EndRound()
+	check('death after timer expiration cannot repeat rewards or transition',ends==1 and S.States[survivor].ScavengerCash==48000)
+	local racing=fixture(1);setBag(S.States[racing],{gem=1})
+	task.delay(S.Deadline-now,function()racing.Character.Humanoid.Health=0 end)
+	advance(S.Deadline-now+0.4);S.EndRound()
+	local securedGem=S.States[racing].ScavengerCash/C.Items.gem.Value
+	local droppedGem=map.Drops:FindFirstChild('ScavengedLoot_'..racing.UserId) and 1 or 0
+	check('death racing timer expiration completes once and conserves loot',ends==1 and zeroTimer(racing) and securedGem+droppedGem==1)
+	local stale=fixture(1)
+	stale.Character.Humanoid.Died=signal();stale.Character.Humanoid.Health=0
+	advance(0.3)
+	check('fallback ignores stale Active status on a dead character and runs elimination',ends==1 and zeroTimer(stale) and S.States[stale].Status=='Eliminated' and stale:GetAttribute('Deaths')==1)
+	-- No ready character: Active may begin, but emptiness cannot finish before deployment.
+	fixture(0)
+	local pending=player();local loadCharacter=pending.LoadCharacterAsync
+	pending.Character:Destroy();pending.Character=nil;pending.LoadCharacterAsync=function()end
+	Players.PlayerAdded:Fire(pending);advance(0.6)
+	check('empty battlefield before first deployment does not end prematurely',S.Phase=='Active' and ends==0 and S.States[pending].Status=='Waiting')
+	pending.LoadCharacterAsync=loadCharacter;pending:LoadCharacterAsync();pending.Character.Humanoid.Health=0
+	check('first delayed deployment then death completes battlefield immediately',ends==1 and zeroTimer(pending))
+	C.RoundSeconds=120
+	local frozen=fixture(1);setBag(S.States[frozen],{gem=1})
+	moduleValues.Profiles.Save=function()return false end
+	advance(59)
+	check('autosave failure removes final participant and completes battlefield',S.States[frozen].SaveFailed and zeroTimer(frozen) and ends==1 and L.Count(S.States[frozen].Unsecured)==0)
+	queue={};C.RoundSeconds,C.ResultsSeconds,C.IntermissionSeconds,C.LateJoinCutoff=table.unpack(timings)
+end

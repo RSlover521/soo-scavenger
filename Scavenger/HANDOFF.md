@@ -1,4 +1,121 @@
-# Local Studio handoff - 2026-10-05
+# SOO 2 — Scavenger UI polish — 2026-10-09
+
+The root saved place and exported Scavenger/Shop clients now contain consistent
+panels, larger touch controls, responsive scrolling, carried value/Cash displays,
+an extraction progress bar and clear loading/pending/empty/error states. Existing
+inventory and shop remotes add optional request/result metadata. The server
+acknowledges inventory rejections and always refreshes purchase ownership; gameplay
+authority, values/prices, durations, Classic behavior and profile schemas remain
+unchanged. No gem/workstation systems were added.
+
+See [the UI polish evidence and checklist](validation/2026-10-09/ui-polish/README.md).
+All 206 deterministic checks pass and 20 Luau files compile. Exactly four embedded
+scripts changed; 15 exports match the saved place and all 1,504 instances / 2,714
+non-Source chunks are preserved. Earlier uncommitted workspace changes remain.
+This task did not update an open Studio session or publish. Reopen the root RBXL
+for fresh desktop/mobile, real multiplayer and persistence testing; historical
+Studio passes below are evidence for earlier revisions.
+
+---
+
+# Independent Scavenger economy — 2026-10-09
+
+The root place and current exports now use independent Scavenger Cash. Read
+[ECONOMY.md](ECONOMY.md) for every price, supply/progression calculation, safe
+additive profile migration and deployment caveats. Cash and purchased weapon
+ownership persist under the existing profile lease. Successful extraction/timer
+survival pays carried loot automatically; old secured stash remains sellable.
+Classic Coins, prices, kill rewards and per-round behavior are preserved.
+
+Current evidence is in `validation/2026-10-09/economy/`: 162 passing deterministic
+checks, 20 compiled Luau files, 15 mapped scripts matching the saved place, and all
+1,504 instances / 2,714 non-Source chunks preserved. The open Studio Edit
+place was inspected only and has not received this economy revision. Reopen the
+root RBXL; no publication or production data access occurred. Fresh Studio,
+real multiplayer and published persistence testing remain pending. Older historical
+instructions below describing selling extracted loot, Coins or session-only
+Scavenger purchases are superseded by ECONOMY.md and the current TESTING.md section.
+Drain old Scavenger servers during deployment; their old profile writer drops
+the new fields and must not run after the additive migration.
+
+---
+
+# Empty battlefield timer fix — 2026-10-09
+
+Current exports and the saved root RBXL now complete the battlefield immediately
+after its final participant dies, extracts, disconnects or loses its character.
+Service uses existing participant states and the guarded EndRound path; Results
+broadcasts Deadline=0 while a private deadline preserves the Results pause.
+Death/reward/profile/cleanup behavior and Intermission remain intact. A fallback
+also excludes dead/missing characters whose Active status has become stale.
+
+All 132 deterministic checks pass; 19 Luau files compile. Only the embedded
+Service source changed in this update; all 1,504 instances and non-Source chunks
+were preserved. See `validation/2026-10-09/round-timer/` for the precise root-cause
+findings, evidence and fresh Studio checklist. No fresh engine gameplay test was
+performed. The open published-place Studio Edit window still has its pre-fix
+Service; reopen the updated root RBXL for testing.
+
+---
+
+# Chest UI follow-up — 2026-10-09
+
+The reported missing chest UI was caused by testing the older scripts in the
+open published Studio place, `RSlover521's Place: 10092026_1`. With explicit user
+authorization, its Scavenger/runtime exports were updated from the tested project.
+The previous 15 mapped scripts are backed up in
+`validation/2026-10-09/studio-before-chest-ui-fix.json`.
+
+Actual fresh single-client Studio Play now verifies E-hold opening without automatic
+collection, visible item names/values and Take buttons, selective pickup, Backpack
+tab switching, Drop freeing capacity/value, empty chest behavior, and cursor
+restoration. A second final-source Play verified the same core flow and corrected
+footer clipping: Client now sizes its window against ScreenGui.AbsoluteSize,
+which excludes Roblox's top bar/device safe insets. Test positioning used temporary
+teleporting, anchoring and a scriptable camera; those fixtures were removed and
+Play stopped. Studio is left in Edit mode; changes have not been published.
+
+The saved root place is synchronized too. All 108 deterministic checks pass and
+19 Luau files compile. `studio-chest-ui-results.json` records actual test scope;
+real multiplayer, touch hardware and published services remain untested for this
+revision. Save the Studio edits through the user's normal workflow before closing
+that published-place window; the local root project file already contains the fix.
+
+---
+
+# Inventory overhaul checkpoint — 2026-10-09 (initial implementation)
+
+The root `SOO Scavenger.rbxl` and current exports include the manual looting and
+backpack overhaul. Hold E to inspect chest contents, Take individual items,
+and use V/Bag plus the Backpack tab to discard carried items. Shared viewers
+receive remaining contents after each pickup. Existing 24-slot capacity is
+retained and enforced for individual pickups and death-bag recovery.
+
+`Config.luau` centralizes CarryLimit, InteractDistance and DiscardDroppedItems.
+Manual Drop permanently discards by default; false disables that action until
+physical drops are implemented. Each round item has a unique server-issued
+InstanceId. The server validates the open chest session, current round, alive
+participant, distance/sight, item existence and free slots. Transfers/removals
+do not yield. Counts remain the authoritative extraction/stash/profile format;
+the parallel BackpackItems index identifies individual transient items and
+is cleared/transferred on healing, death, extraction and round deployment.
+
+Changed runtime exports: Config, Ledger, Service, Client. Updated the existing
+GameplayQA harness, test runner, deterministic server tests and added client
+callback/layout tests. See `validation/2026-10-09/` and the latest TESTING.md section
+for current evidence and fresh Studio steps. Automated checks cover contention,
+capacity, invalid requests, drops/replays, reward conservation, existing round
+mechanics and client transitions. No fresh engine gameplay/UI/multiplayer or
+published-service validation is claimed for this revision.
+
+The already-open Studio instance is a published place with older scripts. It
+was only inspected; no Studio source edits, save or publication occurred. Reopen
+the updated root file for testing. The source-only sync preserves the existing
+saved place's non-Source chunks, including preexisting map edits.
+
+---
+
+# Local Studio handoff - 2026-10-05 (historical)
 
 This is the current checkpoint, superseding the historical sections below.
 Started from Cloud commit `54f8aae26e98dd6dbd326ac68d2cc709075ee775` on `main`.
