@@ -12,6 +12,10 @@ local function validateShot(player: Player, timestamp: number, blaster: Tool, or
 		local round=ReplicatedStorage:FindFirstChild("Scavenger")
 		if player:GetAttribute("ScavengerStatus")~="Active" or not round or round:GetAttribute("Phase")~="Active" or Workspace:GetServerTimeNow()>=(round:GetAttribute("Deadline") or 0) then return false end
 	end
+	if player:GetAttribute("SOOSpectating") then return false end
+	if ReplicatedStorage:GetAttribute("GameMode") ~= "Scavenger" and player:GetAttribute("ClassicStatus") ~= nil then
+		if player:GetAttribute("ClassicStatus") ~= "Active" or ReplicatedStorage.TDM:GetAttribute("Phase") ~= "Active" then return false end
+	end
 	-- Validate timestamp
 	local now = Workspace:GetServerTimeNow()
 	if timestamp > now then

@@ -1,0 +1,276 @@
+{
+  "instances": 1504,
+  "mapped_exports_match": true,
+  "image_and_texture_references": [
+    {
+      "path": "ReplicatedStorage.Blaster.Objects.LaserBeam.CoreBeam",
+      "property": "Texture",
+      "asset": "rbxassetid://14364459325"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Objects.LaserBeam.OtherBeam",
+      "property": "Texture",
+      "asset": "rbxassetid://14364454897"
+    },
+    {
+      "path": "StarterGui.StatBoard.StatBoardGui.MobileToggle.ImageLabel",
+      "property": "Image",
+      "asset": "rbxassetid://80885937007808"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Scripts.GuiController.Scope.ImageLabel",
+      "property": "Image",
+      "asset": "http://www.roblox.com/asset/?id=13500060840"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Scripts.GuiController.BlasterGui.Blaster.IconLabel",
+      "property": "Image",
+      "asset": "rbxasset://textures/ui/GuiImagePlaceholder.png"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Scripts.GuiController.BlasterGui.Scope",
+      "property": "Image",
+      "asset": "rbxassetid://401595957"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Scripts.TouchInputController.BlasterTouchGui.Buttons.ShootButton.IconLabel",
+      "property": "Image",
+      "asset": "rbxassetid://128696318382014"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Scripts.TouchInputController.BlasterTouchGui.Buttons.ReloadButton.IconLabel",
+      "property": "Image",
+      "asset": "rbxassetid://127794840470761"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Scripts.TouchInputController.BlasterTouchGui.Buttons.AimButton.IconLabel",
+      "property": "Image",
+      "asset": "rbxassetid://17745106337"
+    },
+    {
+      "path": "Workspace.Jeep.BackLeftWheel.ParticleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://287259619"
+    },
+    {
+      "path": "Workspace.Jeep.FrontRightWheel.ParticleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://287259619"
+    },
+    {
+      "path": "Workspace.Jeep.BackRightWheel.ParticleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://287259619"
+    },
+    {
+      "path": "Workspace.Jeep.FrontLeftWheel.ParticleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://287259619"
+    },
+    {
+      "path": "StarterPack.Deagle.Blaster.Body.MuzzleAttachment.FlashEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Objects.CharacterImpact.SparkEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Objects.CharacterImpact.CircleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364658838"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Objects.EnvironmentImpact.SparkEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.Objects.EnvironmentImpact.CircleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364658838"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.AK-47.Blaster.Body.MuzzleAttachment.FlashEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.AK-47.Blaster.Body.MuzzleAttachment.CircleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364658838"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.AutoBlaster.Blaster.Body.MuzzleAttachment.FlashEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.AutoBlaster.Blaster.Body.MuzzleAttachment.CircleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364658838"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.Blaster.Blaster.Body.MuzzleAttachment.FlashEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.Blaster.Blaster.Body.MuzzleAttachment.CircleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364658838"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.Deagle.Blaster.Body.MuzzleAttachment.FlashEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.Deagle.Blaster.Body.MuzzleAttachment.CircleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364658838"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.MP5.Blaster.Body.MuzzleAttachment.FlashEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.MP5.Blaster.Body.MuzzleAttachment.CircleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364658838"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.Sniper.Blaster.Body.MuzzleAttachment.FlashEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Blaster.ViewModels.Sniper.Blaster.Body.MuzzleAttachment.CircleEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364658838"
+    },
+    {
+      "path": "ReplicatedStorage.Shop.Weapons.AK-47.Blaster.Body.MuzzleAttachment.FlashEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Shop.Weapons.MP5.Blaster.Body.MuzzleAttachment.FlashEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "ReplicatedStorage.Shop.Weapons.Sniper.Blaster.Body.MuzzleAttachment.FlashEmitter",
+      "property": "Texture",
+      "asset": "rbxassetid://14364353606"
+    },
+    {
+      "path": "Workspace.Jeep.BackLeftWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.BackLeftWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.BackLeftWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.BackLeftWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.FrontRightWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.FrontRightWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.FrontRightWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.FrontRightWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.BackRightWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.BackRightWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.BackRightWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.BackRightWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.FrontLeftWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.FrontLeftWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.FrontLeftWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Jeep.FrontLeftWheel.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://259149256"
+    },
+    {
+      "path": "Workspace.Part.Texture",
+      "property": "Texture",
+      "asset": "rbxassetid://104203754140868"
+    },
+    {
+      "path": "StarterPack.Deagle",
+      "property": "TextureId",
+      "asset": "rbxassetid://89403376369379"
+    },
+    {
+      "path": "ReplicatedStorage.Shop.Weapons.AK-47",
+      "property": "TextureId",
+      "asset": "rbxassetid://116730624728368"
+    },
+    {
+      "path": "ReplicatedStorage.Shop.Weapons.MP5",
+      "property": "TextureId",
+      "asset": "rbxassetid://82517591051119"
+    },
+    {
+      "path": "ReplicatedStorage.Shop.Weapons.Sniper",
+      "property": "TextureId",
+      "asset": "rbxassetid://111075265753363"
+    }
+  ]
+}

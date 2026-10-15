@@ -1,0 +1,82 @@
+{
+  "completed": true,
+  "weapon": "Deagle",
+  "checks": [
+    {
+      "name": "configured damage is three times the previous rifle",
+      "pass": true
+    },
+    {
+      "name": "telegraph and reload counterplay retained",
+      "pass": true
+    },
+    {
+      "name": "NPC acquires and damages real player",
+      "pass": true
+    },
+    {
+      "details": {
+        "time": 1792021782.277357,
+        "health": 152,
+        "damage": 48
+      },
+      "name": "actual nonlethal engine hit removes forty-eight HP",
+      "pass": true
+    },
+    {
+      "name": "cover still blocks the three-times damage rifle",
+      "pass": true
+    },
+    {
+      "details": {
+        "seconds": 5.106959104537964,
+        "maximum": 200,
+        "hits": 5
+      },
+      "name": "boss naturally defeats the fully healed stationary player",
+      "pass": true
+    },
+    {
+      "name": "normal player death ends empty round and removes boss",
+      "pass": true
+    }
+  ],
+  "seconds_to_defeat": 5.106959104537964,
+  "max_health": 200,
+  "lethal_stage_hits": [
+    {
+      "time": 1792021785.776884,
+      "health": 152,
+      "damage": 48
+    },
+    {
+      "time": 1792021786.110976,
+      "health": 104,
+      "damage": 48
+    },
+    {
+      "time": 1792021786.44361,
+      "health": 56,
+      "damage": 48
+    },
+    {
+      "time": 1792021786.776536,
+      "health": 8,
+      "damage": 48
+    },
+    {
+      "time": 1792021789.825988,
+      "health": -31.93976402282715,
+      "damage": 48
+    }
+  ],
+  "limitations": [
+    "Stationary anchored player at 40 studs; no evasive play or pistol-only clear",
+    "Existing health entitlement and regeneration remain active",
+    "Health reset once after the cover test; no healing or forced damage in the lethal stage"
+  ],
+  "revision": "Triple damage and delayed normal burst aim",
+  "real_clients": 1,
+  "validation_note": "All seven checks passed. Five real NPC hits defeated the 200-HP stationary player in 5.10696 seconds after removal of cover; existing regeneration was enabled. This is not an evasive player-clear balance test.",
+  "final_state": "Play stopped after tests; runtime QA and cover discarded."
+}

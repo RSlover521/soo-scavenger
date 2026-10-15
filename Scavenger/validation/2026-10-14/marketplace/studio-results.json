@@ -1,0 +1,210 @@
+{
+  "date": "2026-10-14",
+  "environment": "Three disposable single-client Roblox Studio Play sessions; two controlled server fixtures and final UI smoke",
+  "studio": "SOO Scavenger.rbxl",
+  "published": false,
+  "liveDatastores": false,
+  "fixturesRemoved": true,
+  "defaultDeviceRestored": true,
+  "checks": [
+    {
+      "name": "single client remote ammo purchase",
+      "pass": true,
+      "beforeCash": 20000,
+      "afterCash": 19400,
+      "slots": 1,
+      "reserve": 14
+    },
+    {
+      "name": "multiple client remote medical purchase",
+      "pass": true,
+      "afterCash": 17150,
+      "slots": 4
+    },
+    {
+      "name": "single client remote sale",
+      "pass": true,
+      "afterCash": 17450,
+      "slots": 3
+    },
+    {
+      "name": "multiple client remote sale ignores client price",
+      "pass": true,
+      "afterCash": 18050,
+      "slots": 1
+    },
+    {
+      "name": "23 occupied slots reject two-item purchase",
+      "pass": true,
+      "cashUnchanged": 18050,
+      "slotsUnchanged": 23
+    },
+    {
+      "name": "last-slot purchase",
+      "pass": true,
+      "afterCash": 17300,
+      "slots": 24
+    },
+    {
+      "name": "full backpack purchase rejected",
+      "pass": true,
+      "cashUnchanged": 17300,
+      "slots": 24
+    },
+    {
+      "name": "existing bandage heals and frees slot",
+      "pass": true,
+      "beforeHP": 40,
+      "afterHP": 70,
+      "afterSlots": 23
+    },
+    {
+      "name": "purchase reserve while starter magazine loaded",
+      "pass": true,
+      "afterCash": 16700,
+      "slots": 24,
+      "initialLoaded": 7
+    },
+    {
+      "name": "seven real Blaster shots empty magazine",
+      "pass": true,
+      "loaded": 0
+    },
+    {
+      "name": "reload leaves half-pack in backpack",
+      "pass": true,
+      "loaded": 7,
+      "reserve": 7,
+      "slots": 24,
+      "partialSaleValue": 120
+    },
+    {
+      "name": "second reload consumes last pack and frees slot",
+      "pass": true,
+      "loaded": 7,
+      "reserve": 0,
+      "slots": 23
+    },
+    {
+      "name": "empty reserve cannot refill",
+      "pass": true,
+      "loaded": 0,
+      "slots": 23
+    },
+    {
+      "name": "exact existing medkit effect",
+      "pass": true,
+      "beforeHP": 10,
+      "afterHP": 75,
+      "maxHP": 200,
+      "afterSlots": 0
+    },
+    {
+      "name": "replay after item consumption cannot regrant or recharge",
+      "pass": true,
+      "cash": 5500,
+      "slots": 0
+    },
+    {
+      "name": "respawn preserves loaded count and exactly one weapon",
+      "pass": true,
+      "loadedBefore": 5,
+      "loadedAfter": 5,
+      "weapons": 1
+    },
+    {
+      "name": "native keyboard N opens marketplace",
+      "pass": true,
+      "shortcut": "Market [N]"
+    },
+    {
+      "name": "UI replicates authoritative balance and capacity",
+      "pass": true,
+      "summary": "18050 Cash · Backpack 1 / 24 · 23 free"
+    },
+    {
+      "name": "desktop engine text fit",
+      "pass": true,
+      "safeViewport": "1148x478",
+      "overflowLabels": 0
+    },
+    {
+      "name": "iPhone 17 Pro landscape bounds and text fit",
+      "pass": true,
+      "safeViewport": "749x323",
+      "marketSize": "600x311",
+      "marketPosition": "74.5,6",
+      "actionHeight": 44,
+      "actionTop": 223,
+      "actionBottom": 267,
+      "scrollHeight": 115,
+      "overflowLabels": 0
+    },
+    {
+      "name": "final artwork fallback smoke",
+      "pass": true,
+      "actual": {
+        "Shortcut": "Market [N]",
+        "Open": true,
+        "Icons": {
+          "1": {
+            "Transparency": 1,
+            "Artwork": true,
+            "Loaded": true,
+            "Base": "rbxasset://textures/ui/GuiImagePlaceholder.png",
+            "Id": "Item_ammo_ak_Backpack"
+          },
+          "2": {
+            "Transparency": 1,
+            "Artwork": true,
+            "Loaded": true,
+            "Base": "rbxasset://textures/ui/GuiImagePlaceholder.png",
+            "Id": "Item_ammo_deagle_Backpack"
+          },
+          "3": {
+            "Transparency": 0,
+            "Artwork": true,
+            "Loaded": false,
+            "Base": "rbxasset://textures/ui/GuiImagePlaceholder.png",
+            "Id": "Item_ammo_mp5_Backpack"
+          },
+          "4": {
+            "Transparency": 0,
+            "Artwork": true,
+            "Loaded": false,
+            "Base": "rbxasset://textures/ui/GuiImagePlaceholder.png",
+            "Id": "Item_ammo_sniper_Backpack"
+          },
+          "5": {
+            "Transparency": 0,
+            "Artwork": true,
+            "Loaded": false,
+            "Base": "rbxasset://textures/ui/GuiImagePlaceholder.png",
+            "Id": "Item_bandage_Backpack"
+          },
+          "6": {
+            "Transparency": 0,
+            "Artwork": true,
+            "Loaded": false,
+            "Base": "rbxasset://textures/ui/GuiImagePlaceholder.png",
+            "Id": "Item_medkit_Backpack"
+          }
+        },
+        "Summary": "0 Cash  ·  Backpack 0 / 24  ·  24 free"
+      }
+    },
+    {
+      "name": "final Play logs contain no attributable gameplay exception",
+      "pass": true,
+      "knownUnrelated": "Existing unauthorized sounds/animations"
+    }
+  ],
+  "limitations": [
+    "No true multi-client Studio session.",
+    "No published DataStore/reconnect/shutdown test; deterministic lease/profile tests only.",
+    "No screenshot-based visual approval: screenshot/mouse tools stalled and native capture app approval timed out.",
+    "No actual mouse/tap transaction loop or touch-hardware test.",
+    "Game is LandscapeSensor; engine portrait was not forced. Authored portrait layout checked with doubles.",
+    "Controlled server seed/round/health/capacity fixtures and direct real client remotes were used, not unassisted gameplay."
+  ]
+}

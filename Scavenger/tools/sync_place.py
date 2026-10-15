@@ -1,11 +1,14 @@
-"""Patch only existing script Source properties; preserve all other RBXL chunks.
+"""Synchronize script sources and append missing boss ModuleScripts.
 
 Requires lz4==4.4.5 and zstandard==0.25.0. Default is a read-only sync check.
-This deliberately does not deserialize/reserialize geometry or unknown properties.
+Geometry and unknown class properties are never reserialized. Adding modules
+extends only the header count, ModuleScript arrays and parent referents; once
+installed, later synchronizations patch Source chunks only.
 """
 import argparse
 from pathlib import Path
 import struct
+import uuid
 
 import lz4.block
 import zstandard
@@ -31,6 +34,21 @@ def refs(data, count):
         previous += (value >> 1) ^ -(value & 1)
         result.append(previous)
     return result
+
+
+def encode_refs(values):
+    previous = 0
+    encoded = []
+    for value in values:
+        delta = value - previous
+        encoded.append(((delta << 1) ^ (delta >> 31)).to_bytes(4, 'big'))
+        previous = value
+    return bytes(row[column] for column in range(4) for row in encoded)
+
+
+def packed_string(value):
+    value = value.encode('utf-8') if isinstance(value, str) else value
+    return struct.pack('<I', len(value)) + value
 
 
 class Place:
@@ -122,6 +140,75 @@ class Place:
             assert check.sources[ref] == updates.get(ref, old)
         return result
 
+    def add_modules(self, additions):
+        """Append only missing ModuleScripts, preserving existing property values.
+
+        Extend the existing ModuleScript class (not duplicate class groups). Refuse
+        unknown property encodings rather than risking map data. No geometry changes.
+        """
+        existing = {path: ref for ref, path in self.paths.items()}
+        missing = [(path, source) for path, source in additions.items() if path not in existing]
+        if not missing:
+            return b''.join([self.header] + [chunk[2] for chunk in self.chunks])
+        class_id, old_refs = next((i, values[1]) for i, values in self.classes.items() if values[0] == 'ModuleScript')
+        first_ref = max(self.names) + 1
+        new_refs = list(range(first_ref, first_ref + len(missing)))
+        parents = [existing[path.rsplit('.', 1)[0]] for path, _ in missing]
+        count = len(old_refs)
+        header = bytearray(self.header)
+        struct.pack_into('<I', header, 20, struct.unpack_from('<I', header, 20)[0] + len(missing))
+        output = [bytes(header)]
+        for kind, data, raw, reserved in self.chunks:
+            updated = data
+            if kind == b'INST' and struct.unpack_from('<I', data)[0] == class_id:
+                name, pos = string(data, 4)
+                assert data[pos] == 0, 'ModuleScript is not a service'
+                assert len(data) == pos + 5 + count * 4
+                updated = data[:pos + 1] + struct.pack('<I', count + len(missing)) + encode_refs(old_refs + new_refs)
+            elif kind == b'PROP' and struct.unpack_from('<I', data)[0] == class_id:
+                name, pos = string(data, 4)
+                ty = data[pos]
+                payload = data[pos + 1:]
+                if ty == 1:
+                    values, offset = [], 0
+                    for _ in old_refs:
+                        value, offset = string(payload, offset)
+                        values.append(value)
+                    assert offset == len(payload)
+                    for path, source in missing:
+                        value = {'Name': path.rsplit('.', 1)[1], 'Source': source,
+                                 'ScriptGuid': '{' + str(uuid.uuid4()).upper() + '}'}.get(name.decode(), '')
+                        values.append(value.encode())
+                    updated = data[:pos + 1] + b''.join(packed_string(v) for v in values)
+                elif ty == 2:
+                    assert len(payload) == count
+                    updated = data + bytes(len(missing))
+                elif ty in (27, 28, 31, 33):
+                    width = {27: 8, 28: 4, 31: 16, 33: 8}[ty]
+                    assert len(payload) == count * width
+                    # All four types are byte-interleaved arrays in the binary format.
+                    rows = [bytes(payload[i + j * count] for j in range(width)) for i in range(count)]
+                    extra = [uuid.uuid4().bytes if name == b'UniqueId' else bytes(width) for _ in missing]
+                    rows += extra
+                    updated = data[:pos + 1] + bytes(row[j] for j in range(width) for row in rows)
+                else:
+                    raise ValueError(f'Unsupported ModuleScript property {name!r}, type {ty}')
+            elif kind == b'PRNT':
+                children = list(self.parents)
+                updated = b'\0' + struct.pack('<I', len(children) + len(missing))
+                updated += encode_refs(children + new_refs)
+                updated += encode_refs([self.parents[r] for r in children] + parents)
+            if updated != data:
+                compressed = lz4.block.compress(updated, store_size=False)
+                raw = struct.pack('<4sIII', kind, len(compressed), len(updated), reserved) + compressed
+            output.append(raw)
+        result = b''.join(output)
+        check = Place(result)
+        assert all(check.paths[r] == path for r, path in self.paths.items())
+        assert all(check.sources[r] == source for r, source in self.sources.items())
+        assert len(check.names) == len(self.names) + len(missing)
+        return result
+
 
 def sources():
     files = {'ReplicatedStorage.Scavenger.Config': 'Config.luau',
@@ -129,9 +216,17 @@ def sources():
              'ServerScriptService.Scavenger.Bootstrap': 'Bootstrap.server.luau'}
     for name in ('Service', 'Ledger', 'Profiles'):
         files['ServerScriptService.Scavenger.' + name] = name + '.luau'
+    files.update(boss_files())
     result = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in files.items()}
     result.update({p.stem: p.read_text(encoding='utf-8') for p in (ROOT / 'Scavenger/integrations').glob('*.luau')})
     return result
+
+
+def boss_files():
+    return {'ServerScriptService.Scavenger.' + name: name + '.luau'
+            for name in ('BossPolicy', 'BossRig', 'BossService')} | {
+                'ReplicatedStorage.Scavenger.BossHUD': 'BossHUD.luau',
+                'ReplicatedStorage.Scavenger.MarketplaceUI': 'MarketplaceUI.luau'}
 
 
 if __name__ == '__main__':
@@ -140,12 +235,14 @@ if __name__ == '__main__':
     args = parser.parse_args()
     original = PLACE.read_bytes()
     place = Place(original)
-    updated = place.patch(sources())
+    additions = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in boss_files().items()}
+    with_modules = Place(place.add_modules(additions))
+    updated = with_modules.patch(sources())
     if args.write and updated != original:
         temporary = PLACE.with_suffix('.rbxl.tmp')
         temporary.write_bytes(updated)
         temporary.replace(PLACE)
-        print('Updated existing script sources; all non-Source chunks preserved byte-for-byte.')
+        print('Updated script sources and appended missing boss modules; existing instance paths and geometry preserved.')
     elif updated != original:
         raise SystemExit('Place scripts differ from exports. Run with --write to synchronize.')
-    print(f'PASS: {len(sources())} exported scripts match the saved place; {len(place.names)} instances preserved.')
+    print(f'PASS: {len(sources())} exported scripts match the saved place; {len(Place(updated).names)} total instances.')

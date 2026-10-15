@@ -1,0 +1,651 @@
+{
+  "desktop": {
+    "Viewport": "1365, 768",
+    "Rows": [
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://95073179036374",
+        "Name": "Field Bandage",
+        "RowSize": "520, 96",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://73013275453905",
+        "Name": "Vintage Camera",
+        "RowSize": "520, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://80399627608512",
+        "Name": "Gold Chain",
+        "RowSize": "520, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://104540489450360",
+        "Name": "Copper Wire",
+        "RowSize": "520, 96",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://86272928927543",
+        "Name": "Cut Sapphire",
+        "RowSize": "520, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://72963086868766",
+        "Name": "Silver Medal",
+        "RowSize": "520, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://140431589739741",
+        "Name": "First Aid Kit",
+        "RowSize": "520, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://79379319837636",
+        "Name": "School Trophy",
+        "RowSize": "520, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://128257977982034",
+        "Name": "Pocket Watch",
+        "RowSize": "520, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://95073179036374",
+        "Name": "Field Bandage ×2",
+        "RowSize": "520, 96",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://73013275453905",
+        "Name": "Vintage Camera ×2",
+        "RowSize": "520, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://80399627608512",
+        "Name": "Gold Chain ×2",
+        "RowSize": "520, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://104540489450360",
+        "Name": "Copper Wire ×2",
+        "RowSize": "520, 96",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://86272928927543",
+        "Name": "Cut Sapphire ×2",
+        "RowSize": "520, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://72963086868766",
+        "Name": "Silver Medal ×2",
+        "RowSize": "520, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://140431589739741",
+        "Name": "First Aid Kit ×2",
+        "RowSize": "520, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://79379319837636",
+        "Name": "School Trophy ×2",
+        "RowSize": "520, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://128257977982034",
+        "Name": "Pocket Watch ×2",
+        "RowSize": "520, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      }
+    ],
+    "SafeViewport": "1365, 710",
+    "Scroll": "528, 258"
+  },
+  "portrait": {
+    "Viewport": "318, 567",
+    "Rows": [
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://95073179036374",
+        "Name": "Field Bandage",
+        "RowSize": "254, 109",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://73013275453905",
+        "Name": "Vintage Camera",
+        "RowSize": "254, 109",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://80399627608512",
+        "Name": "Gold Chain",
+        "RowSize": "254, 96",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://104540489450360",
+        "Name": "Copper Wire",
+        "RowSize": "254, 109",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://86272928927543",
+        "Name": "Cut Sapphire",
+        "RowSize": "254, 109",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://72963086868766",
+        "Name": "Silver Medal",
+        "RowSize": "254, 96",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://140431589739741",
+        "Name": "First Aid Kit",
+        "RowSize": "254, 96",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://79379319837636",
+        "Name": "School Trophy",
+        "RowSize": "254, 96",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://128257977982034",
+        "Name": "Pocket Watch",
+        "RowSize": "254, 109",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://95073179036374",
+        "Name": "Field Bandage ×2",
+        "RowSize": "254, 109",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://73013275453905",
+        "Name": "Vintage Camera ×2",
+        "RowSize": "254, 96",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://80399627608512",
+        "Name": "Gold Chain ×2",
+        "RowSize": "254, 96",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://104540489450360",
+        "Name": "Copper Wire ×2",
+        "RowSize": "254, 109",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://86272928927543",
+        "Name": "Cut Sapphire ×2",
+        "RowSize": "254, 109",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://72963086868766",
+        "Name": "Silver Medal ×2",
+        "RowSize": "254, 96",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://140431589739741",
+        "Name": "First Aid Kit ×2",
+        "RowSize": "254, 96",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://79379319837636",
+        "Name": "School Trophy ×2",
+        "RowSize": "254, 96",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://128257977982034",
+        "Name": "Pocket Watch ×2",
+        "RowSize": "254, 109",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      }
+    ],
+    "SafeViewport": "318, 509",
+    "Scroll": "262, 183"
+  },
+  "short_landscape": {
+    "Viewport": "567, 318",
+    "Rows": [
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://95073179036374",
+        "Name": "Field Bandage",
+        "RowSize": "503, 96",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://73013275453905",
+        "Name": "Vintage Camera",
+        "RowSize": "503, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://80399627608512",
+        "Name": "Gold Chain",
+        "RowSize": "503, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://104540489450360",
+        "Name": "Copper Wire",
+        "RowSize": "503, 96",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://86272928927543",
+        "Name": "Cut Sapphire",
+        "RowSize": "503, 96",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://72963086868766",
+        "Name": "Silver Medal",
+        "RowSize": "503, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://140431589739741",
+        "Name": "First Aid Kit",
+        "RowSize": "503, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://79379319837636",
+        "Name": "School Trophy",
+        "RowSize": "503, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://128257977982034",
+        "Name": "Pocket Watch",
+        "RowSize": "503, 83",
+        "ActionSize": "80, 44",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://95073179036374",
+        "Name": "Field Bandage ×2",
+        "RowSize": "503, 96",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://73013275453905",
+        "Name": "Vintage Camera ×2",
+        "RowSize": "503, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://80399627608512",
+        "Name": "Gold Chain ×2",
+        "RowSize": "503, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://104540489450360",
+        "Name": "Copper Wire ×2",
+        "RowSize": "503, 96",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://86272928927543",
+        "Name": "Cut Sapphire ×2",
+        "RowSize": "503, 96",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://72963086868766",
+        "Name": "Silver Medal ×2",
+        "RowSize": "503, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://140431589739741",
+        "Name": "First Aid Kit ×2",
+        "RowSize": "503, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://79379319837636",
+        "Name": "School Trophy ×2",
+        "RowSize": "503, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      },
+      {
+        "PlaceholderHidden": true,
+        "Loaded": true,
+        "Image": "rbxassetid://128257977982034",
+        "Name": "Pocket Watch ×2",
+        "RowSize": "503, 83",
+        "Wrapped": true,
+        "NoOverlap": true,
+        "DescriptionInside": true
+      }
+    ],
+    "SafeViewport": "567, 260",
+    "Scroll": "511, 90"
+  },
+  "long_text": {
+    "View": "318, 509",
+    "Rows": [
+      {
+        "MissingArtworkFallback": true,
+        "DescriptionFits": true,
+        "DescInside": true,
+        "Description": "238, 514",
+        "Row": "254, 782",
+        "Length": 1350,
+        "NameFits": true,
+        "NoOverlap": true
+      },
+      {
+        "MissingArtworkFallback": true,
+        "DescriptionFits": true,
+        "DescInside": true,
+        "Description": "238, 514",
+        "Row": "254, 669",
+        "Length": 1350,
+        "NameFits": true,
+        "NoOverlap": true
+      }
+    ]
+  },
+  "failed_image": [
+    {
+      "IsLoaded": false,
+      "Placeholder": "rbxasset://textures/ui/GuiImagePlaceholder.png",
+      "PlaceholderVisible": true
+    },
+    {
+      "IsLoaded": false,
+      "Placeholder": "rbxasset://textures/ui/GuiImagePlaceholder.png",
+      "PlaceholderVisible": true
+    }
+  ],
+  "transactions": {
+    "take": "1 / 24 slots; Taken Copper Wire.",
+    "drop": "0 / 24 slots; Discarded Copper Wire. One backpack slot freed.",
+    "sale_before_cash": 0,
+    "sale_after_and_after_replay": {
+      "SellLabel": "Sell stash [Y]\n0 Cash",
+      "SellEnabled": false,
+      "Feedback": "No secured items to sell.",
+      "Cash": 3400
+    },
+    "server_authoritative": true,
+    "session_only_fixtures": true
+  },
+  "environment": {
+    "studio_executed": true,
+    "published": false,
+    "real_touch_hardware": false,
+    "multiplayer": false,
+    "live_datastores": false,
+    "ended_in_edit": true,
+    "simulator_reset": true,
+    "original_game_orientation": "LandscapeSensor",
+    "portrait_was_stress_test": true
+  }
+}

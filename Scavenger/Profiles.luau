@@ -19,13 +19,30 @@ local function clean(data)
 	for name,value in pairs(type(data.OwnedWeapons)=="table" and data.OwnedWeapons or {}) do
 		if C.Economy.WeaponPrices[name] and value==true then owned[name]=true end
 	end
+	local carried={}
+	for _,item in ipairs(type(data.CarriedItems)=="table" and data.CarriedItems or {}) do
+		assert(type(item)=="table" and C.Marketplace.Catalog[item.Id],"Invalid carried supply")
+		local def=C.Items[item.Id];local units=item.Units
+		assert(type(units)=="number" and units%1==0 and units>0 and units<=(def.Rounds or 1),"Invalid supply quantity")
+		table.insert(carried,{Id=item.Id,Units=units,Purchased=true})
+		assert(#carried<=C.CarryLimit,"Saved supplies exceed backpack capacity")
+	end
+	local ammo={}
+	for id,def in pairs(C.Items) do
+		if def.Weapon then
+			local value=type(data.WeaponAmmo)=="table" and data.WeaponAmmo[def.Weapon] or nil
+			if value==nil then value=data.WeaponAmmo==nil and (C.Marketplace.StarterLoaded[def.Weapon] or 0) or 0 end
+			assert(type(value)=="number" and value%1==0 and value>=0 and value<=def.Magazine,"Invalid loaded ammunition")
+			ammo[def.Weapon]=value
+		end
+	end
 	-- Keep legacy Coins and unknown fields verbatim. Their mixed provenance makes
 	-- conversion unsafe; only the additive Scavenger fields belong to this economy.
-	data.Secured=bag;data.ScavengerCash=cash;data.OwnedWeapons=owned;data.Version=2
+	data.Secured=bag;data.ScavengerCash=cash;data.OwnedWeapons=owned;data.CarriedItems=carried;data.WeaponAmmo=ammo;data.Version=3
 	return data
 end
 function P.Load(player)
-	if not store then return {Secured={},ScavengerCash=C.Economy.StartingCash,OwnedWeapons={},SessionOnly=true} end
+	if not store then local d=clean({});d.SessionOnly=true;return d end
 	-- A distinct token per join also fences a reconnect to the SAME server.
 	local token=game.JobId..Http:GenerateGUID(false)
 	for attempt=1,3 do
@@ -50,14 +67,19 @@ function P.Save(player,state,release)
 	if not state.LeaseToken then return false end
 	state.Saving=true
 	player:SetAttribute("ScavengerSaveStatus","Saving")
-	local snapshot={Secured=table.clone(state.Secured),ScavengerCash=state.ScavengerCash,OwnedWeapons=table.clone(state.OwnedWeapons)}
+	local snapshot={Secured=table.clone(state.Secured),ScavengerCash=state.ScavengerCash,OwnedWeapons=table.clone(state.OwnedWeapons),
+		CarriedItems={},WeaponAmmo=table.clone(state.WeaponAmmo or C.Marketplace.StarterLoaded)}
+	for _,item in pairs(state.BackpackItems or {}) do
+		if type(item)=="table" and item.Purchased and C.Marketplace.Catalog[item.Id] then table.insert(snapshot.CarriedItems,table.clone(item)) end
+	end
 	local saved=false
 	for attempt=1,3 do
 		local ok,data=pcall(function()
 			return store:UpdateAsync(tostring(player.UserId),function(old)
 				if type(old)~="table" or type(old.Lease)~="table" or old.Lease.Token~=state.LeaseToken then return nil end
 				local d=table.clone(old)
-				d.Secured=snapshot.Secured;d.ScavengerCash=snapshot.ScavengerCash;d.OwnedWeapons=snapshot.OwnedWeapons;d.Version=2
+				d.Secured=snapshot.Secured;d.ScavengerCash=snapshot.ScavengerCash;d.OwnedWeapons=snapshot.OwnedWeapons
+				d.CarriedItems=snapshot.CarriedItems;d.WeaponAmmo=snapshot.WeaponAmmo;d.Version=3
 				d.Lease=not release and {Token=state.LeaseToken,Expires=os.time()+C.LeaseSeconds} or nil
 				return d
 			end)

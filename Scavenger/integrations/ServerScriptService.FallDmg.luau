@@ -15,6 +15,7 @@ local MAX_VELOCITY = 150
 
 FallDamageEvent.OnServerEvent:Connect(function(player, fallVelocity)
 	if ReplicatedStorage:GetAttribute("GameMode")=="Scavenger" and player:GetAttribute("ScavengerStatus")~="Active" then return end
+	if player:GetAttribute("SOOSpectating") then return end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 

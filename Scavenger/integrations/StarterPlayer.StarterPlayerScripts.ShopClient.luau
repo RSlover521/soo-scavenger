@@ -413,6 +413,7 @@ local function buildCards(catalog)
 		-- Buy button click handler
 		local buySignal=SCAVENGER and buyButton.Activated or buyButton.MouseButton1Click
 		buySignal:Connect(function()
+			if player:GetAttribute("SOOSpectating") then return end
 			if SCAVENGER then
 				if pendingPurchase or not catalogLoaded or not balanceLoaded or not player:GetAttribute("ScavengerDataReady") then return end
 				if ownedWeapons[weapon.name] or currentCoins<weapon.price then return end
@@ -469,6 +470,7 @@ local mouseUnlockConnection = nil
 local hiddenGuis = {}
 
 local function setShopVisible(visible)
+	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (player.PlayerGui:GetAttribute("ScavengerMapOpen") or player.PlayerGui:GetAttribute("ScavengerMarketOpen")))) then return end
 	if SCAVENGER and shopFrame.Visible==visible then return end
 	shopFrame.Visible = visible
 	local playerGui = player:FindFirstChild("PlayerGui")
@@ -516,6 +518,10 @@ local function setShopVisible(visible)
 		end
 	end
 end
+
+player:GetAttributeChangedSignal("SOOSpectating"):Connect(function()
+	if player:GetAttribute("SOOSpectating") and shopFrame.Visible then setShopVisible(false) end
+end)
 
 -- =====================================================================
 -- Event connections

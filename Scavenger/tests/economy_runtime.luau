@@ -63,7 +63,7 @@ do
 	local legacy=player();local key=tostring(legacy.UserId)
 	data[key]={Version=1,Coins=987654321,Secured={watch=2,copper=1},OtherProgress={Level=7}}
 	local loaded=P.Load(legacy)
-	check('v1 migration adds zero cash while preserving legacy coins stash and unknown fields',loaded.ScavengerCash==0 and loaded.Coins==987654321 and loaded.Secured.watch==2 and loaded.OtherProgress.Level==7 and data[key].Version==2)
+	check('v1 migration adds zero cash while preserving legacy coins stash and unknown fields',loaded.ScavengerCash==0 and loaded.Coins==987654321 and loaded.Secured.watch==2 and loaded.OtherProgress.Level==7 and data[key].Version==3)
 	legacy:SetAttribute('Coins',1);legacy:SetAttribute('ScavengerCash',999999)
 	local migrated={LeaseToken=loaded.LeaseToken,Secured=loaded.Secured,ScavengerCash=32100,OwnedWeapons={MP5=true}}
 	check('migration save preserves original coins and ignores both display attributes',P.Save(legacy,migrated,true) and data[key].Coins==987654321 and data[key].ScavengerCash==32100 and data[key].OtherProgress.Level==7)

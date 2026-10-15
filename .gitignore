@@ -1,3 +1,12 @@
 __pycache__/
 *.pyc
 *.rbxl.lock
+Scavenger/tools/.deps/
+Scavenger/tools/.scratch/
+Scavenger/validation/2026-10-09/spectator/before.rbxl
+Scavenger/validation/2026-10-14/boss/before.rbxl
+Scavenger/validation/2026-10-14/boss/tmp/
+Scavenger/validation/2026-10-14/boss-heavy-rifle/before.rbxl
+Scavenger/validation/2026-10-14/boss-heavy-rifle/tmp/
+Scavenger/validation/2026-10-14/boss-triple-damage/before.rbxl
+Scavenger/validation/2026-10-14/boss-triple-damage/tmp/

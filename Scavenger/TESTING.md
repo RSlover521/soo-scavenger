@@ -1,3 +1,83 @@
+# Marketplace — current revision — 2026-10-14
+
+See [marketplace design](MARKETPLACE.md) and
+[validation evidence](validation/2026-10-14/marketplace/README.md).
+451 deterministic checks pass; 37 Luau files compile. Single-client Studio
+verified real buy/sell remotes, backpack limits, healing, finite ammo/reloads,
+respawn conservation and desktop/landscape phone layout bounds. Real multiplayer,
+published persistence, touch and screenshot visual review remain pending.
+Open Market with N or its button; M remains the field map and B the weapon shop.
+
+# Wasteland Commander triple damage — 2026-10-14
+
+See [current tuning and engine evidence](validation/2026-10-14/boss-triple-damage/README.md).
+365 deterministic checks pass; 34 Luau files compile. The rifle now deals 48 per
+hit and corrects normal burst aim with a shot interval of lag. Fixed volley aim,
+cover, warnings, reload and existing weapon damage/reward paths remain tested.
+Use BossLethalityQA for natural defeat; the broader lifecycle harness replenishes
+player health after nonlethal hits to prevent this profile interrupting later tests.
+Earlier records below describe the previous tuning.
+Seven live lethality checks also pass: actual 48-HP hits, cover protection, natural
+defeat of a stationary 200-HP account in five hits/5.11 seconds, and round cleanup.
+This is not a timed evasive pistol clear. Fixtures are discarded; Studio is in Edit.
+
+---
+
+# Wasteland Commander heavy rifle — previous revision — 2026-10-14
+
+Latest tuning: [heavy-rifle settings and evidence](validation/2026-10-14/boss-heavy-rifle/README.md).
+363 deterministic checks pass and 33 files compile. Damage is now 16 per shot,
+four-shot bursts, tighter spread, a 24-round magazine and faster attack recovery.
+The original implementation record below describes the earlier offensive tuning.
+17 fresh single-client Studio checks also pass for the heavy rifle, with measured
+damage, reload, cover, phase/volley, personal cache pickup and respawn. See the
+current evidence for the stationary/anchored and shortened-respawn fixture limits.
+
+---
+
+# Wasteland Commander — initial implementation — 2026-10-14
+
+See [boss implementation/setup](BOSS.md) and [evidence and remaining checklist](validation/2026-10-14/boss/README.md).
+360 deterministic checks pass; 33 Luau files compile. A corrected-rig single-client
+Studio harness passed 17 engine checks, plus actual Deagle hit, desktop render,
+text-fit and player-death observations. Fixtures and limits are documented there.
+The root RBXL and open Studio Edit sources are synchronized. Multiplayer boss
+fights, unassisted balance timing, real touch, cold binary reopen and published
+persistence remain unverified. The records below describe earlier revisions.
+
+---
+
+# Sellable item presentation — previous revision — 2026-10-14
+
+Studio follow-up: [actual rendering repairs and Play evidence](validation/2026-10-14/item-presentation/studio-followup.md).
+All nine original icons are uploaded and verified. Desktop/narrow portrait/short
+landscape bounds, long wrapping, missing/denied artwork, Take/Drop and a 3,400-Cash
+sale/replay pass. 292 deterministic checks pass; 25 Luau files compile. Studio is
+back in Edit with default simulation, fixtures removed and saved sources synced.
+Real touch hardware, multiplayer and private published persistence/asset access
+still need testing. The following paragraph describes the initial checkpoint.
+
+Read [the implementation, evidence and fresh Studio checklist](validation/2026-10-14/item-presentation/README.md)
+and [the nine missing-icon prompts/import instructions](ARTWORK.md).
+291 deterministic checks pass and all 25 Luau files compile. The root saved place
+embeds the Config/client changes, with server code, prices, healing and map data
+preserved. All icons currently use the verified built-in placeholder. No artwork
+was generated/uploaded. Studio reports no open place, so actual rendering,
+asset permissions/loading, touch and engine sale tests remain required.
+
+---
+
+# Spectator mode — previous revision
+
+Read [the spectator evidence and all ten manual scenarios](validation/2026-10-09/spectator/README.md).
+264 deterministic checks pass and 25 Luau files compile. The saved authoritative
+root RBXL contains this revision; connected Play sessions were left untouched.
+Fresh Studio multiplayer, desktop/mobile rendering, battlefield streaming,
+Classic/Scavenger transitions and published lobby/persistence remain untested.
+Older evidence below applies only to its recorded source versions.
+
+---
+
 # Scavenger verification
 
 ## SOO 2 UI polish — latest validation

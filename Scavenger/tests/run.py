@@ -15,7 +15,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--luau', default=shutil.which('luau') or '/workspace/cloud-tools/luau-0.722/luau')
 parser.add_argument('--report', type=Path, help='Write current successful-run evidence to this JSON file')
 args = parser.parse_args()
-files = sorted((ROOT/'Scavenger').rglob('*.luau'))
+files = sorted(p for p in (ROOT/'Scavenger').rglob('*.luau') if '.scratch' not in p.parts)
 subprocess.run([str(Path(args.luau).with_name('luau-compile')), '--null', *map(str, files)], check=True)
 sources = {p.relative_to(ROOT/'Scavenger').as_posix(): p.read_text(encoding='utf-8') for p in files if 'tests' not in p.parts}
 def literal(text):
@@ -26,7 +26,11 @@ def literal(text):
 bundle = 'local Sources = {\n'+''.join('['+json.dumps(name)+']='+literal(source)+',\n' for name,source in sources.items())+'}\n'
 bundle += (ROOT/'Scavenger/tests/runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/economy_runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/marketplace_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/client_runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/spectator_runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/boss_runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/boss_hud_runtime.luau').read_text(encoding='utf-8')
 with tempfile.TemporaryDirectory(prefix='scavenger-tests-') as temp:
     script = Path(temp)/'tests.luau'
     script.write_text(bundle, encoding='utf-8')
@@ -38,7 +42,8 @@ with tempfile.TemporaryDirectory(prefix='scavenger-tests-') as temp:
 if args.report:
     checks = [line.removeprefix('PASS: ') for line in result.stdout.splitlines() if line.startswith('PASS: ')]
     args.report.write_text(json.dumps({
-        'environment': 'Luau CLI 0.722; deterministic Roblox API test doubles',
+        'environment': 'Local Luau CLI; deterministic Roblox API test doubles',
+        'luau_executable_sha256': hashlib.sha256(Path(args.luau).read_bytes()).hexdigest(),
         'generated_at_utc': datetime.now(timezone.utc).isoformat(),
         'compiled_luau_files': len(files),
         'checks': [{'name': name, 'pass': True} for name in checks],

@@ -6,6 +6,7 @@ end
 local function signal()
 	local handlers={}
 	return {
+		Count=function()local n=0;for _,v in ipairs(handlers) do if v[1].Connected then n+=1 end end;return n end,
 		Connect=function(self,fn)
 			local c={Connected=true};function c:Disconnect() self.Connected=false end
 			table.insert(handlers,{c,fn});return c
@@ -24,6 +25,7 @@ end
 local task={}
 function task.spawn(fn,...) resume(coroutine.create(fn),{...}) end
 function task.delay(t,fn,...) enqueue(coroutine.create(fn),now+t,{...}) end
+function task.defer(fn,...) enqueue(coroutine.create(fn),now+0.0001,{...}) end
 function task.wait(t) return coroutine.yield(t or 0.01) end
 local function advance(t)
 	local target=now+t;local count=0
@@ -279,9 +281,10 @@ p.Character:PivotTo(cf(zone.Pad.Position));S.StartExtract(p,zone);advance(C.Extr
 check('completed extraction pays cash once and retains legacy stash',state.Status=='Extracted' and state.ScavengerCash==48000 and state.Secured.watch==1 and state.Secured.gem==nil and L.Count(state.Unsecured)==0)
 check('extraction clears transient identities and excludes discarded loot',next(state.BackpackItems)==nil and state.Secured.camera==nil)
 check('secure replay rejected',not S.Secure(p,'extract') and state.ScavengerCash==48000)
-check('safe-area legacy sale credits only Scavenger Cash once',S.Sell(p) and state.ScavengerCash==49600 and p:GetAttribute('Coins')==0 and not S.Sell(p))
+check('extracted spectator cannot sell during the active round',not S.Sell(p) and state.ScavengerCash==48000)
 local prior=S.States[q].ScavengerCash
 setBag(S.States[q],{gem=1});S.EndRound();local worth=S.States[q].ScavengerCash;S.EndRound()
+check('safe-area legacy sale after round credits only Scavenger Cash once',S.Sell(p) and state.ScavengerCash==49600 and p:GetAttribute('Coins')==0 and not S.Sell(p))
 check('timer pays living survivors exactly once',worth-prior==24000 and S.States[q].ScavengerCash==worth and L.Count(S.States[q].Secured)==0)
 check('waiting player receives priority next round',S.StartRound() and S.States[waiting].Status=='Active')
 check('old round container and item IDs cannot replay after refill',not S.TakeItem(p,fullLoot.Id,remaining))

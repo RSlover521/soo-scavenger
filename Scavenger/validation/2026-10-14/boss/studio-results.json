@@ -1,0 +1,100 @@
+{
+  "completed": true,
+  "limitations": [
+    "One real client; teleport/anchor and server damage fixtures",
+    "Respawn shortened to 3 seconds; magazine starts partially spent",
+    "No timed solo/group balance, real touch hardware, disconnect or live persistence test"
+  ],
+  "checks": [
+    {
+      "details": "-380, -127.66808319091797, 185",
+      "name": "engine spawns one local R6 boss at configured home",
+      "pass": true
+    },
+    {
+      "name": "engine detects and targets living participant",
+      "pass": true
+    },
+    {
+      "details": {
+        "initial": 200,
+        "minimum": 184
+      },
+      "name": "engine fires and applies player damage with default spread",
+      "pass": true
+    },
+    {
+      "details": "-369.9994812011719, -127.66808319091797, 185",
+      "name": "engine navigation moves the boss around the courts",
+      "pass": true
+    },
+    {
+      "details": 3.8666935000001104,
+      "name": "engine reload respects the configured recovery interval",
+      "pass": true
+    },
+    {
+      "name": "engine cover prevents incoming damage",
+      "pass": true
+    },
+    {
+      "name": "engine enters phase two at forty percent",
+      "pass": true
+    },
+    {
+      "name": "engine phase transition fires once",
+      "pass": true
+    },
+    {
+      "name": "engine healing cannot reverse phase",
+      "pass": true
+    },
+    {
+      "name": "engine shows telegraphed phase two volley",
+      "pass": true
+    },
+    {
+      "name": "engine defeat grants one owner cache",
+      "pass": true
+    },
+    {
+      "name": "dead boss and repeated reward token cannot award twice",
+      "pass": true
+    },
+    {
+      "name": "engine reward cache uses existing pickup and backpack",
+      "pass": true
+    },
+    {
+      "name": "engine reward pickup transfers six items once",
+      "pass": true
+    },
+    {
+      "name": "occupied home delays respawn",
+      "pass": true
+    },
+    {
+      "name": "engine respawn resets model phase health and contribution",
+      "pass": true
+    },
+    {
+      "name": "leaving encounter removes boss target",
+      "pass": true
+    }
+  ],
+  "studio_place": "SOO Scavenger.rbxl",
+  "real_clients": 1,
+  "additional_observations": [
+    "Existing Deagle Shoot remote with actual equipped weapon applied 35 HP and recorded 35 contribution; UI showed 2,565 / 2,600 HP.",
+    "Desktop Play screenshots visually inspected: existing palette, readable top boss bar, 40% red Phase 2 bar and placeholder soldier rig.",
+    "After leaving territory, client reported barCount=1 and leftTerritoryHidden=true.",
+    "Initial Play exposed a low rifle attachment; corrected weld orientation and shoulder pose before the passing second Play harness.",
+    "First diagnostic Play temporarily used zero spread; the recorded final gameplay harness used default 3.5-degree spread.",
+    "Actual engine TextFits checks passed for title, numerical HP, percentage, phase and warning at widths 240, 296, 474 and 600 px, including a final Play after the short-landscape refinement. Direct Frame width fixtures; no device emulator or touch test.",
+    "Final Play showed the actual server health snapshot as 1,560 / 2,600 HP and 60%.",
+    "Forced death of the final participant entered Results, removed the boss model and hid the client bar.",
+    "Final inventory keyboard input did not open the window; the subsequent input-tool click was canceled after not completing. New inventory overlay behavior is covered by deterministic callback tests, not a successful live inventory input test."
+  ],
+  "final_state": "Studio returned to Edit; Play-only fixtures discarded.",
+  "final_edit_source_audit": {"checked": 24, "mismatches": [], "runtime_boss_folder_absent": true, "qa_fixture_absent": true}
+}

@@ -2,19 +2,63 @@
 local C = require(game.ReplicatedStorage.Scavenger.Config)
 local L = {}
 local nextInstance=0
+function L.ItemId(item) return type(item)=="table" and item.Id or item end
+function L.Units(item)
+	local def=C.Items[L.ItemId(item)]
+	return type(item)=="table" and item.Units or (def and def.Rounds or 1)
+end
+function L.ItemValue(item)
+	local def=C.Items[L.ItemId(item)]
+	return def and math.floor(def.Value*L.Units(item)/(def.Rounds or 1)) or 0
+end
+function L.InventoryValue(state)
+	if not state.BackpackItems then return L.Value(state.Unsecured) end
+	local total=0;for _,item in pairs(state.BackpackItems) do total+=L.ItemValue(item) end;return total
+end
+function L.NewItem(id,purchased,units)
+	nextInstance+=1
+	local def=assert(C.Items[id])
+	return "item:"..nextInstance,(purchased or def.Rounds) and {Id=id,Purchased=purchased or nil,Units=units or def.Rounds or 1} or id
+end
+function L.AddPurchased(state,id,quantity,capacity)
+	if L.Count(state.Unsecured)+quantity>capacity then return false end
+	local added={}
+	for _=1,quantity do local key,item=L.NewItem(id,true);added[key]=item end
+	state.BackpackItems=state.BackpackItems or L.Instances(state.Unsecured)
+	for key,item in pairs(added) do state.BackpackItems[key]=item end
+	state.Unsecured[id]=(state.Unsecured[id] or 0)+quantity
+	return true
+end
+-- Profile serialization is a snapshot of the SAME backpack, never another inventory.
+function L.PersistentItems(state)
+	local result={}
+	for _,item in pairs(state.BackpackItems or {}) do
+		if type(item)=="table" and item.Purchased and C.Marketplace.Catalog[item.Id] then table.insert(result,table.clone(item)) end
+	end
+	return result
+end
+function L.RestoreItems(records)
+	local bag,items={},{}
+	for _,item in ipairs(records or {}) do
+		local key,record=L.NewItem(item.Id,true,item.Units)
+		items[key]=record;bag[item.Id]=(bag[item.Id] or 0)+1
+	end
+	return bag,items
+end
 -- Counts remain the stash/profile format; transient items also have server-issued identities.
 function L.Instances(bag)
 	local items={}
 	for id,q in pairs(bag) do
-		for _=1,q do nextInstance+=1;items["item:"..nextInstance]=id end
+		for _=1,q do local key,item=L.NewItem(id);items[key]=item end
 	end
 	return items
 end
 function L.DescribeInstances(items)
 	local list={}
-	for instanceId,id in pairs(items) do
+	for instanceId,item in pairs(items) do
+		local id=L.ItemId(item)
 		local def=C.Items[id]
-		table.insert(list,{InstanceId=instanceId,Id=id,Name=def.Name,Value=def.Value})
+		table.insert(list,{InstanceId=instanceId,Id=id,Name=def.Name,Value=L.ItemValue(item),Units=L.Units(item),Purchased=type(item)=="table" and item.Purchased})
 	end
 	table.sort(list,function(a,b)return a.Id==b.Id and a.InstanceId<b.InstanceId or a.Id<b.Id end)
 	return list
@@ -23,14 +67,14 @@ function L.InstanceCount(items)
 	local count=0;for _ in pairs(items) do count+=1 end;return count
 end
 function L.TakeInstance(source,bag,items,instanceId,capacity)
-	local id=source[instanceId]
+	local item=source[instanceId];local id=L.ItemId(item)
 	if not id or not C.Items[id] or items[instanceId] or L.Count(bag)>=capacity then return false end
 	-- No yields: removal and insertion are one server transaction.
-	source[instanceId]=nil;items[instanceId]=id;bag[id]=(bag[id] or 0)+1
+	source[instanceId]=nil;items[instanceId]=item;bag[id]=(bag[id] or 0)+1
 	return true
 end
 function L.RemoveInstance(bag,items,instanceId)
-	local id=items[instanceId]
+	local id=L.ItemId(items[instanceId])
 	if not id or not C.Items[id] or (bag[id] or 0)<1 then return false end
 	items[instanceId]=nil;bag[id]-=1;if bag[id]==0 then bag[id]=nil end
 	return id
@@ -55,9 +99,15 @@ function L.Roll(tableId, rng)
 	return bag
 end
 function L.Secure(state,cashOut)
-	local moved=state.Unsecured
-	state.Unsecured={} -- detach before any save, UI, or yielding work
-	state.BackpackItems={}
+	local moved=table.clone(state.Unsecured);local retained={};local bag={}
+	for key,item in pairs(state.BackpackItems or {}) do
+		if type(item)=="table" and item.Purchased then
+			local id=item.Id;retained[key]=item;bag[id]=(bag[id] or 0)+1
+			moved[id]-=1;if moved[id]==0 then moved[id]=nil end
+		end
+	end
+	state.Unsecured=bag -- detach before any save, UI, or yielding work
+	state.BackpackItems=retained
 	if not cashOut then L.Merge(state.Secured,moved) end
 	return L.Value(moved),L.Count(moved)
 end

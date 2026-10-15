@@ -147,7 +147,7 @@ local function giveWeaponToPlayer(player, weaponName)
 	end
 	tool:SetAttribute("_reloading", false)
 
-	if SCAVENGER then tool.CanBeDropped=false end
+	if SCAVENGER then tool.CanBeDropped=false;scavengerService.InitializeAmmo(player,tool) end
 	tool.Parent = backpack
 	return true
 end
@@ -156,7 +156,7 @@ end
 eliminatedEvent.Event:Connect(function(killerPlayer, taggedHumanoid, damage)
 	if SCAVENGER then return end -- Scavenging, not kills, funds this mode.
 	if not roundActive then return end
-	if not killerPlayer or not killerPlayer.Parent then return end
+	if not killerPlayer or not killerPlayer.Parent or killerPlayer:GetAttribute("SOOSpectating") then return end
 
 	local coins = killerPlayer:GetAttribute("Coins") or 0
 	killerPlayer:SetAttribute("Coins", coins + COINS_PER_KILL)
@@ -190,6 +190,7 @@ buyWeaponRemote.OnServerEvent:Connect(function(player, weaponName, requestId)
 		sendShopUpdate(player,{Id=type(requestId)=="string" and #requestId<=64 and requestId or nil,Ok=ok==true,Message=message})
 		return
 	end
+	if player:GetAttribute("SOOSpectating") then return end
 	if typeof(weaponName) ~= "string" then return end
 	if not roundActive and not SCAVENGER then return end
 

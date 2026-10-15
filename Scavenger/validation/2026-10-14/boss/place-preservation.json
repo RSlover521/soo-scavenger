@@ -1,0 +1,30 @@
+{
+  "before_sha256": "a1f6832105bbc20e0cc508d7edf07f48d677cba553bcaeb3d94d2db6a0eceff2",
+  "after_sha256": "2de9f163c37eb4baf8cb890efd64062a23522d05a20545ad9cd263e31bbe13be",
+  "before_instances": 1504,
+  "after_instances": 1508,
+  "exported_sources_match": 24,
+  "original_paths_and_parents_preserved": true,
+  "all_geometry_chunks_byte_identical": true,
+  "original_non_source_module_values_preserved": true,
+  "all_unmapped_sources_preserved": true,
+  "unchanged_chunks": 2702,
+  "changed_chunks": [
+    "INST: appended four ModuleScript referents",
+    "PROP: LocalScript.Source",
+    "PROP: ModuleScript.AttributesSerialize appended values; all prior values retained",
+    "PROP: ModuleScript.Capabilities appended values; all prior values retained",
+    "PROP: ModuleScript.DefinesCapabilities appended values; all prior values retained",
+    "PROP: ModuleScript.HistoryId appended values; all prior values retained",
+    "PROP: ModuleScript.LinkedSource appended values; all prior values retained",
+    "PROP: ModuleScript.Name appended values; all prior values retained",
+    "PROP: ModuleScript.ScriptGuid appended values; all prior values retained",
+    "PROP: ModuleScript.Source",
+    "PROP: ModuleScript.SourceAssetId appended values; all prior values retained",
+    "PROP: ModuleScript.Tags appended values; all prior values retained",
+    "PROP: ModuleScript.UniqueId appended values; all prior values retained",
+    "PROP: Script.Source",
+    "PRNT: appended four module parent references"
+  ],
+  "engine_reopen_verified": false
+}

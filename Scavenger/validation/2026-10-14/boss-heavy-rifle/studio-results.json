@@ -1,0 +1,100 @@
+{
+  "completed": true,
+  "limitations": [
+    "One real client; teleport/anchor and server damage fixtures",
+    "Respawn shortened to 3 seconds; magazine starts partially spent",
+    "No timed solo/group balance, real touch hardware, disconnect or live persistence test"
+  ],
+  "checks": [
+    {
+      "details": "-380, -127.66808319091797, 185",
+      "name": "engine spawns one local R6 boss at configured home",
+      "pass": true
+    },
+    {
+      "name": "engine detects and targets living participant",
+      "pass": true
+    },
+    {
+      "details": {
+        "initial": 200,
+        "minimum": 102.12877655029297
+      },
+      "name": "engine fires and applies player damage with default spread",
+      "pass": true
+    },
+    {
+      "details": "-388.00042724609375, -127.66808319091797, 185",
+      "name": "engine navigation moves the boss around the courts",
+      "pass": true
+    },
+    {
+      "details": 3.800191399999676,
+      "name": "engine reload respects the configured recovery interval",
+      "pass": true
+    },
+    {
+      "name": "engine cover prevents incoming damage",
+      "pass": true
+    },
+    {
+      "name": "engine enters phase two at forty percent",
+      "pass": true
+    },
+    {
+      "name": "engine phase transition fires once",
+      "pass": true
+    },
+    {
+      "name": "engine healing cannot reverse phase",
+      "pass": true
+    },
+    {
+      "name": "engine shows telegraphed phase two volley",
+      "pass": true
+    },
+    {
+      "name": "engine defeat grants one owner cache",
+      "pass": true
+    },
+    {
+      "name": "dead boss and repeated reward token cannot award twice",
+      "pass": true
+    },
+    {
+      "name": "engine reward cache uses existing pickup and backpack",
+      "pass": true
+    },
+    {
+      "name": "engine reward pickup transfers six items once",
+      "pass": true
+    },
+    {
+      "name": "occupied home delays respawn",
+      "pass": true
+    },
+    {
+      "name": "engine respawn resets model phase health and contribution",
+      "pass": true
+    },
+    {
+      "name": "leaving encounter removes boss target",
+      "pass": true
+    }
+  ],
+  "revision": "Commander heavy rifle",
+  "real_clients": 1,
+  "comparison_note": "Initial 12-second stationary fixture: earlier recorded minimum 184/200 HP; heavy-rifle run minimum 102.1288/200 HP. Single randomized runs, existing health regeneration, partially spent magazines; not controlled balance certification.",
+  "expected_settings": {
+    "damage": 16,
+    "burst_shots": 4,
+    "magazine": 24,
+    "spread_degrees": 1.8,
+    "weapon_range": 130,
+    "normal_warning": 0.8,
+    "volley_warning": 1.8,
+    "reload": 3.8,
+    "base_health": 2600
+  },
+  "final_state": "Play stopped after testing; temporary fixtures discarded."
+}

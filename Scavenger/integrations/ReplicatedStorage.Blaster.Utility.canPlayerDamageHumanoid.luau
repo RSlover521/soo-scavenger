@@ -6,6 +6,19 @@ local function canPlayerDamageHumanoid(player: Player, taggedHumanoid: Humanoid)
 		if not round or round:GetAttribute("Phase")~="Active" or workspace:GetServerTimeNow()>=(round:GetAttribute("Deadline") or 0) then return false end
 		local target=Players:GetPlayerFromCharacter(taggedHumanoid.Parent)
 		if player:GetAttribute("ScavengerStatus")~="Active" or (target and target:GetAttribute("ScavengerStatus")~="Active") then return false end
+		local boss=taggedHumanoid.Parent
+		if boss and boss:GetAttribute("SOOBoss") then
+			local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			local c=require(game.ReplicatedStorage.Scavenger.Config).Boss
+			local marker=workspace.ScavengerMap:FindFirstChild("BossSpawn")
+			local home=(marker and marker:IsA("BasePart") and marker.Position or c.SpawnPosition)+Vector3.new(0,3,0)
+			if not boss:GetAttribute("BossDamageable") or not root or (root.Position-home).Magnitude>c.TerritoryRadius then return false end
+		end
+	end
+	local target=Players:GetPlayerFromCharacter(taggedHumanoid.Parent)
+	if player:GetAttribute("SOOSpectating") or (target and target:GetAttribute("SOOSpectating")) then return false end
+	if game.ReplicatedStorage:GetAttribute("GameMode") ~= "Scavenger" and player:GetAttribute("ClassicStatus") ~= nil then
+		if player:GetAttribute("ClassicStatus") ~= "Active" or game.ReplicatedStorage.TDM:GetAttribute("Phase") ~= "Active" or (target and target:GetAttribute("ClassicStatus") ~= "Active") then return false end
 	end
 	-- If the humanoid is already dead, no need to apply more damage
 	if taggedHumanoid.Health <= 0 then

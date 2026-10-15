@@ -1,0 +1,94 @@
+[TwoXHealthGamePass] Loaded. Pass ID: 1967190435
+[RoomReporter] Running in lobby (public server) - skipping. Copy this script to sub-places for room reporting.
+Chat Server initialized!
+Failed to load sound rbxassetid://115310114356950: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.
+Failed to load sound rbxassetid://121552111492508: User is not authorized to access Asset.
+Failed to load sound rbxassetid://121552111492508: User is not authorized to access Asset.
+Failed to load sound rbxassetid://110880421773596: User is not authorized to access Asset.
+Failed to load sound rbxassetid://91423286048603: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://119891715088509: User is not authorized to access Asset.
+Failed to load sound rbxassetid://119891715088509: User is not authorized to access Asset.
+Failed to load sound rbxassetid://119891715088509: User is not authorized to access Asset.
+Failed to load sound rbxassetid://118093534285174: User is not authorized to access Asset.
+Failed to load sound rbxassetid://118093534285174: User is not authorized to access Asset.
+Failed to load sound rbxassetid://118093534285174: User is not authorized to access Asset.
+Failed to load sound rbxassetid://128984783044538: User is not authorized to access Asset.
+Failed to load sound rbxassetid://128984783044538: User is not authorized to access Asset.
+Failed to load sound rbxassetid://128984783044538: User is not authorized to access Asset.
+Failed to load sound rbxassetid://77327455352947: User is not authorized to access Asset.
+Failed to load sound rbxassetid://77327455352947: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.
+Failed to load sound rbxassetid://115310114356950: User is not authorized to access Asset.
+Failed to load sound rbxassetid://77327455352947: User is not authorized to access Asset.
+Failed to load sound rbxassetid://77327455352947: User is not authorized to access Asset.
+Failed to load sound rbxassetid://110880421773596: User is not authorized to access Asset.
+Failed to load sound rbxassetid://119891715088509: User is not authorized to access Asset.
+Failed to load sound rbxassetid://119891715088509: User is not authorized to access Asset.
+Failed to load sound rbxassetid://119891715088509: User is not authorized to access Asset.
+Failed to load sound rbxassetid://121552111492508: User is not authorized to access Asset.
+Failed to load sound rbxassetid://121552111492508: User is not authorized to access Asset.
+Failed to load sound rbxassetid://118093534285174: User is not authorized to access Asset.
+Failed to load sound rbxassetid://118093534285174: User is not authorized to access Asset.
+Failed to load sound rbxassetid://118093534285174: User is not authorized to access Asset.
+Failed to load sound rbxassetid://128984783044538: User is not authorized to access Asset.
+Failed to load sound rbxassetid://128984783044538: User is not authorized to access Asset.
+Failed to load sound rbxassetid://128984783044538: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://124608769051177: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://77327455352947: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Failed to load sound rbxassetid://97701693149559: User is not authorized to access Asset.
+Chat Client: Elements loaded!
+Chat Client fully initialized with responsive Mobile toggles!
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.
+Failed to load sound rbxassetid://77327455352947: User is not authorized to access Asset.
+Failed to load sound rbxassetid://91423286048603: User is not authorized to access Asset.
+Failed to load sound rbxassetid://134446062963346: User is not authorized to access Asset.
+Failed to load sound rbxassetid://108288534317128: User is not authorized to access Asset.
+Failed to load sound rbxassetid://96820696587317: User is not authorized to access Asset.
+Failed to load sound rbxassetid://96820696587317: User is not authorized to access Asset.
+Failed to load sound rbxassetid://83907600492722: User is not authorized to access Asset.
+Failed to load sound rbxassetid://85608772153770: User is not authorized to access Asset.
+Failed to load animation with sanitized ID rbxassetid://95269274532448: Animation failed to load, assetId: https://assetdelivery.roblox.com/v1/asset?id=95269274532448&serverplaceid=0
+Failed to load animation with sanitized ID rbxassetid://95269274532448: Animation failed to load, assetId: https://assetdelivery.roblox.com/v1/asset?id=95269274532448&serverplaceid=0
+Failed to load sound rbxassetid://126847210091114: User is not authorized to access Asset.
+Failed to load animation with sanitized ID rbxassetid://95269274532448: Animation failed to load, assetId: https://assetdelivery.roblox.com/v1/asset?id=95269274532448&serverplaceid=0
+Failed to load sound rbxassetid://115568248532185: User is not authorized to access Asset.
+Failed to load sound rbxassetid://98087800686714: User is not authorized to access Asset.
+Failed to load sound rbxassetid://125672663635864: User is not authorized to access Asset.
+Failed to load sound rbxassetid://112433118298503: User is not authorized to access Asset.
+Failed to load sound rbxassetid://89932162343069: User is not authorized to access Asset.
+Failed to load sound rbxassetid://79068787270695: User is not authorized to access Asset.
+Failed to load sound rbxassetid://85126119689435: User is not authorized to access Asset.
+Failed to load sound rbxassetid://113047333454991: User is not authorized to access Asset.
+Failed to load sound rbxassetid://102988886211824: User is not authorized to access Asset.
+Failed to load sound rbxassetid://128935866200567: User is not authorized to access Asset.
+Failed to load sound rbxassetid://108354168043410: User is not authorized to access Asset.
+Failed to load sound rbxassetid://94062495821515: User is not authorized to access Asset.
+Failed to load sound rbxassetid://116698197445510: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136540902333100: User is not authorized to access Asset.
+Failed to load sound rbxassetid://88116846528754: User is not authorized to access Asset.
+Failed to load sound rbxassetid://82281185594271: User is not authorized to access Asset.
+Failed to load sound rbxassetid://79434383593642: User is not authorized to access Asset.
+Failed to load sound rbxassetid://94065383189090: User is not authorized to access Asset.
+Failed to load sound rbxassetid://98005417195600: User is not authorized to access Asset.
+Failed to load sound rbxassetid://105256692786503: User is not authorized to access Asset.
+Failed to load sound rbxassetid://87438598354778: User is not authorized to access Asset.
+Failed to load sound rbxassetid://136377888631306: User is not authorized to access Asset.

@@ -1,0 +1,14 @@
+{
+  "changed_script_sources": [
+    "StarterPlayer.StarterPlayerScripts.ScavengerClient",
+    "ReplicatedStorage.Scavenger.Config"
+  ],
+  "mapped_exports_match": 19,
+  "instances_preserved": 1504,
+  "non_source_chunks_byte_identical": 2714,
+  "all_nine_names_prices_kinds_healing_unchanged": true,
+  "server_sources_unchanged": true,
+  "studio_modified": true,
+  "published": false,
+  "studio_playtested": true
+}

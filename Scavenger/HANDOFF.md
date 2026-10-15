@@ -1,3 +1,110 @@
+# Wasteland Commander triple-damage update — 2026-10-14
+
+Current: [triple-damage revision](validation/2026-10-14/boss-triple-damage/README.md).
+Damage is now 48, exactly three times the prior heavy rifle. Normal bursts prepare
+their next aim after each shot, retaining a full shot interval of lag; the marked
+volley stays locked. Base HP, player weapons, rewards, cover and timings remain.
+365 checks and seven fresh engine lethality checks pass; all 34 Luau files compile.
+The stationary 200-HP account naturally died to five NPC hits in 5.11 seconds;
+cover still blocked damage. Saved sources are synchronized, Studio is in Edit
+and fixtures are discarded. BossLethalityQA is a disposable
+natural-defeat/cover fixture. The broader lifecycle QA now heals after nonlethal
+hits and is not a damage benchmark. The records below belong to older profiles.
+
+---
+
+# Wasteland Commander heavy-rifle update — previous checkpoint — 2026-10-14
+
+See [current tuning and evidence](validation/2026-10-14/boss-heavy-rifle/README.md).
+The Commander now uses four 16-damage shots per burst, 1.8-degree spread, a
+24-round heavy rifle, 130-stud range and shorter attack pauses. Its rifle model
+has a stock, magazine, barrel and sight. Base HP and player weapons are unchanged.
+The reload and marked-volley warning remain fair counterplay windows.
+363 deterministic checks and 17 fresh single-client Studio checks pass; all 33
+Luau files compile. Studio is back in Edit, fixtures discarded and root place
+sources synchronized. Unassisted pistol-only
+and geared solo/group timing still need player tests. Earlier records below
+describe the original tuning and should not be used for current damage values.
+
+---
+
+# Wasteland Commander initial checkpoint — 2026-10-14
+
+Implemented in the root place and exported sources. Read [BOSS.md](BOSS.md) and
+[the current evidence](validation/2026-10-14/boss/README.md). The confirmed open
+Studio place was updated with explicit permission, tested in Play, then returned
+to Edit. No publication. Runtime QA scripts/fixtures were discarded by stopping.
+
+Config.Boss owns balance/location/cover/rewards. One server R6 Commander spawns
+at the west courts during Active rounds. The existing Blaster validation feeds a
+small server damage adapter; NPC bullets use normal Humanoid damage. Two-phase
+FSM, path throttling/stale-result cleanup, responsive health bar, per-contributor
+personal caches and configurable respawn are implemented. Backpack/extraction,
+cash, healing, death, weapon balance and persistence systems are reused.
+
+360 deterministic checks and compilation of 33 Luau files pass. The corrected-rig
+single-client engine harness passed 17 checks, with additional actual Deagle,
+render/text-fit and final-player death checks. Live fixtures used teleport/anchor,
+server damage, a partially spent magazine and shortened respawn. Default-spread
+damage, a measured 3.87-second reload, path movement, cover, phase/volley, reward
+pickup and occupied respawn passed. This does not certify solo/group balance.
+
+All 1,504 pre-existing saved instances/geometry are preserved; four modules were
+added and 24 exported sources synchronized. Engine testing installed matching
+sources in the open place; cold-reopen the patched root binary next. Also test
+multiple real clients, disconnects, default 120-second respawn, actual touch and
+published cash-out/persistence. Do not install BossGameplayQA in a saved place.
+The checkpoint descriptions below are historical.
+
+---
+
+# SOO Scavenger — sellable item presentation — 2026-10-14
+
+Current Studio follow-up: [rendering repairs and actual tests](validation/2026-10-14/item-presentation/studio-followup.md).
+All nine original icons are generated, uploaded and verified in real Play.
+Compact clipping, artwork loading and long-text truncation are fixed. Desktop,
+narrow portrait and short landscape checks and actual Take/Drop/Sell pass; the
+3,400-Cash sale cannot be repeated. 292 automated checks pass and 25 files compile.
+Studio is in Edit with default simulation and no fixtures; root place and Edit
+Config/client sources are synchronized. Prices/server logic/map are preserved.
+No publication occurred. The paragraph below records the initial checkpoint.
+
+The root saved place and current exports now extend the existing item rows with
+icons, nine centralized flavor descriptions and graceful metadata/artwork
+fallbacks. Only Config and the Scavenger client embedded sources changed. Existing
+prices, gameplay fields, server selling and inventory operations are preserved.
+No rarity tiers were introduced. All icons currently use the existing Roblox
+placeholder; no original artwork was generated or uploaded.
+
+[Implementation, description list, modified files and Studio checklist](validation/2026-10-14/item-presentation/README.md).
+[All nine missing icons and generation/import prompts](ARTWORK.md).
+291 deterministic checks pass and 25 Luau files compile; all 19 mapped exports
+match the saved place, with 1,504 instances / 2,714 non-Source chunks preserved.
+Studio reports no open place, so real rendering/touch/asset loading and engine
+selling remain untested for this revision. No open Studio session was changed or
+publication performed. Reopen the authoritative root place for the manual pass.
+
+---
+
+# SOO 2 — spectator implementation — 2026-10-09
+
+The root `SOO Scavenger.rbxl` now embeds spectator mode for Scavenger elimination,
+extraction and blocked late joins, plus Classic elimination. Third-person targets,
+touch/arrow switching, timer/loading/empty overlay, safe lobby bodies, validated
+streaming focus and camera/control/UI cleanup are integrated with existing managers.
+Scavenger reward statuses, earned Cash, ownership, prices and profiles are preserved.
+Classic first team pick during a running round remains allowed; eliminated players
+respawn safely and cannot reenter until next round. No Classic extraction exists.
+
+[Implementation, exact script list, evidence and Studio checklist](validation/2026-10-09/spectator/README.md):
+264 deterministic checks pass; 25 files compile. All 19 mapped exports match the
+saved place, with 1,504 instances and 2,714 non-Source chunks preserved. Only 12
+embedded sources changed. Existing Studio Play/Team Create sessions were not edited;
+reopen the saved root file. Fresh real multiplayer, touch/rendering, streaming,
+published teleport and persistence checks remain required. No publication occurred.
+
+---
+
 # SOO 2 — Scavenger UI polish — 2026-10-09
 
 The root saved place and exported Scavenger/Shop clients now contain consistent

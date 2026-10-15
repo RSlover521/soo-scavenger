@@ -1,0 +1,11 @@
+{
+  "before_sha256": "2de9f163c37eb4baf8cb890efd64062a23522d05a20545ad9cd263e31bbe13be",
+  "after_sha256": "496d81e0f2fe4bceb9ed6c1e15bed5a4b799803a3f6b68977c4fadb7f1b669ec",
+  "instances_preserved": 1508,
+  "all_non_source_chunks_byte_identical": true,
+  "changed_script_paths": [
+    "ReplicatedStorage.Scavenger.Config",
+    "ServerScriptService.Scavenger.BossRig",
+    "ServerScriptService.Scavenger.BossService"
+  ]
+}

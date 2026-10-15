@@ -1,0 +1,25 @@
+{
+  "place_path": "C:\\Users\\wxinc\\OneDrive\\Documents\\ChatGPT\\SOO Roblox Game Project\\SOO Scavenger.rbxl",
+  "before_sha256": "1a642a245d078437b3cf16eb1d7b4216e8ef535b0d663250ed26a3053e270872",
+  "after_sha256": "b8f9f2e4c6d259268e299aff61af35107b9003e23bfef0e0cb8ef94db3f6613f",
+  "instances_preserved": 1504,
+  "non_source_chunks_preserved_byte_for_byte": 2714,
+  "mapped_scripts_match": 19,
+  "changed_scripts": [
+    "StarterPlayer.StarterPlayerScripts.FirstPersonCameraClient",
+    "StarterPlayer.StarterPlayerScripts.LocalScript",
+    "StarterPlayer.StarterPlayerScripts.inv mobile",
+    "StarterPlayer.StarterPlayerScripts.ShopClient",
+    "StarterPlayer.StarterPlayerScripts.ScavengerClient",
+    "ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid",
+    "ServerScriptService.Blaster.Scripts.Blaster.validateReload",
+    "ServerScriptService.Blaster.Scripts.Blaster.validateShot",
+    "ServerScriptService.Scavenger.Service",
+    "ServerScriptService.TDM.TDMServer",
+    "ServerScriptService.FallDmg",
+    "ServerScriptService.Shop.ShopServer"
+  ],
+  "streaming_enabled_preserved": true,
+  "studio_edit_sessions_modified": false,
+  "published": false
+}

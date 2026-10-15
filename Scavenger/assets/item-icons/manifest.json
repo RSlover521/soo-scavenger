@@ -1,0 +1,62 @@
+{
+  "generator": "Built-in image_gen",
+  "generated_and_uploaded": true,
+  "upload_tool": "Roblox Studio upload_image",
+  "missing_icons": [],
+  "items": [
+    {
+      "id": "copper",
+      "file": "copper.png",
+      "asset": "rbxassetid://104540489450360",
+      "prompt": "Create one original polished stylized hand-painted 2D game inventory icon for SOO Scavenger: a loose coil of salvaged copper wire, warm reddish metal with worn dark insulation at the two ends. Square canvas. Isolated subject with genuinely transparent alpha background. Three-quarter view, soft upper-left light, subtle painterly material detail, crisp bold recognizable silhouette readable at 48 by 48 pixels. Center object within central 80 percent, consistent restrained scavenging-game style, no scene, no surrounding border, no text, no letters, no logo, no watermark. Only the copper wire coil."
+    },
+    {
+      "id": "watch",
+      "file": "watch.png",
+      "asset": "rbxassetid://128257977982034",
+      "prompt": "Create one original polished stylized hand-painted 2D game inventory icon for SOO Scavenger: a worn brass pocket watch, short curled chain, pale clock face with simple tick marks and hands but absolutely no numerals or letters. Square canvas. Isolated subject with genuinely transparent alpha background. Three-quarter view, soft upper-left light, warm highlights and deep soft shadows, subtle painterly material detail, crisp bold recognizable silhouette readable at 48 by 48 pixels. Center object within central 80 percent, consistent restrained scavenging-game style, no scene, no surrounding border, no text, no letters, no logo, no watermark. Only the specified item."
+    },
+    {
+      "id": "chain",
+      "file": "chain.png",
+      "asset": "rbxassetid://80399627608512",
+      "prompt": "Create one original polished stylized hand-painted 2D game inventory icon for SOO Scavenger: a heavy gold link chain loosely curled, small clasp, subtle surface wear. Square canvas. Isolated subject with genuinely transparent alpha background. Three-quarter view, soft upper-left light, warm highlights and deep soft shadows, subtle painterly material detail, crisp bold recognizable silhouette readable at 48 by 48 pixels. Center object within central 80 percent, consistent restrained scavenging-game style, no scene, no surrounding border, no text, no letters, no logo, no watermark. Only the specified item."
+    },
+    {
+      "id": "camera",
+      "file": "camera.png",
+      "asset": "rbxassetid://73013275453905",
+      "prompt": "Create one original polished stylized hand-painted 2D game inventory icon for SOO Scavenger: a vintage black camera, silver lens ring, worn leather body and short folded strap. Square canvas. Isolated subject with genuinely transparent alpha background. Three-quarter view, soft upper-left light, warm highlights and deep soft shadows, subtle painterly material detail, crisp bold recognizable silhouette readable at 48 by 48 pixels. Center object within central 80 percent, consistent restrained scavenging-game style, no scene, no surrounding border, no text, no letters, no logo, no watermark. Only the specified item."
+    },
+    {
+      "id": "medal",
+      "file": "medal.png",
+      "asset": "rbxassetid://72963086868766",
+      "prompt": "Create one original polished stylized hand-painted 2D game inventory icon for SOO Scavenger: a scuffed silver medal, embossed laurel motif, folded muted blue ribbon. Square canvas. Isolated subject with genuinely transparent alpha background. Three-quarter view, soft upper-left light, warm highlights and deep soft shadows, subtle painterly material detail, crisp bold recognizable silhouette readable at 48 by 48 pixels. Center object within central 80 percent, consistent restrained scavenging-game style, no scene, no surrounding border, no text, no letters, no logo, no watermark. Only the specified item."
+    },
+    {
+      "id": "trophy",
+      "file": "trophy.png",
+      "asset": "rbxassetid://79379319837636",
+      "prompt": "Create one original polished stylized hand-painted 2D game inventory icon for SOO Scavenger: a slightly tarnished school cup trophy with two handles on a dark square base and blank unlettered plate. Square canvas. Isolated subject with genuinely transparent alpha background. Three-quarter view, soft upper-left light, warm highlights and deep soft shadows, subtle painterly material detail, crisp bold recognizable silhouette readable at 48 by 48 pixels. Center object within central 80 percent, consistent restrained scavenging-game style, no scene, no surrounding border, no text, no letters, no logo, no watermark. Only the specified item."
+    },
+    {
+      "id": "bandage",
+      "file": "bandage.png",
+      "asset": "rbxassetid://95073179036374",
+      "prompt": "Create one original polished stylized hand-painted 2D game inventory icon for SOO Scavenger: a clean off-white rolled field bandage, short loose tail and plain paper wrap. Square canvas. Isolated subject with genuinely transparent alpha background. Three-quarter view, soft upper-left light, warm highlights and deep soft shadows, subtle painterly material detail, crisp bold recognizable silhouette readable at 48 by 48 pixels. Center object within central 80 percent, consistent restrained scavenging-game style, no scene, no surrounding border, no text, no letters, no logo, no watermark. Only the specified item."
+    },
+    {
+      "id": "gem",
+      "file": "gem.png",
+      "asset": "rbxassetid://86272928927543",
+      "prompt": "Create one original polished stylized hand-painted 2D game inventory icon for SOO Scavenger: a single faceted deep blue cut sapphire with restrained bright highlights, no magical glow. Square canvas. Isolated subject with genuinely transparent alpha background. Three-quarter view, soft upper-left light, warm highlights and deep soft shadows, subtle painterly material detail, crisp bold recognizable silhouette readable at 48 by 48 pixels. Center object within central 80 percent, consistent restrained scavenging-game style, no scene, no surrounding border, no text, no letters, no logo, no watermark. Only the specified item."
+    },
+    {
+      "id": "medkit",
+      "file": "medkit.png",
+      "asset": "rbxassetid://140431589739741",
+      "prompt": "Create one original polished stylized hand-painted 2D game inventory icon for SOO Scavenger: a compact worn olive first aid case with carrying handle, cream straps and simple cream medical cross. Square canvas. Isolated subject with genuinely transparent alpha background. Three-quarter view, soft upper-left light, warm highlights and deep soft shadows, subtle painterly material detail, crisp bold recognizable silhouette readable at 48 by 48 pixels. Center object within central 80 percent, consistent restrained scavenging-game style, no scene, no surrounding border, no text, no letters, no logo, no watermark. Only the specified item."
+    }
+  ]
+}

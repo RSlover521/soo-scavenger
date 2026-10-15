@@ -1,33 +1,45 @@
 -- Runs after runtime.luau in the same deterministic environment.
 -- Exercises actual client callbacks and authored sizes; does not render Roblox UI.
 do
-	local guiClasses={Frame=true,TextLabel=true,TextButton=true,ScrollingFrame=true}
+	local guiClasses={Frame=true,TextLabel=true,TextButton=true,ImageLabel=true,ScrollingFrame=true}
 	local originalIsA=methods.IsA
 	function methods:IsA(class) return (class=='GuiObject' and guiClasses[self.ClassName]) or originalIsA(self,class) end
 	function methods:GetPropertyChangedSignal(name) self.signals[name]=self.signals[name] or signal();return self.signals[name] end
 	function methods:FireServer(...)
 		self.Requests=self.Requests or {};table.insert(self.Requests,{...})
 	end
+	local dimensionMeta={}
 	local function dimension(xScale,xOffset,yScale,yOffset)
-		return {X={Scale=xScale,Offset=xOffset},Y={Scale=yScale,Offset=yOffset}}
+		return setmetatable({X={Scale=xScale,Offset=xOffset},Y={Scale=yScale,Offset=yOffset}},dimensionMeta)
 	end
+	dimensionMeta.__add=function(a,b)return dimension(a.X.Scale+b.X.Scale,a.X.Offset+b.X.Offset,a.Y.Scale+b.Y.Scale,a.Y.Offset+b.Y.Offset) end
 	local udim2={new=dimension,fromOffset=function(x,y)return dimension(0,x,0,y)end,fromScale=function(x,y)return dimension(x,0,y,0)end}
 	local function clientObject(class)
 		local obj=object(class);obj.Activated=signal();obj.MouseButton1Click=signal();obj.Visible=true;obj.Enabled=true
+		obj.AbsoluteSize={X=0,Y=0}
 		if class=='ScreenGui' then obj.AbsoluteSize={X=1280,Y=662} end
 		if class=='ScrollingFrame' then obj.CanvasPosition={X=0,Y=0} end
+		if class=='ImageLabel' then obj.IsLoaded=false end
+		if class=='ImageLabel' then obj.ImageTransparency=0 end
 		return obj
 	end
 	local enums=env.Enum
 	enums.Font={GothamMedium='Medium',GothamBold='Bold'};enums.TextXAlignment={Left='Left',Center='Center'}
 	enums.AutomaticSize={Y='Y'};enums.SortOrder={LayoutOrder='LayoutOrder'}
+	enums.TextYAlignment={Top='Top'};enums.ScaleType={Fit='Fit'}
 	enums.MouseBehavior={Default='Default',LockCenter='LockCenter'}
 	enums.KeyCode={V='V',J='J',Y='Y',Escape='Escape'}
 	local input=object('UserInputService');input.InputBegan=signal();input.MouseBehavior='LockCenter';input.MouseIconEnabled=false
 	services.UserInputService=input;Run.RenderStepped=signal()
+	services.TextService={GetTextSize=function(self,value,size,font,bounds)
+		return {X=bounds.X,Y=size*math.ceil(#value*size*0.5/bounds.X)}
+	end}
 	workspace.CurrentCamera=object('Camera');workspace.CurrentCamera.ViewportSize={X=1280,Y=720}
 	local uiPlayer=player();Players.LocalPlayer=uiPlayer;object('PlayerGui','PlayerGui',uiPlayer)
 	net.Update.OnClientEvent=signal();net.Action.Requests={}
+	-- Existing inventory tests isolate the separately exercised boss overlay.
+	object('ModuleScript','BossHUD',net);moduleValues.BossHUD={Start=function() end}
+	object('ModuleScript','MarketplaceUI',net);moduleValues.MarketplaceUI={Start=function() end}
 	loadSource('Client.client.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
 	local hud=uiPlayer.PlayerGui.ScavengerHUD;local bag=hud.Inventory;local scroll=bag.Items
 	local function uiData(overrides)
@@ -64,7 +76,7 @@ do
 	local full=uiData({Count=2,UnsecuredValue=2500,Backpack=carried,Container=loot,OpenLoot=true})
 	show(full)
 	check('chest snapshot opens manual loot interface with carried total',bag.Visible and bag.Title.Text=='LOOT / Test Chest' and bag.Total.Text=='Carried value: 2500 Scavenger Cash')
-	check('chest shows revised cash sell value and HUD shows independent balance',scroll.Item.Value.Text=='24000 Cash sell value' and hud.Summary.Secured.Text=='50000 Scavenger Cash' and hud.Summary.CarriedValue.Text=='Loot value: 2500 Cash')
+	check('chest shows revised cash sell value and HUD shows independent balance',scroll.Item.Content.Header.Details.Value.Text=='24000 Cash sell value' and hud.Summary.Secured.Text=='50000 Scavenger Cash' and hud.Summary.CarriedValue.Text=='Loot value: 2500 Cash')
 	local take=actions()[1];local requests=#net.Action.Requests;take.Activated:Fire()
 	check('full backpack disables client Take and sends no request',take.Text=='Full' and not take.Active and #net.Action.Requests==requests)
 	bag.BackpackTab.Activated:Fire()
@@ -95,7 +107,7 @@ do
 	workspace.CurrentCamera.ViewportSize={X=320,Y=568};hud.AbsoluteSize={X=320,Y=510};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 	check('portrait phone panel fits safe viewport without shrinking item text',bag.Size.X.Offset==296 and bag.Size.Y.Offset==486 and scroll.Size.Y.Offset==-302 and bag.Close.Size.Y.Offset==44)
 	workspace.CurrentCamera.ViewportSize={X=568,Y=320};hud.AbsoluteSize={X=568,Y=262};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
-	check('short landscape panel retains a complete item row and full-size actions',bag.Size.Y.Offset==250 and scroll.Size.Y.Offset==-178 and bag.Size.Y.Offset+scroll.Size.Y.Offset>=72 and not bag.Total.Visible and not bag.Save.Visible and bag.Heal.Size.Y.Offset==44)
+	check('short landscape panel retains scrolling item area and full-size actions',bag.Size.Y.Offset==250 and scroll.Size.Y.Offset==-158 and bag.Size.Y.Offset+scroll.Size.Y.Offset>=92 and not bag.Total.Visible and not bag.Save.Visible and bag.Heal.Size.Y.Offset==44)
 	check('short landscape notices sit beside the summary without overlap',hud.Notice.Position.X.Offset>=hud.Summary.Position.X.Offset+hud.Summary.Size.X.Offset and hud.Notice.Position.X.Offset+hud.Notice.Size.X.Offset<=hud.AbsoluteSize.X)
 	show(uiData({Count=1,UnsecuredValue=1600,Backpack={carried[2]}}))
 	check('compact layout still displays carried value and capacity',string.find(bag.Capacity.Text,'1 / 2 slots',1,true) and string.find(bag.Capacity.Text,'1600 Cash',1,true))
@@ -125,7 +137,137 @@ do
 		show(resetData);Run.RenderStepped:Fire()
 		check('extraction progress resets on cancellation or '..status,not hud.Summary.ExtractionProgress.Visible and hud.Summary.ExtractionProgress.Fill.Size.X.Scale==0)
 	end
+	-- Presentation metadata must cover the existing catalog without changing remotes.
+	local catalog={};local stash={}
+	for id,def in pairs(C.Items) do
+		table.insert(catalog,{Id=id,InstanceId='art:'..id,Name=def.Name,Value=def.Value})
+		table.insert(stash,{Id=id,Count=2})
+		check('item has centralized presentation fields: '..id,type(def.Description)=='string' and #def.Description>0 and type(def.Image)=='string' and (def.Image=='' or def.Image:match('^rbxassetid://[1-9]%d*$')))
+	end
+	show(uiData({Count=#catalog,Backpack=catalog,Secured=stash,SecuredValue=100,Status='Waiting',CanDrop=false}))
+	local rows={};for _,child in ipairs(scroll:GetChildren()) do if child.Name=='Item' then table.insert(rows,child) end end
+	local correct=#rows==#catalog*2
+	for i,item in ipairs(catalog) do
+		local carriedRow=rows[i];local stashRow=rows[i+#catalog];local def=C.Items[item.Id]
+		local art=carriedRow.Content.Header.Icon:FindFirstChild('Artwork')
+		local rarity=carriedRow.Content.Header.Details:FindFirstChild('Rarity')
+		correct=correct and carriedRow.Content.Description.Text==def.Description and stashRow.Content.Description.Text==def.Description and
+			carriedRow.Content.Header.Details:FindFirstChild('Name').Text==def.Name and stashRow.Content.Header.Details:FindFirstChild('Name').Text==def.Name..' ×2' and
+			carriedRow.Content.Header.Details.Value.Text==def.Value..' Cash sell value' and stashRow.Content.Header.Details.Value.Text==(def.Value*2)..' Cash sell value' and
+			carriedRow.Content.Header.Icon.Image==C.ItemPresentation.PlaceholderImage and (def.Image=='' and not art or art and art.Image==def.Image) and
+			(def.Rarity==nil and not rarity or rarity and rarity.Text==def.Rarity)
+	end
+	check('all catalog items show shared metadata placeholder quantity and existing prices in carried and stash rows',#catalog==13 and correct)
+	show(uiData({Count=0,Container={Id='art:chest',Name='Art chest',Items=catalog},OpenLoot=true}))
+	rows={};for _,child in ipairs(scroll:GetChildren()) do if child.Name=='Item' then table.insert(rows,child) end end
+	correct=#rows==#catalog
+	for i,item in ipairs(catalog) do correct=correct and rows[i].Content.Description.Text==C.Items[item.Id].Description and rows[i].Action.Text=='Take' end
+	check('all catalog chest rows use the same metadata and preserve Take controls',correct)
+	bag.BackpackTab.Activated:Fire()
+	local unknown={Id='unlisted',InstanceId='art:unknown',Name='Recovered Part',Value=77}
+	show(uiData({Backpack={unknown},Secured={{Id='unlisted',Count=3}}}))
+	rows={};for _,child in ipairs(scroll:GetChildren()) do if child.Name=='Item' then table.insert(rows,child) end end
+	check('unknown metadata retains snapshot name price action and generic description',rows[1].Content.Header.Details:FindFirstChild('Name').Text=='Recovered Part' and rows[1].Content.Header.Details.Value.Text=='77 Cash sell value' and rows[1].Content.Description.Text=='Recovered salvage. Someone might find a use for it.' and rows[1].Action.Text=='Drop')
+	check('unknown stash metadata keeps quantity and honest unavailable price without crashing',rows[2].Content.Header.Details:FindFirstChild('Name').Text=='unlisted ×3' and rows[2].Content.Header.Details.Value.Text=='Sell value unavailable')
+	local savedName,savedDescription,savedImage,savedRarity=C.Items.copper.Name,C.Items.copper.Description,C.Items.copper.Image,C.Items.copper.Rarity
+	C.Items.copper.Name=' ';C.Items.copper.Description=false;C.Items.copper.Image=42
+	show(uiData({Backpack={carried[1]}}))
+	check('partial or malformed presentation metadata uses snapshot name description and placeholder',scroll.Item.Content.Header.Details:FindFirstChild('Name').Text=='Copper Wire' and scroll.Item.Content.Description.Text=='Recovered salvage. Someone might find a use for it.' and not scroll.Item.Content.Header.Icon:FindFirstChild('Artwork'))
+	C.Items.copper.Description=string.rep('Recovered components awaiting a better home. ',30)
+	C.Items.copper.Name=string.rep('Long display name ',10)
+	C.Items.copper.Rarity='Display-only tier'
+	-- This is a real existing game coin asset, used only in the loader test double.
+	C.Items.copper.Image='rbxassetid://82518679346688'
+	show(uiData({Backpack={carried[1]}}))
+	local itemRow=scroll.Item;local icon=itemRow.Content.Header.Icon;local art=icon.Artwork
+	local longDescription=itemRow.Content.Description
+	longDescription.AbsoluteSize={X=238,Y=166};Run.RenderStepped:Fire()
+	check('long description requests measured full height beyond the original parent bounds',longDescription.Size.Y.Offset==math.ceil(services.TextService:GetTextSize(longDescription.Text,13,'Medium',{X=238,Y=1000000}).Y)+2 and longDescription.Size.Y.Offset>166)
+	check('valid per-item image keeps placeholder while remaining drawable for loading',art.Image==C.Items.copper.Image and icon.ImageTransparency==0 and art.ImageTransparency==0 and art.ScaleType=='Fit')
+	art.IsLoaded=true;Run.RenderStepped:Fire()
+	check('loaded artwork replaces the placeholder without obscuring transparent art',icon.ImageTransparency==1 and art.ImageTransparency==0)
+	art.IsLoaded=false;Run.RenderStepped:Fire()
+	check('failed or unloaded artwork restores the consistent placeholder',icon.ImageTransparency==0 and art.ImageTransparency==0)
+	check('optional rarity renders only from centralized metadata',itemRow.Content.Header.Details.Rarity.Text=='Display-only tier')
+	for _,view in ipairs({{X=1280,Y=662},{X=320,Y=510},{X=568,Y=262}}) do
+		hud.AbsoluteSize=view;hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
+		local description=itemRow.Content.Description;local name=itemRow.Content.Header.Details:FindFirstChild('Name')
+		check('long item text has growing wrapped rows with reachable controls at '..view.X..'x'..view.Y,
+			itemRow.AutomaticSize=='Y' and itemRow.Content.AutomaticSize=='Y' and itemRow.Content.Header.AutomaticSize=='Y' and
+			description.TextWrapped and description.TextSize==13 and description.Size.X.Scale==1 and description.Size.X.Offset==0 and description.Size.Y.Offset>166 and
+			name.TextWrapped and itemRow.Action.Size.Y.Offset==44 and itemRow.Action.Position.Y.Offset==8 and
+			bag.Size.X.Offset<=view.X-24 and bag.Size.Y.Offset<=view.Y-12 and bag.Size.Y.Offset+scroll.Size.Y.Offset>=72)
+	end
+	for _,badImage in ipairs({'rbxassetid://0','rbxassetid://ASSET_ID','https://example.invalid/icon.png',' '}) do
+		C.Items.copper.Image=badImage;show(uiData({Backpack={carried[1]}}))
+		check('invalid image reference falls back: '..badImage,not scroll.Item.Content.Header.Icon:FindFirstChild('Artwork'))
+	end
+	C.Items.copper.Name=savedName;C.Items.copper.Description=savedDescription;C.Items.copper.Image=savedImage;C.Items.copper.Rarity=savedRarity
+	show(uiData({Status='Waiting',Secured={{Id='copper',Count=2}},SecuredValue=1800,CanDrop=false}))
+	requests=#net.Action.Requests;bag.Sell.Activated:Fire();local sale=net.Action.Requests[#net.Action.Requests]
+	check('decorated stash sends existing server-authoritative Sell with no item price or quantity',#net.Action.Requests==requests+1 and sale[1]=='Sell' and sale[2]==nil and sale[3]==nil and type(sale[4])=='string')
+	show(uiData({Status='Waiting',CanDrop=false,ScavengerCash=1800,ActionResult={Id=sale[4],Ok=true,Message='Sold stash.'}}))
+	check('sale acknowledgement still clears stash and disables empty selling',not bag.Sell.Active and bag.Feedback.Text=='Sold stash.' and not scroll:FindFirstChild('Item'))
 	-- Execute the shared shop LocalScript in both modes, checking currency labels.
+	-- Exercise the actual marketplace module, including request identity and totals.
+	enums.KeyCode.N='N'
+	local marketModule=loadSource('MarketplaceUI.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
+	marketModule.Start()
+	local marketGui=uiPlayer.PlayerGui.ScavengerMarketplace;local marketWindow=marketGui.Market
+	local marketEntries={
+		{Id='bandage',BuyPrice=750,SellPrice=300,Category='Medical',BuyMax=2,Owned=2,Stash=0,SaleTotals={300,600}},
+		{Id='medkit',BuyPrice=4500,SellPrice=1800,Category='Medical',BuyMax=3,Owned=0,Stash=0,SaleTotals={}},
+		{Id='ammo_deagle',BuyPrice=600,SellPrice=240,Category='Ammo',BuyMax=2,Owned=1,Stash=0,SaleTotals={120}},
+		{Id='copper',SellPrice=900,Category='Salvage',BuyMax=0,Owned=0,Stash=3,SaleTotals={}},
+	}
+	local function marketShow(extra)
+		local d=uiData({Status='Waiting',Marketplace={Token='market-session',Sequence=0,Entries=marketEntries,CanBuy=true,CanSell=true,Free=2}})
+		for k,v in pairs(extra or {}) do d[k]=v end
+		show(d)
+	end
+	marketShow();marketGui.MarketToggle.Activated:Fire()
+	check('market opens from touch button and reserves modal state',marketWindow.Visible and uiPlayer.PlayerGui:GetAttribute('ScavengerMarketOpen') and not hud.Enabled)
+	check('market shows actual balance and available backpack space',marketWindow.Summary.Text=='50000 Cash  ·  Backpack 0 / 2  ·  2 free')
+	local marketRows=marketWindow.Items
+	check('Buy tab only lists supported purchasable supplies',marketRows:FindFirstChild('Item_bandage_Backpack') and marketRows:FindFirstChild('Item_ammo_deagle_Backpack') and not marketRows:FindFirstChild('Item_copper_Backpack'))
+	local marketIcon=marketRows.Item_ammo_deagle_Backpack.Icon
+	check('market preserves placeholder while existing item artwork is unavailable',marketIcon.Image==C.ItemPresentation.PlaceholderImage and marketIcon.ImageTransparency==0 and marketIcon.Artwork.Image==C.Items.ammo_deagle.Image)
+	marketIcon.Artwork.IsLoaded=true;Run.RenderStepped:Fire()
+	check('market displays loaded artwork with existing placeholder fallback',marketIcon.ImageTransparency==1)
+	marketRows.Item_bandage_Backpack.Activated:Fire();marketWindow.Plus.Activated:Fire()
+	check('quantity selection previews full server catalog total',marketWindow.Quantity.Text=='2' and marketWindow.Transact.Text=='Buy 2\n1500 Cash')
+	marketWindow.Plus.Activated:Fire();requests=#net.Action.Requests
+	marketWindow.Transact.Activated:Fire()
+	check('over-capacity purchase is disabled and clearly explained',not marketWindow.Transact.Active and string.find(marketWindow.Feedback.Text,'exceeds',1,true) and #net.Action.Requests==requests)
+	marketWindow.Max.Activated:Fire();marketWindow.Transact.Activated:Fire()
+	local marketRequest=net.Action.Requests[#net.Action.Requests]
+	check('Buy Max sends bounded quantity without client prices',marketRequest[1]=='Market' and marketRequest[2].Quantity==2 and marketRequest[2].Price==nil and marketRequest[2].Token=='market-session')
+	requests=#net.Action.Requests;marketWindow.Transact.Activated:Fire()
+	check('pending marketplace transaction cannot double-submit',#net.Action.Requests==requests and marketWindow.Transact.Text=='Waiting…')
+	advance(6.1);Run.RenderStepped:Fire();marketWindow.Transact.Activated:Fire()
+	check('delayed response retry reuses the same transaction identity',net.Action.Requests[#net.Action.Requests][2]==marketRequest[2])
+	marketShow({ActionResult={Market={Sequence=marketRequest[2].Sequence,Ok=true,Message='Purchased 2 bandages.'}}})
+	check('market shows correlated server feedback and releases pending request',marketWindow.Feedback.Text=='Purchased 2 bandages.' and marketWindow.Transact.Text=='Buy 2\n1500 Cash')
+	marketRows.Item_medkit_Backpack.Activated:Fire();marketWindow.Max.Activated:Fire();requests=#net.Action.Requests;marketWindow.Transact.Activated:Fire()
+	check('large purchase requires concrete total confirmation before sending',#net.Action.Requests==requests and marketWindow.Transact.Text=='Confirm 3\n13500 Cash')
+	marketWindow.Transact.Activated:Fire();marketRequest=net.Action.Requests[#net.Action.Requests]
+	check('confirmation sends exactly one selected large purchase',#net.Action.Requests==requests+1 and marketRequest[2].Id=='medkit' and marketRequest[2].Quantity==3)
+	marketShow({ActionResult={Market={Sequence=marketRequest[2].Sequence,Ok=false,Message='Backpack full.'}}})
+	check('server purchase rejection remains visible without pretending success',marketWindow.Feedback.Text=='Backpack full.')
+	marketWindow.SellTab.Activated:Fire()
+	check('Sell tab preserves stash selection and carried supply ownership',marketRows:FindFirstChild('Item_copper_Stash') and marketRows:FindFirstChild('Item_bandage_Backpack'))
+	marketRows.Item_ammo_deagle_Backpack.Activated:Fire()
+	check('partial ammo sale preview uses remaining-round payout',marketWindow.Transact.Text=='Sell 1\n120 Cash')
+	marketRows.Item_copper_Stash.Activated:Fire();marketWindow.Max.Activated:Fire()
+	check('Sell All selects owned quantity and preserves existing salvage price',marketWindow.Quantity.Text=='3' and marketWindow.Transact.Text=='Sell 3\n2700 Cash')
+	marketWindow.Category.Activated:Fire()
+	check('category filtering removes other item categories',marketRows:FindFirstChild('Item_ammo_deagle_Backpack') and not marketRows:FindFirstChild('Item_copper_Stash'))
+	for _,view in ipairs({{X=1280,Y=662},{X=320,Y=510},{X=568,Y=262}}) do
+		marketGui.AbsoluteSize=view;marketGui:GetPropertyChangedSignal('AbsoluteSize'):Fire()
+		check('market layout fits safe desktop/phone viewport '..view.X..'x'..view.Y,marketWindow.Size.X.Offset<=view.X-16 and marketWindow.Size.Y.Offset<=view.Y-12 and marketWindow.Size.Y.Offset+marketRows.Size.Y.Offset>=54 and marketWindow.Transact.Size.Y.Offset==44)
+	end
+	marketWindow.Close.Activated:Fire()
+	check('closing marketplace restores HUD and modal state',not marketWindow.Visible and hud.Enabled and not uiPlayer.PlayerGui:GetAttribute('ScavengerMarketOpen'))
 	enums.Font.Oswald='Oswald';enums.Font.SourceSans='SourceSans'
 	enums.TextXAlignment.Right='Right';enums.ZIndexBehavior={Sibling='Sibling'}
 	enums.ScaleType={Fit='Fit'};enums.HorizontalAlignment={Center='Center'}
@@ -148,6 +290,12 @@ do
 	check('Scavenger shop and persistent counter label correct currency',cashPrice=='Price: 50000 Scavenger Cash' and cashTitle.CoinsFrame.CoinsLabel.Text=='50000 Scavenger Cash' and cashUI.CoinsCounter.CoinsLabel.Text=='50000 Scavenger Cash')
 	local buy=cashUI.ShopFrame.WeaponList['AK-47'].BuyButton;shop.BuyWeapon.Requests={}
 	local shopToggle=uiPlayer.PlayerGui.WeaponShopToggle.ShopToggle
+	uiPlayer.PlayerGui:SetAttribute('ScavengerMarketOpen',true);shopToggle.Activated:Fire()
+	check('weapon shop cannot overlap marketplace modal',not cashUI.ShopFrame.Visible)
+	uiPlayer.PlayerGui:SetAttribute('ScavengerMarketOpen',false)
+	uiPlayer.PlayerGui:SetAttribute('ScavengerMapOpen',true);shopToggle.Activated:Fire()
+	check('weapon shop preserves existing field map modal guard',not cashUI.ShopFrame.Visible)
+	uiPlayer.PlayerGui:SetAttribute('ScavengerMapOpen',false)
 	uiPlayer.PlayerGui:SetAttribute('ScavengerInventoryOpen',true)
 	check('shop toggle hides while inventory modal is open',not shopToggle.Visible)
 	uiPlayer.PlayerGui:SetAttribute('ScavengerInventoryOpen',false)
@@ -180,6 +328,11 @@ do
 	shop.SendCatalog.OnClientEvent:Fire({});shop.UpdateShop.OnClientEvent:Fire(0,{})
 	now+=8;shop.UpdateShop.OnClientEvent:Fire(0,{})
 	check('empty shop catalog retains clear empty-state feedback',string.find(cashUI.ShopFrame.Feedback.Text,'No weapons available',1,true))
+	shopToggle.Activated:Fire();uiPlayer:SetAttribute('SOOSpectating',true)
+	check('spectator entry closes existing shop and inventory modal owners',not cashUI.ShopFrame.Visible and not bag.Visible)
+	local sent=#shop.BuyWeapon.Requests;shopToggle.Activated:Fire();input.InputBegan:Fire({KeyCode='B'},false);buy.Activated:Fire();hud.Summary.OpenBag.Activated:Fire()
+	check('spectator cannot reopen shop backpack or send client purchases',not cashUI.ShopFrame.Visible and not bag.Visible and #shop.BuyWeapon.Requests==sent)
+	uiPlayer:SetAttribute('SOOSpectating',false)
 	cashUI:Destroy();uiPlayer.PlayerGui.WeaponShopToggle:Destroy()
 	local classicUI,classicTitle,classicPrice=shopUI('Classic')
 	check('Classic shop keeps original coin labels',classicPrice=='Price: 75 coins' and classicTitle.CoinsFrame.CoinsLabel.Text=='50000' and classicUI.CoinsCounter.CoinsLabel.Text=='50000 coins')
@@ -187,6 +340,12 @@ do
 	local classicBuy=classicUI.ShopFrame.WeaponList['AK-47'].BuyButton;shop.BuyWeapon.Requests={};classicBuy.MouseButton1Click:Fire()
 	check('Classic purchase UI keeps original remote arguments and click behavior',#shop.BuyWeapon.Requests==1 and #shop.BuyWeapon.Requests[1]==1 and shop.BuyWeapon.Requests[1][1]=='AK-47')
 	RS:SetAttribute('GameMode','Scavenger')
+	hud.AbsoluteSize={X=320,Y=510};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
+	uiPlayer.PlayerGui:SetAttribute('ScavengerBossVisible',true)
+	check('portrait boss bar reserves space above existing summary and notice',hud.Summary.Position.Y.Offset==122 and hud.Notice.Position.Y.Offset==358)
+	hud.AbsoluteSize={X=568,Y=262};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
+	check('short landscape keeps existing controls on screen beside boss bar',hud.Summary.Position.Y.Offset==12 and hud.Notice.Position.Y.Offset==122)
+	uiPlayer.PlayerGui:SetAttribute('ScavengerBossVisible',false)
+	check('boss UI exit restores existing landscape notice position',hud.Notice.Position.Y.Offset==12)
 	methods.IsA=originalIsA
 end
-print('TOTAL: '..passed..' checks passed (mocked Roblox APIs; no Studio, physics, network, or live DataStore validation).')
