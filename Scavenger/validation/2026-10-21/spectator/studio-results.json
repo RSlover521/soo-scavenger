@@ -1,0 +1,205 @@
+{
+  "date": "2026-10-21",
+  "environment": "Local Roblox Studio server with three actual client sessions; client input and replicated state inspected",
+  "studio_executed": true,
+  "published_server_tested": false,
+  "passed": [
+    "Elimination activates spectator HUD and default free flight",
+    "No automatic respawn; retained dead character invisible and noninteractive",
+    "Death bag created after actual death callback",
+    "W/S/A/D/Space/Ctrl move detached camera while character stays put",
+    "Speed increases from 40 to 48; Shift boost works",
+    "Free camera crosses collidable map geometry",
+    "Relative RMB mouse look changes view and releases for UI use",
+    "F switches between free flight and player perspective",
+    "Previous/Next keyboard and clicked HUD target selection",
+    "Watching Player3 / Watching Player2 labels update correctly",
+    "Watched target death falls back to remaining living Player2",
+    "Watched target disconnect falls back to Player2 while round remains active",
+    "Loot, death-drop pickup, take, discard, healing, extraction, purchase, sale and market mutations rejected server-side",
+    "Invalid focus request cannot select arbitrary player",
+    "Round exit restores own camera, prompts and HUD",
+    "Existing round loop deploys all three players in next round",
+    "Spawn exact-volume query accepts clear mesh interiors and rejects occupied player volume"
+  ],
+  "evidence": {
+    "perspective": {
+      "type": "Enum.CameraType.Scriptable",
+      "label": "Watching Player3",
+      "fov": 70,
+      "camera": "355.0415954589844, -124.69947814941406, 330.9403381347656",
+      "hint": "← / → or D-pad: switch player • Character view approximation"
+    },
+    "next_target": {
+      "focus": "275.8729553222656, -124.47212219238281, 60.11183547973633",
+      "label": "Watching Player2"
+    },
+    "flight_axes": [
+      {
+        "obstacleBefore": -1,
+        "directional": 80.04116821289062,
+        "distance": 80.04117584228516,
+        "key": "W",
+        "bodyPosition": "-300.00018310546875, -125.4374771118164, 59.99958038330078"
+      },
+      {
+        "obstacleBefore": 50.370872497558594,
+        "directional": 24.003620147705078,
+        "distance": 24.003620147705078,
+        "key": "S",
+        "bodyPosition": "-300.00018310546875, -125.4374771118164, 59.99958038330078"
+      },
+      {
+        "obstacleBefore": 74.3744888305664,
+        "directional": 24.118898391723633,
+        "distance": 24.118898391723633,
+        "key": "A",
+        "bodyPosition": "-300.00018310546875, -125.4374771118164, 59.99958038330078"
+      },
+      {
+        "directional": 26.580326080322266,
+        "distance": 26.580324172973633,
+        "key": "D"
+      },
+      {
+        "directional": 24.072586059570312,
+        "distance": 24.072586059570312,
+        "key": "Space"
+      },
+      {
+        "directional": 23.969390869140625,
+        "distance": 23.969390869140625,
+        "key": "LeftControl"
+      }
+    ],
+    "wall_and_boost": {
+      "crossedWall": true,
+      "obstacle": 74.21802520751953,
+      "position": "342.8372802734375, -112.69055938720703, 99.85114288330078",
+      "forward": 175.695068359375,
+      "distance": 175.69505310058594,
+      "body": "-300.00018310546875, -125.4374771118164, 59.99958038330078"
+    },
+    "relative_mouse": {
+      "ok": true,
+      "mouse": "Enum.MouseBehavior.LockCurrentPosition",
+      "locked": "Enum.MouseBehavior.LockCurrentPosition",
+      "dot": 0.9277170300483704
+    },
+    "target_death": {
+      "phase": "Active",
+      "label": "Watching Player2",
+      "spectating": true
+    },
+    "target_disconnect": {
+      "phase": "Active",
+      "label": "Watching Player2",
+      "players": 2,
+      "spectating": true
+    },
+    "cleanup": {
+      "prompts": true,
+      "camera": "Enum.CameraType.Custom",
+      "spectating": false,
+      "phase": "Intermission",
+      "hud": false,
+      "ownSubject": true
+    },
+    "security": {
+      "restrictions": {
+        "MarketRejected": true,
+        "DropRejected": true,
+        "DiscardRejected": true,
+        "ExtractRejected": true,
+        "SaleRejected": true,
+        "HealRejected": true,
+        "ChestRejected": true,
+        "TakeRejected": true,
+        "CashUnchanged": true,
+        "PurchaseRejected": true
+      },
+      "state": {
+        "Phase": "Active",
+        "Round": 6,
+        "Players": {
+          "1": {
+            "Name": "Player1",
+            "Spectating": true,
+            "Status": "Eliminated",
+            "Health": 0,
+            "Eligible": false,
+            "UserId": -1
+          },
+          "2": {
+            "Name": "Player2",
+            "Spectating": false,
+            "Status": "Active",
+            "Health": 100,
+            "Eligible": true,
+            "UserId": -2
+          }
+        }
+      },
+      "focus": "Player2"
+    },
+    "spawn_geometry": [
+      {
+        "Id": "west-north",
+        "Valid": true
+      },
+      {
+        "Id": "west-south",
+        "Valid": true
+      },
+      {
+        "Id": "east-north",
+        "Valid": false
+      },
+      {
+        "Id": "east-south",
+        "Valid": true
+      },
+      {
+        "Id": "school-hall",
+        "Valid": true
+      }
+    ],
+    "occupied_spawn": {
+      "blockedSpawn": "east-north",
+      "hits": {
+        "1": "Workspace.Player2.HumanoidRootPart",
+        "2": "Workspace.Player2.UpperTorso",
+        "3": "Workspace.Player2.LowerTorso"
+      }
+    }
+  },
+  "fix": {
+    "file": "Scavenger/DeploymentWorld.luau",
+    "problem": "GetPartBoundsInBox rejected every spawn because merged school mesh bounds surround clear rooms/courts",
+    "change": "Bounded invisible GetPartsInPart probe checks collision geometry; always destroyed; query errors fail closed",
+    "tests": "Two new deterministic cases: broad mesh bounds and exact-query error cleanup"
+  },
+  "fixture_limits": [
+    "Participant count forced to three in temporary runtime config for repeatable coverage.",
+    "Early manual round starts conflicted with the existing loop; final lifecycle/death/disconnect checks used the existing loop.",
+    "Results/intermission briefly shortened to two seconds; default timings and weights restored.",
+    "Eliminations used server Humanoid.Health=0 and seeded one Copper Wire; natural PvP kills were not retested.",
+    "Spawn fix loaded into the running service through a temporary module; exported source, saved root place and open Edit source were updated.",
+    "All temporary server/client QA scripts and probes removed; the final spectator demonstration remains running."
+  ],
+  "logs": {
+    "spectator_client_gameplay_errors": [],
+    "server_tooling_errors": [
+      "Unsupported StudioTestService.AddPlayers on external local test mode",
+      "QA attempted elimination after a round had already ended"
+    ],
+    "unrelated_warnings": "Existing sound/asset authorization warnings remain"
+  },
+  "not_tested": [
+    "Physical mouse/keyboard hardware (engine VirtualInput exercised)",
+    "Mobile and physical controller hardware",
+    "Fresh cold-start after spawn fix (same source executed in running engine)",
+    "Published multiplayer, persistence, latency stress or exhaustive exploit attempts"
+  ],
+  "final_demo": "Player1 spectating Player2; press F for Free-Roam"
+}

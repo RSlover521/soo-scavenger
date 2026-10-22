@@ -1,7 +1,25 @@
 # SOO Scavenger
 
+For Cloud Codex continuation, start with [HANDOFF.md](HANDOFF.md).
+
 Open **SOO Scavenger.rbxl** in Roblox Studio for the current integrated map. Its
 Scavenger scripts are also exported under `Scavenger/` for review and testing.
+
+First-time players now receive action-driven scavenging guidance, persistent
+tutorial milestones, optional objectives and server-confirmed extraction results.
+Use **Help [F1]**, gamepad **D-pad Up**, or touch **Help** to review, skip or replay.
+See [implementation and Studio checklist](Scavenger/ONBOARDING.md) and
+[validation evidence](Scavenger/validation/2026-10-21/onboarding/README.md).
+
+Rounds now use weighted participant counts, private randomized starts, a rare
+school start and personal opposite-side extractions. See [configuration, design
+and Studio checklist](Scavenger/DEPLOYMENT.md) and
+[validation evidence](Scavenger/validation/2026-10-21/deployment/README.md).
+
+Player death bags now use the existing chest window: inspect the bag and take
+individual items while other survivors see the remaining contents. Equipped
+loadout, purchased supplies and secured stash stay protected. See
+[death-drop behavior and Studio checks](Scavenger/DEATH_DROPS.md).
 
 The **supply marketplace** is integrated with the existing Cash and 24-slot
 backpack. Open **Market [N]** or the safe-area trader to buy ammo/medical supplies
@@ -19,8 +37,10 @@ raises its offensive pressure to make pistol-only fights more demanding.
 The [current triple-damage revision](Scavenger/validation/2026-10-14/boss-triple-damage/README.md)
 uses 48-damage rounds and delayed aim correction during normal bursts.
 
-The current place includes spectator mode in both round managers. See the
-[spectator implementation and validation](Scavenger/validation/2026-10-09/spectator/README.md).
+Eliminated players can now fly in **Free-Roam** or watch surviving players from a
+head-based first-person perspective, with a `Watching [DisplayName]` HUD. See the
+[controls and Studio checklist](Scavenger/SPECTATOR.md) and
+[current spectator validation](Scavenger/validation/2026-10-21/spectator/README.md).
 
 Sellable items now have shared flavor descriptions and per-item image support
 in the existing inventory/selling rows. See the [implementation, description list

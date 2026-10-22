@@ -60,14 +60,17 @@ mt.__newindex=function(o,k,v)
 	if k=='Parent' and old~=v then
 		if old then for i,c in ipairs(old.children) do if c==o then table.remove(old.children,i);break end end end
 		o.props[k]=v
-		if v then table.insert(v.children,o);v.ChildAdded:Fire(o) end
+		if v then
+			table.insert(v.children,o);v.ChildAdded:Fire(o)
+			local ancestor=v;while ancestor do ancestor.DescendantAdded:Fire(o);ancestor=ancestor.Parent end
+		end
 	elseif k=='Health' then o.props[k]=v;o.HealthChanged:Fire(v);if v<=0 and old and old>0 then o.Died:Fire() end
 	elseif k=='CFrame' then o.props[k]=v;o.props.Position=v.Position
 	else o.props[k]=v end
 end
 local function object(class,name,parent)
 	local o=setmetatable({props={ClassName=class,Name=name or class},children={},attrs={},signals={}},mt)
-	o.ChildAdded=signal();o.CharacterAdded=signal();o.CharacterRemoving=signal()
+	o.ChildAdded=signal();o.DescendantAdded=signal();o.CharacterAdded=signal();o.CharacterRemoving=signal();o.Destroying=signal()
 	o.Event=signal();o.OnServerEvent=signal();o.Triggered=signal();o.PromptButtonHoldBegan=signal()
 	o.HealthChanged=signal();o.Died=signal()
 	if class=='Humanoid' then o.MaxHealth=100;o.Health=100 end
@@ -79,12 +82,16 @@ function methods:GetChildren() return table.clone(self.children) end
 function methods:FindFirstChild(name) for _,v in ipairs(self.children) do if v.Name==name then return v end end end
 function methods:WaitForChild(name) local child=self:FindFirstChild(name);assert(child,name);return child end
 function methods:FindFirstChildOfClass(class) for _,v in ipairs(self.children) do if v.ClassName==class then return v end end end
-function methods:IsA(class) return self.ClassName==class end
+function methods:IsA(class) return self.ClassName==class or (class=='BasePart' and (self.ClassName=='Part' or self.ClassName=='SpawnLocation')) or (class=='Light' and self.ClassName=='PointLight') end
+function methods:GetDescendants()
+	local result={};local function visit(o)for _,child in ipairs(o:GetChildren()) do table.insert(result,child);visit(child) end end
+	visit(self);return result
+end
 function methods:IsDescendantOf(parent) local p=self.Parent;while p do if p==parent then return true end;p=p.Parent end;return false end
 function methods:SetAttribute(k,v) self.attrs[k]=v;if self.signals[k] then self.signals[k]:Fire() end end
 function methods:GetAttribute(k) return self.attrs[k] end
 function methods:GetAttributeChangedSignal(k) self.signals[k]=self.signals[k] or signal();return self.signals[k] end
-function methods:Destroy() self.Parent=nil;self.Destroyed=true end
+function methods:Destroy() if self.Destroyed then return end;self.Destroying:Fire();self.Parent=nil;self.Destroyed=true end
 function methods:Clone() local c=object(self.ClassName,self.Name);c.attrs=table.clone(self.attrs);return c end
 function methods:Fire(...) self.Event:Fire(...) end
 function methods:FireClient(player,...)
@@ -101,7 +108,16 @@ local RS=object('ReplicatedStorage');RS:SetAttribute('GameMode','Scavenger')
 local SSS=object('ServerScriptService');local SS=object('ServerStorage')
 local workspace=object('Workspace')
 function workspace:GetServerTimeNow() return now end
-function workspace:Raycast() return nil end
+local floorValid=true;local clearanceBlocked=false;local pathValid=true;local planningHook
+local deathFloorValid=true;local deathClearanceBlocked=false
+function workspace:Raycast(origin,direction)
+	if direction.X==0 and direction.Y==-4 and direction.Z==0 and floorValid then return {Normal=vector(0,1,0),Position=origin+vector(0,-2,0)} end
+	if direction.X==0 and direction.Y==-14 and direction.Z==0 and deathFloorValid then return {Normal=vector(0,1,0),Position=origin+vector(0,-4,0)} end
+	if direction.X==0 and direction.Y==-3 and direction.Z==0 and deathFloorValid then return {Normal=vector(0,1,0),Position=origin+vector(0,-1.5,0)} end
+	return nil
+end
+function workspace:GetPartBoundsInBox(_,size) return (clearanceBlocked or (deathClearanceBlocked and size.Y==5)) and {object('Part')} or {} end
+function workspace:GetPartsInPart(probe) return (probe.Name=='SpawnClearanceProbe' and clearanceBlocked or probe.Name~='SpawnClearanceProbe' and deathClearanceBlocked) and {object('Part')} or {} end
 local map=object('Folder','ScavengerMap',workspace)
 for _,name in ipairs({'Spawns','Containers','Extractions','Drops'}) do object('Folder',name,map) end
 object('SpawnLocation','BlueSpawn',workspace);object('SpawnLocation','RedSpawn',workspace)
@@ -113,9 +129,12 @@ object('Folder','TDM',RS);object('RemoteEvent','LeaveRoom',RS.TDM)
 object('Folder','Shop',SSS);object('BindableEvent','RoundPhase',SSS.Shop)
 object('Folder','Blaster',SSS);object('Folder','Events',SSS.Blaster);object('BindableEvent','Eliminated',SSS.Blaster.Events)
 local modules=object('Folder','Scavenger',SSS)
-for _,name in ipairs({'Service','Ledger','Profiles'}) do object('ModuleScript',name,modules) end
+for _,name in ipairs({'Service','Ledger','Profiles','Deployment','DeploymentConfig','DeploymentWorld','DropWorld','SpectatorBody','Tutorial','Objectives','ObjectiveConfig'}) do object('ModuleScript',name,modules) end
 local Run={IsStudio=function() return true end}
 local services={Players=Players,ReplicatedStorage=RS,ServerScriptService=SSS,ServerStorage=SS,RunService=Run,DataStoreService={}}
+services.PathfindingService={CreatePath=function()
+	return {ComputeAsync=function(self)if planningHook then planningHook() end;self.Status=pathValid and 'Success' or 'NoPath' end,Destroy=function()end}
+end}
 services.HttpService={GenerateGUID=function() return 'test' end}
 services.TeleportService={TeleportAsync=function() end,TeleportInitFailed=signal()}
 local game={JobId='test-job',ReplicatedStorage=RS}
@@ -123,10 +142,10 @@ function game:GetService(name) return assert(services[name],name) end
 function game:BindToClose(fn) self.Close=fn end
 local env=setmetatable({game=game,workspace=workspace,task=task,os={clock=function()return now end,time=function()return math.floor(now)end},
 	Vector3={new=vector,zero=vector()},CFrame={new=cf,Angles=function()return cf()end},
-	Instance={new=object},RaycastParams={new=function()return {} end},
-	Color3={fromRGB=function(...)return {...}end},Enum={Material={Fabric='Fabric'}},
+	Instance={new=object},RaycastParams={new=function()return {} end},OverlapParams={new=function()return {} end},
+	Color3={fromRGB=function(...)return {...}end},Enum={Material={Fabric='Fabric'},PathStatus={Success='Success'},RaycastFilterType={Exclude='Exclude'}},
 	Random={new=function()return {NextNumber=function(self,a,b)return a+(b-a)*0.25 end,NextInteger=function(self,a,b)return a end}end},
-	warn=function()end,typeof=function(v)return type(v)end}, {__index=getfenv()})
+	warn=function()end,typeof=function(v)return getmetatable(v)==Vec and 'Vector3' or type(v)end}, {__index=getfenv()})
 local function loadSource(name,overrides)
 	local scope=setmetatable(overrides or {},{__index=env})
 	local chunk=assert(loadstring(Sources[name],name));setfenv(chunk,scope);return chunk()
@@ -134,18 +153,30 @@ end
 local C=loadSource('Config.luau');local L
 local moduleValues={Config=C}
 env.require=function(module) return assert(moduleValues[module.Name],module.Name) end
+moduleValues.Tutorial=loadSource('Tutorial.luau')
+moduleValues.ObjectiveConfig=loadSource('ObjectiveConfig.luau')
+moduleValues.Objectives=loadSource('Objectives.luau',{script=modules.Objectives})
+local Locations=loadSource('DeploymentConfig.luau');moduleValues.DeploymentConfig=Locations
+local Deployment=loadSource('Deployment.luau');moduleValues.Deployment=Deployment
+local World=loadSource('DeploymentWorld.luau');moduleValues.DeploymentWorld=World
+if Sources['DropWorld.luau'] then moduleValues.DropWorld=loadSource('DropWorld.luau') end
+if Sources['SpectatorBody.luau'] then moduleValues.SpectatorBody=loadSource('SpectatorBody.luau') end
+local defaultWeights=table.clone(C.SpawnSettings.PlayerCountWeights)
+-- Existing gameplay fixtures need every available seat, independently of the
+-- production distribution tested explicitly in deployment_runtime.luau.
+C.SpawnSettings.PlayerCountWeights={[1]=1,[2]=100,[3]=10000,[4]=1000000}
 L=loadSource('Ledger.luau');moduleValues.Ledger=L
 local saves={}
 moduleValues.Profiles={Load=function()return {Secured={},ScavengerCash=0,OwnedWeapons={},SessionOnly=true}end,
 	Save=function(p,s,release) table.insert(saves,{p=p,s=s,release=release});return true end}
-for i,spawn in ipairs(C.Spawns) do object('SpawnLocation','Start'..i,map.Spawns).CFrame=cf(spawn.Position) end
+for _,spawn in ipairs(Locations.Spawns) do if spawn.LegacyName then object('SpawnLocation',spawn.LegacyName,map.Spawns).CFrame=cf(spawn.Position) end end
 for _,d in ipairs(C.Containers) do
 	local model=object('Model',d.Id,map.Containers);model:SetAttribute('LootTable',d.Table)
 	local base=object('Part','Base',model);base.CFrame=cf(d.Position+vector(0,1.25,0));model.PrimaryPart=base
 	object('Part','Lid',model);object('ProximityPrompt','Search',base)
 	object('BillboardGui','Label',base);object('TextLabel','TextLabel',base.Label)
 end
-for i,d in ipairs(C.Extractions) do
+for i,d in ipairs(Locations.Extractions) do
 	local z=object('Model','Exit'..i,map.Extractions)
 	object('Part','Pad',z).CFrame=cf(d.Position)
 	object('Part','Beacon',z).CFrame=cf(d.Position+vector(0,3,0));object('ProximityPrompt','Extract',z.Beacon)
@@ -174,7 +205,7 @@ local others={};for i=1,4 do local q=player();register(q);table.insert(others,q)
 check('round starts',S.StartRound())
 local seen={};local participants=0;local waiting
 for q,s in pairs(S.States) do
-	if s.Status=='Active' then assert(not seen[s.SpawnName]);seen[s.SpawnName]=true;participants+=1 else waiting=q end
+	if s.Status=='Active' then local key=s.LastPosition.X..':'..s.LastPosition.Z;assert(not seen[key]);seen[key]=true;participants+=1 else waiting=q end
 end
 check('four distinct starts with a fifth player waiting',participants==4 and waiting~=nil)
 check('active round cannot reset loot or participation',not S.StartRound())
@@ -247,20 +278,26 @@ setBag(S.States[q],{})
 setBag(state,{gem=2,bandage=1});state.Secured={watch=1}
 local tool=object('Tool','AK-47',p.Backpack)
 local drop=S.Drop(p)
-check('death bag contains only unsecured loot',L.Count(state.Unsecured)==0 and state.Secured.watch==1 and tool.Parent==p.Backpack and #drop:GetChildren()==1)
+check('death bag contains only unsecured loot',L.Count(state.Unsecured)==0 and state.Secured.watch==1 and tool.Parent==p.Backpack and drop.PrimaryPart.Search~=nil)
 q.Character:PivotTo(cf(drop.PrimaryPart.Position))
-check('another player recovers shared bag',S.Pickup(q,drop) and S.States[q].Unsecured.gem==2)
-check('recovery cannot replay',not S.Pickup(q,drop))
+check('death pickup opens the existing selection payload without awarding anything',S.Pickup(q,drop) and snapshot(q).OpenLoot and #snapshot(q).Container.Items==3 and L.Count(S.States[q].Unsecured)==0)
+local deathLoot=snapshot(q).Container
+for _,item in ipairs(deathLoot.Items) do assert(S.TakeItem(q,deathLoot.Id,item.InstanceId)) end
+check('death selection takes each instance once and destroys the empty bag',S.States[q].Unsecured.gem==2 and drop.Destroyed and snapshot(q).Container==false and not S.Pickup(q,drop))
 setBag(state,{watch=2,copper=1});local droppedIds=table.clone(state.BackpackItems)
 setBag(S.States[q],{gem=C.CarryLimit})
 local partialDrop=S.Drop(p);q.Character:PivotTo(cf(partialDrop.PrimaryPart.Position))
-check('full recovery rejects without deleting a death bag',not S.Pickup(q,partialDrop) and not partialDrop.Destroyed and L.Count(S.States[q].Unsecured)==C.CarryLimit)
+check('full backpack opens death bag without deleting it',S.Pickup(q,partialDrop) and not partialDrop.Destroyed and L.Count(S.States[q].Unsecured)==C.CarryLimit)
+local partialLoot=snapshot(q).Container
+check('death selection capacity rejection retains selected instance',not S.TakeItem(q,partialLoot.Id,partialLoot.Items[1].InstanceId) and #snapshot(q).Container.Items==3)
 S.DropItem(q,next(S.States[q].BackpackItems))
-check('partial death recovery respects capacity and leaves remainder',S.Pickup(q,partialDrop) and L.Count(S.States[q].Unsecured)==C.CarryLimit and not partialDrop.Destroyed)
+check('partial death recovery respects capacity and leaves remainder',S.TakeItem(q,partialLoot.Id,partialLoot.Items[1].InstanceId) and L.Count(S.States[q].Unsecured)==C.CarryLimit and not partialDrop.Destroyed and #snapshot(q).Container.Items==2)
 local preserved=0;for instanceId in pairs(droppedIds) do if S.States[q].BackpackItems[instanceId] then preserved+=1 end end
 check('death recovery preserves the transferred item identity',preserved==1)
 setBag(S.States[q],{})
-check('remaining death loot stays recoverable without duplication',S.Pickup(q,partialDrop) and L.Count(S.States[q].Unsecured)==2 and not S.Pickup(q,partialDrop))
+local remainder=table.clone(snapshot(q).Container.Items)
+for _,item in ipairs(remainder) do assert(S.TakeItem(q,partialLoot.Id,item.InstanceId)) end
+check('remaining death loot stays recoverable without duplication',L.Count(S.States[q].Unsecured)==2 and not S.Pickup(q,partialDrop))
 setBag(state,{bandage=1});p.Character.Humanoid.Health=50
 local healedId=next(state.BackpackItems)
 check('medical item consumed once and heals',S.Heal(p,'bandage') and p.Character.Humanoid.Health==80 and not S.Heal(p,'bandage'))
@@ -269,7 +306,7 @@ check('arbitrary medical reward rejected',not S.Heal(p,'gem'))
 setBag(state,{gem=2,camera=1});local cameraId
 for instanceId,id in pairs(state.BackpackItems) do if id=='camera' then cameraId=instanceId end end
 check('discarded valuable is excluded from carried reward value',S.DropItem(p,cameraId) and L.Value(state.Unsecured)==48000)
-local zone=map.Extractions.Exit2;p.Character:PivotTo(cf(zone.Pad.Position))
+local zone=state.Extraction.Zone;p.Character:PivotTo(cf(zone.Pad.Position))
 check('premature direct extraction cannot secure',not S.Secure(p,'extract') and not S.Secure(p,'timer'))
 check('extraction starts once',S.StartExtract(p,zone) and not S.StartExtract(p,zone))
 p.Character.Humanoid.Health=70;p.Character.Humanoid.Health=80
@@ -320,7 +357,7 @@ local store={UpdateAsync=function(self,key,transform)
 end}
 services.DataStoreService.GetDataStore=function()return store end
 Run.IsStudio=function()return false end
-local P=loadSource('Profiles.luau');local profile=P.Load(p)
+local P=loadSource('Profiles.luau',{script=modules.Profiles});local profile=P.Load(p)
 check('fresh profile acquires lease',profile and profile.LeaseToken and profile.ScavengerCash==0 and next(profile.OwnedWeapons)==nil)
 local state1={Secured={gem=1},ScavengerCash=18000,OwnedWeapons={['AK-47']=true},LeaseToken=profile.LeaseToken};p:SetAttribute('Coins',180)
 check('profile save persists stash cash and owned weapons together',P.Save(p,state1,false) and data[tostring(p.UserId)].ScavengerCash==18000 and data[tostring(p.UserId)].OwnedWeapons['AK-47'] and data[tostring(p.UserId)].Coins==nil)
@@ -374,26 +411,30 @@ advance(0.3);net.Action.OnServerEvent:Fire(a,'Drop',requestLoot.Items[1].Instanc
 check('stale drop returns failure reason and refreshed inventory',not snapshot(a).ActionResult.Ok and string.find(snapshot(a).ActionResult.Message,'no longer',1,true) and snapshot(a).Count==0)
 advance(0.3);net.Action.OnServerEvent:Fire(a,'Take',{Items={gem=999}},'gem')
 check('malformed remote container cannot inject inventory',L.Count(sa.Unsecured)==0)
-a.Character:PivotTo(cf(map.Spawns.Start3.Position))
 local b=player();Players.PlayerAdded:Fire(b);advance(0.6)
-check('late join selects another start when first unused start is occupied',S.States[b].Status=='Active' and S.States[b].SpawnName==C.Spawns[4].Name)
+check('late join cannot expand the chosen round population',S.States[b].Status=='Waiting' and b:GetAttribute('SOOSpectating'))
+S.EndRound();S.StartRound()
+check('waiting late join participates next round with preserved queue priority',S.States[b].Status=='Active')
 object('Tool','Deagle',a.Backpack);local ak=object('Tool','AK-47',a.Character)
 setBag(sa,{gem=2});a.Character.Humanoid.Health=0;advance(3.6)
-check('actual death callback preserves equipped loadout on respawn',sa.Status=='Eliminated' and a.Backpack:FindFirstChild('AK-47')==ak and a.Backpack:FindFirstChild('Deagle')~=nil)
+check('actual death callback preserves equipped loadout during spectator respawn',sa.Status=='Eliminated' and (a.Backpack:FindFirstChild('AK-47')==ak or sa.Loadout:FindFirstChild('AK-47')==ak) and (a.Backpack:FindFirstChild('Deagle')~=nil or sa.Loadout:FindFirstChild('Deagle')~=nil))
 check('normal tools cannot be manually dropped',not ak.CanBeDropped)
 local actualDrop=map.Drops:FindFirstChild('ScavengedLoot_'..a.UserId)
 b.Character:PivotTo(cf(actualDrop.PrimaryPart.Position))
-check('actual death drop is recoverable by another survivor',S.Pickup(b,actualDrop) and S.States[b].Unsecured.gem==2)
+check('actual death drop opens the same selection interface for another survivor',S.Pickup(b,actualDrop) and #snapshot(b).Container.Items==2 and L.Count(S.States[b].Unsecured)==0)
+local actualLoot=snapshot(b).Container
+check('actual death drop allows an individual selection',S.TakeItem(b,actualLoot.Id,actualLoot.Items[1].InstanceId) and S.States[b].Unsecured.gem==1 and #snapshot(b).Container.Items==1)
 -- Disconnect during an in-flight final save.
 moduleValues.Profiles.Save=function(pl,st,release) if release then task.wait(0.5) end;return true end
  task.spawn(function()Players.PlayerRemoving:Fire(b)end)
-check('disconnect detaches state before final save yields',S.States[b]==nil and b:GetAttribute('ScavengerDataReady')==false)
+check('disconnect detaches state and open loot session before final save yields',S.States[b]==nil and b:GetAttribute('ScavengerDataReady')==false and not S.TakeItem(b,actualLoot.Id,actualLoot.Items[2].InstanceId))
 check('disconnect blocks further rewards',not S.Sell(b) and not S.Loot(b,map.Containers.C03))
 advance(0.6)
 -- Immediate save failure closes the economy rather than waiting for the autosave loop.
 advance(C.ResultsSeconds+C.IntermissionSeconds+1)
 check('automatic next round deploys surviving session',sa.Status=='Active')
-setBag(sa,{gem=1});a.Character:PivotTo(cf(zone.Pad.Position))
+check('protected loadout is returned for next active deployment',a.Backpack:FindFirstChild('AK-47')==ak and a.Backpack:FindFirstChild('Deagle')~=nil)
+zone=sa.Extraction.Zone;setBag(sa,{gem=1});a.Character:PivotTo(cf(zone.Pad.Position))
 moduleValues.Profiles.Save=function()return false end
 S.StartExtract(a,zone);advance(C.ExtractSeconds+0.2)
 check('extraction save failure freezes gameplay and shop access',sa.SaveFailed and a:GetAttribute('ScavengerDataReady')==false and a.Kicked~=nil and not S.Sell(a))
@@ -447,13 +488,13 @@ do
 	local last=fixture(1);setBag(S.States[last],{gem=1})
 	local deathDeadline=S.Deadline;last.Character.Humanoid.Health=0
 	check('last death immediately completes battlefield and broadcasts zero timer',zeroTimer(last) and now<deathDeadline and ends==1)
-	check('last death still drops loot and records elimination once',S.States[last].Status=='Eliminated' and last:GetAttribute('Deaths')==1 and map.Drops:FindFirstChild('ScavengedLoot_'..last.UserId)~=nil)
+	check('last death records elimination once and round completion removes its bag',S.States[last].Status=='Eliminated' and last:GetAttribute('Deaths')==1 and #map.Drops:GetChildren()==0)
 	last.Character.Humanoid.Died:Fire();last.CharacterRemoving:Fire(last.Character);S.EndRound()
 	advance(0.3)
 	check('repeated death and timer-loop wakeup cannot complete Results twice',ends==1 and zeroTimer(last) and last:GetAttribute('Deaths')==1)
 	advance(0.95)
 	check('zero battlefield timer preserves Results pause then Intermission',S.Phase=='Intermission' and ends==1)
-	advance(1.1)
+	advance(2.7) -- Includes the three-second respawn and next eligibility retry.
 	check('existing lifecycle starts next round and removes old death bags',S.Phase=='Active' and S.RoundId==2 and #map.Drops:GetChildren()==0)
 	local first,second=fixture(2);local remainingDeadline=S.Deadline
 	first.Character.Humanoid.Health=0
@@ -461,12 +502,12 @@ do
 	second.Character.Humanoid.Health=0
 	check('two deaths in same tick complete once and update every player',ends==1 and zeroTimer(first) and zeroTimer(second))
 	local extracted,other=fixture(2)
-	setBag(S.States[extracted],{gem=1});extracted.Character:PivotTo(cf(zone.Pad.Position))
+	zone=S.States[extracted].Extraction.Zone;setBag(S.States[extracted],{gem=1});extracted.Character:PivotTo(cf(zone.Pad.Position))
 	S.StartExtract(extracted,zone);advance(C.ExtractSeconds+0.15)
 	check('successful extraction preserves round while another participant remains',S.States[extracted].Status=='Extracted' and S.States[extracted].ScavengerCash==24000 and S.Phase=='Active' and ends==0)
 	other.Character.Humanoid.Health=0
 	check('extracted player is excluded when final battlefield participant dies',ends==1 and zeroTimer(extracted) and zeroTimer(other))
-	local solo=fixture(1);setBag(S.States[solo],{watch=1});solo.Character:PivotTo(cf(zone.Pad.Position))
+	local solo=fixture(1);zone=S.States[solo].Extraction.Zone;setBag(S.States[solo],{watch=1});solo.Character:PivotTo(cf(zone.Pad.Position))
 	S.StartExtract(solo,zone);advance(C.ExtractSeconds+0.15)
 	check('final extraction ends battlefield and retains reward exactly once',ends==1 and zeroTimer(solo) and S.States[solo].ScavengerCash==1600 and not S.Secure(solo,'extract'))
 	local departing,observer=fixture(2)
@@ -487,22 +528,24 @@ do
 	survivor.Character.Humanoid.Health=0;S.EndRound()
 	check('death after timer expiration cannot repeat rewards or transition',ends==1 and S.States[survivor].ScavengerCash==48000)
 	local racing=fixture(1);setBag(S.States[racing],{gem=1})
+	L.AddPurchased(S.States[racing],'bandage',1,C.CarryLimit)
 	task.delay(S.Deadline-now,function()racing.Character.Humanoid.Health=0 end)
 	advance(S.Deadline-now+0.4);S.EndRound()
 	local securedGem=S.States[racing].ScavengerCash/C.Items.gem.Value
 	local droppedGem=map.Drops:FindFirstChild('ScavengedLoot_'..racing.UserId) and 1 or 0
-	check('death racing timer expiration completes once and conserves loot',ends==1 and zeroTimer(racing) and securedGem+droppedGem==1)
+	check('death racing timer expiration completes once with no duplicated reward or orphan bag',ends==1 and zeroTimer(racing) and securedGem<=1 and droppedGem==0 and S.States[racing].Unsecured.gem==nil)
+	check('death racing timer expiration retains purchased supply protection',S.States[racing].Unsecured.bandage==1 and #L.PersistentItems(S.States[racing])==1)
 	local stale=fixture(1)
 	stale.Character.Humanoid.Died=signal();stale.Character.Humanoid.Health=0
 	advance(0.3)
 	check('fallback ignores stale Active status on a dead character and runs elimination',ends==1 and zeroTimer(stale) and S.States[stale].Status=='Eliminated' and stale:GetAttribute('Deaths')==1)
-	-- No ready character: Active may begin, but emptiness cannot finish before deployment.
+	-- No eligible character: stay in Intermission until a deployment is possible.
 	fixture(0)
 	local pending=player();local loadCharacter=pending.LoadCharacterAsync
 	pending.Character:Destroy();pending.Character=nil;pending.LoadCharacterAsync=function()end
 	Players.PlayerAdded:Fire(pending);advance(0.6)
-	check('empty battlefield before first deployment does not end prematurely',S.Phase=='Active' and ends==0 and S.States[pending].Status=='Waiting')
-	pending.LoadCharacterAsync=loadCharacter;pending:LoadCharacterAsync();pending.Character.Humanoid.Health=0
+	check('no ready characters cannot start an empty active round',S.Phase~='Active' and ends==0 and S.States[pending].Status=='Waiting')
+	pending.LoadCharacterAsync=loadCharacter;pending:LoadCharacterAsync();advance(1.1);pending.Character.Humanoid.Health=0
 	check('first delayed deployment then death completes battlefield immediately',ends==1 and zeroTimer(pending))
 	C.RoundSeconds=120
 	local frozen=fixture(1);setBag(S.States[frozen],{gem=1})

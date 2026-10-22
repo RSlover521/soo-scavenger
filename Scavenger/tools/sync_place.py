@@ -1,4 +1,4 @@
-"""Synchronize script sources and append missing boss ModuleScripts.
+"""Synchronize script sources and append missing server/client ModuleScripts.
 
 Requires lz4==4.4.5 and zstandard==0.25.0. Default is a read-only sync check.
 Geometry and unknown class properties are never reserialized. Adding modules
@@ -214,9 +214,12 @@ def sources():
     files = {'ReplicatedStorage.Scavenger.Config': 'Config.luau',
              'StarterPlayer.StarterPlayerScripts.ScavengerClient': 'Client.client.luau',
              'ServerScriptService.Scavenger.Bootstrap': 'Bootstrap.server.luau'}
-    for name in ('Service', 'Ledger', 'Profiles'):
+    for name in ('Service', 'Ledger', 'Profiles', 'Deployment', 'DeploymentConfig', 'DeploymentWorld', 'DropWorld', 'SpectatorBody'):
         files['ServerScriptService.Scavenger.' + name] = name + '.luau'
     files.update(boss_files())
+    files.update(deployment_files())
+    files.update(spectator_files())
+    files.update(onboarding_files())
     result = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in files.items()}
     result.update({p.stem: p.read_text(encoding='utf-8') for p in (ROOT / 'Scavenger/integrations').glob('*.luau')})
     return result
@@ -229,20 +232,71 @@ def boss_files():
                 'ReplicatedStorage.Scavenger.MarketplaceUI': 'MarketplaceUI.luau'}
 
 
+def deployment_files():
+    return {'ServerScriptService.Scavenger.' + name: name + '.luau'
+            for name in ('Deployment', 'DeploymentConfig', 'DeploymentWorld')} | {
+                'ReplicatedStorage.Scavenger.' + name: name + '.luau'
+                for name in ('ExtractionPresentation', 'MapConfig', 'MapCoordinates')}
+
+
+def drop_files():
+    return {'ServerScriptService.Scavenger.DropWorld': 'DropWorld.luau'}
+
+
+def spectator_files():
+    return {'ServerScriptService.Scavenger.SpectatorBody': 'SpectatorBody.luau',
+            'ReplicatedStorage.Scavenger.SpectatorFlight': 'SpectatorFlight.luau'}
+
+
+def onboarding_files():
+    return {'ServerScriptService.Scavenger.' + name: name + '.luau'
+            for name in ('Tutorial', 'Objectives', 'ObjectiveConfig')} | {
+                'ReplicatedStorage.Scavenger.OnboardingUI': 'OnboardingUI.luau'}
+
+
+def private_starts(place):
+    """Reparent legacy spawn pads out of Workspace, preserving all their properties.
+
+    The server still reads manually authored transforms from ServerStorage. No
+    floor, mesh, chest, extraction anchor, terrain or map geometry is rebuilt.
+    """
+    storage = next(ref for ref, path in place.paths.items() if path == 'ServerStorage')
+    changes = {ref: storage for ref, path in place.paths.items()
+               if path.startswith('Workspace.ScavengerMap.Spawns.')
+               and place.parents[ref] in place.paths
+               and place.paths[place.parents[ref]] == 'Workspace.ScavengerMap.Spawns'}
+    if not changes:
+        return b''.join([place.header] + [chunk[2] for chunk in place.chunks])
+    output = [place.header]
+    for kind, data, raw, reserved in place.chunks:
+        if kind == b'PRNT':
+            count, = struct.unpack_from('<I', data, 1)
+            children = refs(data[5:5 + count * 4], count)
+            payload = data[:5] + encode_refs(children) + encode_refs([changes.get(ref, place.parents[ref]) for ref in children])
+            compressed = lz4.block.compress(payload, store_size=False)
+            raw = struct.pack('<4sIII', kind, len(compressed), len(payload), reserved) + compressed
+        output.append(raw)
+    result = b''.join(output)
+    check = Place(result)
+    assert check.sources == place.sources and check.names == place.names
+    assert all(check.parents[ref] == changes.get(ref, parent) for ref, parent in place.parents.items())
+    return result
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
     args = parser.parse_args()
     original = PLACE.read_bytes()
     place = Place(original)
-    additions = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in boss_files().items()}
-    with_modules = Place(place.add_modules(additions))
+    additions = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in (boss_files() | deployment_files() | drop_files() | spectator_files() | onboarding_files()).items()}
+    with_modules = Place(Place(private_starts(place)).add_modules(additions))
     updated = with_modules.patch(sources())
     if args.write and updated != original:
         temporary = PLACE.with_suffix('.rbxl.tmp')
         temporary.write_bytes(updated)
         temporary.replace(PLACE)
-        print('Updated script sources and appended missing boss modules; existing instance paths and geometry preserved.')
+        print('Updated scripts, appended missing modules and privatized legacy spawn pads; map geometry preserved.')
     elif updated != original:
         raise SystemExit('Place scripts differ from exports. Run with --write to synchronize.')
     print(f'PASS: {len(sources())} exported scripts match the saved place; {len(Place(updated).names)} total instances.')

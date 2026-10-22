@@ -1,4 +1,50 @@
-# Marketplace — current revision — 2026-10-14
+# Onboarding and optional objectives — 2026-10-21
+
+See [the 18-scenario Studio checklist](ONBOARDING.md#roblox-studio-validation-checklist)
+and [executed automated evidence](validation/2026-10-21/onboarding/README.md).
+The full suite now tests actual tutorial policy, same-lease profile persistence,
+optional objective deduplication/rewards, real Service event hooks and actual new
+UI callbacks. The existing inventory client suite isolates OnboardingUI; a separate
+`onboarding_ui_runtime.luau` tests it directly. Viewport-bound checks are not proof
+of engine text rendering, touch hardware or minimap overlap.
+
+# Spectator flight and player perspective — 2026-10-21
+
+See [spectator controls and full Studio checklist](SPECTATOR.md) and
+[current test evidence](validation/2026-10-21/spectator/README.md).
+Eliminated players no longer respawn during Active; the former third-person-only
+spectator instructions are superseded. The camera defaults to Free-Roam and can
+switch to a head-based first-person approximation. Actual device input, rendering,
+streaming and multiplayer still require the listed Studio checks beyond the
+recorded three-client local live pass. See its fixture limits and the remaining
+hardware/published-server checks in the current evidence folder.
+
+# Randomized deployment and extraction — 2026-10-21
+
+See [configuration, privacy rules and the required Studio checklist](DEPLOYMENT.md)
+and [executed evidence](validation/2026-10-21/deployment/README.md).
+`tests/run.py --luau <path-to-luau>` includes deterministic weighted-count,
+fairness, spatial allocation, extraction authority and personal marker tests,
+plus the existing gameplay regressions. New tests use 100,000 seeded count draws
+and 40,000 combined count/interior draws, without claiming engine physics.
+
+Older instructions requiring four participants, public starts, free choice of
+exit, or admitting players into unused starts during Active are superseded.
+The selected count is private and fixed for that round. A solo round is playable.
+Use the temporary `DeploymentQA.server.luau` only for a Studio geometry probe;
+do not install QA scripts in the saved or published game.
+
+# Selective death drops — 2026-10-21
+
+See [behavior, implementation and required Studio pass](DEATH_DROPS.md) and
+[current automated evidence](validation/2026-10-21/death-drops/README.md).
+The current death bags use the existing chest UI and individual item IDs;
+equipped loadout, purchased supplies and secured stash remain protected.
+Older purchased-supply death-loss and automatic bag recovery descriptions below
+are superseded. Fresh Studio gameplay is pending: the connected Studio reports
+no open place. No open Studio session or live profile data was changed.
+
+# Marketplace — previous revision — 2026-10-14
 
 See [marketplace design](MARKETPLACE.md) and
 [validation evidence](validation/2026-10-14/marketplace/README.md).

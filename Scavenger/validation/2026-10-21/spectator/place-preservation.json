@@ -1,0 +1,44 @@
+{
+  "baseline_snapshot": ".scratch\\spectator-before.rbxl",
+  "baseline_sha256": "ec7b2f70d9a8953a9ba7f94efb2a759b167c2de27bef13e23b6db8a09e8b0fcf",
+  "saved_place_sha256": "2c1aa2d1ece27d7a21398200af1737c3a40eb1de7e8d1563b5e4ab477e5ed07e",
+  "baseline_instances": 1796,
+  "current_instances": 1803,
+  "preexisting_names_preserved": true,
+  "nonmodule_nonsource_geometry_payloads_identical": true,
+  "parent_changes": [
+    {
+      "ref": 403,
+      "before": "Workspace.ScavengerMap.Spawns.Start1",
+      "after": "ServerStorage.Start1"
+    },
+    {
+      "ref": 406,
+      "before": "Workspace.ScavengerMap.Spawns.Start2",
+      "after": "ServerStorage.Start2"
+    },
+    {
+      "ref": 409,
+      "before": "Workspace.ScavengerMap.Spawns.Start3",
+      "after": "ServerStorage.Start3"
+    },
+    {
+      "ref": 412,
+      "before": "Workspace.ScavengerMap.Spawns.Start4",
+      "after": "ServerStorage.Start4"
+    }
+  ],
+  "added_modules": [
+    "ServerScriptService.Scavenger.Deployment",
+    "ServerScriptService.Scavenger.DeploymentConfig",
+    "ServerScriptService.Scavenger.DeploymentWorld",
+    "ReplicatedStorage.Scavenger.ExtractionPresentation",
+    "ServerScriptService.Scavenger.DropWorld",
+    "ServerScriptService.Scavenger.SpectatorBody",
+    "ReplicatedStorage.Scavenger.SpectatorFlight"
+  ],
+  "exported_sources_match": 37,
+  "studio_executed": false,
+  "note": "Shared workspace includes concurrent randomized-deployment and death-drop changes. Allowed parent migration only privatizes legacy spawn markers; original geometry payloads are byte-identical.",
+  "live_followup": "DeploymentWorld exact collision clearance fix changes source only; geometry payload preservation rechecked."
+}

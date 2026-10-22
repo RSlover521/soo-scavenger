@@ -79,6 +79,34 @@ function L.RemoveInstance(bag,items,instanceId)
 	items[instanceId]=nil;bag[id]-=1;if bag[id]==0 then bag[id]=nil end
 	return id
 end
+-- Eligibility belongs to each authoritative record, never its item category or
+-- a Roblox Tool's current parent. Tools/loadout and Secured are separate stores.
+function L.DeathEligible(item)
+	if not C.Items[L.ItemId(item)] then return false end
+	return type(item)~="table" or not (item.Purchased or item.Persistent or item.Protected or item.Equipped or item.Secured)
+end
+function L.DeathItems(state)
+	local result={}
+	for key,item in pairs(state.BackpackItems or {}) do
+		if L.DeathEligible(item) then result[key]=item end
+	end
+	return result
+end
+function L.CommitDeathItems(state,items)
+	local counts={}
+	-- Validate the entire snapshot before mutating either inventory. The caller
+	-- creates the world container first and does not yield before this commit.
+	for key,item in pairs(items) do
+		if state.BackpackItems[key]~=item or not L.DeathEligible(item) then return false end
+		local id=L.ItemId(item);counts[id]=(counts[id] or 0)+1
+	end
+	for id,count in pairs(counts) do if (state.Unsecured[id] or 0)<count then return false end end
+	for key in pairs(items) do state.BackpackItems[key]=nil end
+	for id,count in pairs(counts) do
+		state.Unsecured[id]-=count;if state.Unsecured[id]==0 then state.Unsecured[id]=nil end
+	end
+	return true
+end
 function L.Count(bag)
 	local n=0; for _,q in pairs(bag) do n+=q end; return n
 end

@@ -36,21 +36,18 @@ local ok,err=xpcall(function()
 	p.Character.Humanoid.Health=0
 	task.wait(4.5)
 	local drop=workspace.ScavengerMap.Drops:GetChildren()[1]
-	check("Death drops only unsecured loot",s.Status=="Eliminated" and L.Count(s.Unsecured)==0 and drop~=nil)
-	check("No weapon tools in death drop",#drop:GetChildren()==1 and not drop:FindFirstChildWhichIsA("Tool",true))
+	check("Final participant death forfeits ordinary loot and cleans round drops",s.Status=="Eliminated" and L.Count(s.Unsecured)==0 and drop==nil and S.Phase=="Results")
 	local kept=true;for name in pairs(tools) do if not p.Backpack:FindFirstChild(name) and not p.Character:FindFirstChild(name) then kept=false end end
 	check("Normal loadout restored after death",kept)
 	check("Eliminated player cannot recover loot",not S.Pickup(p,drop))
-	-- Simulate an eligible surviving looter. No owner-specific pickup branch exists.
-	s.Status="Active";p:SetAttribute("ScavengerStatus","Active")
-	local ff=p.Character:FindFirstChild("ScavengerSafe");if ff then ff:Destroy() end
-	go(drop.PrimaryPart.Position+Vector3.new(0,3,-3))
-	check("Eligible survivor recovers shared death bag",S.Pickup(p,drop) and L.Count(s.Unsecured)==before)
-	check("Claimed death bag cannot duplicate",not S.Pickup(p,drop))
+	-- A single participant leaves no surviving looter; test real shared death UI
+	-- with multiple clients using TESTING.md. Resume through the normal lifecycle.
+	check("Next round deploys normally after final death",S.StartRound() and s.Status=="Active")
+	s.Unsecured={copper=1};s.BackpackItems=L.Instances(s.Unsecured)
 	local high=workspace.ScavengerMap.Containers.C11
 	go(high.Base.Position+Vector3.new(0,2,5))
 	check("Upper hall high-value chest opens for selection",S.Loot(p,high))
-	local zone=workspace.ScavengerMap.Extractions.Exit2
+	local zone=assert(S.States[p].Extraction,"Fixture needs a deployed player").Zone
 	go(zone.Pad.Position+Vector3.new(0,3,3))
 	check("Extraction starts",S.StartExtract(p,zone))
 	check("Overlapping extraction rejected",not S.StartExtract(p,zone))
@@ -81,10 +78,12 @@ local ok,err=xpcall(function()
 	task.wait(0.6)
 	check("Shop currency survives delayed round-end callbacks",s.ScavengerCash==originalCash+expected+carry and p:GetAttribute("Coins")==classicCoins)
 	-- Pure two-inventory ownership test complements the single connected client.
-	local a={Unsecured={gem=2},Secured={watch=1}};local b={Unsecured={},Secured={}}
-	local shared=a.Unsecured;a.Unsecured={};L.Take(shared,b.Unsecured,C.CarryLimit)
-	check("Two-inventory death transfer conserves ownership",L.Count(a.Unsecured)==0 and L.Count(a.Secured)==1 and b.Unsecured.gem==2 and L.Count(shared)==0)
-	L.Secure(b);L.Secure(b);check("Two-inventory secure replay does not duplicate",b.Secured.gem==2)
+	local a={Unsecured={gem=2},Secured={watch=1}};local b={Unsecured={},Secured={},BackpackItems={}}
+	a.BackpackItems=L.Instances(a.Unsecured);local shared=L.DeathItems(a)
+	check("Two-inventory death detach conserves ownership",L.CommitDeathItems(a,shared) and L.Count(a.Unsecured)==0 and L.Count(a.Secured)==1 and L.InstanceCount(shared)==2)
+	local selected=next(shared)
+	check("Death selection transfers only the chosen instance",L.TakeInstance(shared,b.Unsecured,b.BackpackItems,selected,C.CarryLimit) and b.Unsecured.gem==1 and L.InstanceCount(shared)==1 and not L.TakeInstance(shared,b.Unsecured,b.BackpackItems,selected,C.CarryLimit))
+	L.Secure(b);L.Secure(b);check("Two-inventory secure replay does not duplicate",b.Secured.gem==1)
 	game.ReplicatedStorage.Scavenger:SetAttribute("QAComplete",true)
 end,debug.traceback)
 if not ok then game.ReplicatedStorage.Scavenger:SetAttribute("QAError",tostring(err));warn(err) end

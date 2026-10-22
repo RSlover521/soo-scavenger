@@ -2,6 +2,7 @@ if game:GetService("ReplicatedStorage"):GetAttribute("GameMode")=="Scavenger" th
 local Players=game:GetService("Players")
 local RS=game:GetService("ReplicatedStorage")
 local SSS=game:GetService("ServerScriptService")
+local SpectatorBody=require(SSS.Scavenger.SpectatorBody)
 local TeleportService=game:GetService("TeleportService")
 local Teams=game:GetService("Teams")
 local remotes=RS.TDM
@@ -22,6 +23,7 @@ local function audience(player)
  local s=states[player]
  player:SetAttribute("SOOSpectating",not not (roundActive and s and s.Status=="Eliminated"))
  player:SetAttribute("SOOSpectateEligible",not not (roundActive and s and s.Status=="Active" and alive(player)))
+ SpectatorBody.Set(player,player:GetAttribute("SOOSpectating"))
  player:SetAttribute("ClassicStatus",s and s.Status or "Waiting")
  if s then
   local target=s.SpectateTarget;local other=target and states[target]
@@ -60,7 +62,7 @@ local function deploy(player)
  firstPerson:FireClient(player)
 end
 local function eliminate(player)
- local s=states[player];if not s or s.Status~="Active" or not roundActive then return end
+ local s=states[player];if not s or s.Status=="Eliminated" or not roundActive then return end
  s.Status="Eliminated";audience(player)
  player:SetAttribute("Deaths",(player:GetAttribute("Deaths") or 0)+1)
  waiting(player)
@@ -70,13 +72,15 @@ end
 local function onCharacter(player,ch)
  local h=ch:WaitForChild("Humanoid",10);local root=ch:WaitForChild("HumanoidRootPart",10)
  if not h or not root or not states[player] or player.Character~=ch then return end
- h.Died:Connect(function()
+ local function died()
   if player.Character~=ch then return end
-  eliminate(player)
+  eliminate(player);audience(player)
   task.delay(RESPAWN_DELAY,function()
-   if player.Parent and states[player] and player.Character==ch then player:LoadCharacter() end
+   if player.Parent and states[player] and player.Character==ch and not player:GetAttribute("SOOSpectating") then player:LoadCharacter() end
   end)
- end)
+ end
+ h.Died:Connect(died)
+ if h.Health<=0 then died();return end
  ch.ChildAdded:Connect(function(tool)
   if tool:IsA("Tool") and player:GetAttribute("SOOSpectating") then h:UnequipTools() end
  end)
@@ -87,8 +91,14 @@ local function onPlayerAdded(player)
  states[player]={Status="Waiting",Round=-1}
  player.Neutral=true;player.Team=nil
  player:SetAttribute("Kills",0);player:SetAttribute("Deaths",0);audience(player)
+ local initialCharacter=player.Character
  player.CharacterAdded:Connect(function(ch)onCharacter(player,ch)end)
- player.CharacterRemoving:Connect(function(ch)if player.Character==ch then eliminate(player) end end)
+ player.CharacterRemoving:Connect(function(ch)
+  -- Replacing a pre-manager character is initialization, not a round reset.
+  if ch==initialCharacter then initialCharacter=nil
+  elseif player.Character==ch then eliminate(player) end
+  SpectatorBody.Clear(player)
+ end)
  player:LoadCharacter()
 end
 remotes.SelectTeam.OnServerEvent:Connect(function(player,teamName)
@@ -117,7 +127,12 @@ end)
 local function endRound()
  if not roundActive then return end
  roundActive=false;timeRemaining=0;remotes:SetAttribute("Phase","Results");remotes:SetAttribute("Deadline",0)
- for player,s in pairs(states) do s.Status="Waiting";audience(player);waiting(player) end
+ for player,s in pairs(states) do
+  s.Status="Waiting";audience(player);waiting(player)
+  if player.Parent and not alive(player) then
+   task.defer(function()if states[player]==s and player.Parent and not roundActive and not alive(player) then player:LoadCharacter() end end)
+  end
+ end
  broadcastScores()
 end
 finishIfEmpty=function()
@@ -154,6 +169,7 @@ Players.CharacterAutoLoads=false
 Players.PlayerAdded:Connect(onPlayerAdded)
 Players.PlayerRemoving:Connect(function(player)
  player.ReplicationFocus=nil
+ SpectatorBody.Clear(player)
  states[player]=nil;player:SetAttribute("SOOSpectating",false);player:SetAttribute("SOOSpectateEligible",false)
  player:SetAttribute("Kills",nil);player:SetAttribute("Deaths",nil);finishIfEmpty()
 end)

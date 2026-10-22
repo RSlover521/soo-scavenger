@@ -4,6 +4,8 @@ local DSS=game:GetService("DataStoreService")
 local Run=game:GetService("RunService")
 local Http=game:GetService("HttpService")
 local C=require(game.ReplicatedStorage.Scavenger.Config)
+local Tutorial=require(script.Parent.Tutorial)
+local Objectives=require(script.Parent.Objectives)
 local P={}; local store
 if not Run:IsStudio() then store=DSS:GetDataStore(C.DataStoreName) end
 local function clean(data)
@@ -39,6 +41,7 @@ local function clean(data)
 	-- Keep legacy Coins and unknown fields verbatim. Their mixed provenance makes
 	-- conversion unsafe; only the additive Scavenger fields belong to this economy.
 	data.Secured=bag;data.ScavengerCash=cash;data.OwnedWeapons=owned;data.CarriedItems=carried;data.WeaponAmmo=ammo;data.Version=3
+	data.Tutorial=Tutorial.Clean(data.Tutorial);data.Objectives=Objectives.Clean(data.Objectives)
 	return data
 end
 function P.Load(player)
@@ -68,7 +71,8 @@ function P.Save(player,state,release)
 	state.Saving=true
 	player:SetAttribute("ScavengerSaveStatus","Saving")
 	local snapshot={Secured=table.clone(state.Secured),ScavengerCash=state.ScavengerCash,OwnedWeapons=table.clone(state.OwnedWeapons),
-		CarriedItems={},WeaponAmmo=table.clone(state.WeaponAmmo or C.Marketplace.StarterLoaded)}
+		CarriedItems={},WeaponAmmo=table.clone(state.WeaponAmmo or C.Marketplace.StarterLoaded),
+		Tutorial=Tutorial.Persist(state),Objectives=Objectives.Clean(state.Objectives)}
 	for _,item in pairs(state.BackpackItems or {}) do
 		if type(item)=="table" and item.Purchased and C.Marketplace.Catalog[item.Id] then table.insert(snapshot.CarriedItems,table.clone(item)) end
 	end
@@ -80,6 +84,7 @@ function P.Save(player,state,release)
 				local d=table.clone(old)
 				d.Secured=snapshot.Secured;d.ScavengerCash=snapshot.ScavengerCash;d.OwnedWeapons=snapshot.OwnedWeapons
 				d.CarriedItems=snapshot.CarriedItems;d.WeaponAmmo=snapshot.WeaponAmmo;d.Version=3
+				d.Tutorial=snapshot.Tutorial;d.Objectives=snapshot.Objectives
 				d.Lease=not release and {Token=state.LeaseToken,Expires=os.time()+C.LeaseSeconds} or nil
 				return d
 			end)

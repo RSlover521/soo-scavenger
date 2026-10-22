@@ -1,4 +1,5 @@
 __pycache__/
+.scratch/
 *.pyc
 *.rbxl.lock
 Scavenger/tools/.deps/

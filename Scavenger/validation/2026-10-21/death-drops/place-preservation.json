@@ -1,0 +1,133 @@
+{
+  "generated_at_utc": "2026-10-21T16:12:09.736025+00:00",
+  "original_sha256": "ec7b2f70d9a8953a9ba7f94efb2a759b167c2de27bef13e23b6db8a09e8b0fcf",
+  "updated_sha256": "55ce63899c67b3e330f68d59df9514a2cd983e8cca0c2052234a5bbfb36d3718",
+  "original_instances": 1796,
+  "updated_instances": 1803,
+  "all_existing_instances_preserved": true,
+  "geometry_and_non_script_properties_preserved": true,
+  "identical_binary_chunks": 2841,
+  "allowed_changed_chunks": [
+    {
+      "kind": "INST",
+      "class": "ModuleScript"
+    },
+    {
+      "kind": "PROP",
+      "class": "LocalScript",
+      "property": "Source"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "AttributesSerialize"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "Capabilities"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "DefinesCapabilities"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "HistoryId"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "LinkedSource"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "Name"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "ScriptGuid"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "SerializedOverrides"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "Source"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "SourceAssetId"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "Tags"
+    },
+    {
+      "kind": "PROP",
+      "class": "ModuleScript",
+      "property": "UniqueId"
+    },
+    {
+      "kind": "PROP",
+      "class": "Script",
+      "property": "Source"
+    },
+    {
+      "kind": "PRNT",
+      "purpose": "Append module parents / existing private-spawn migration"
+    }
+  ],
+  "preexisting_private_spawn_migration": [
+    {
+      "before": "Workspace.ScavengerMap.Spawns.Start1",
+      "after": "ServerStorage.Start1"
+    },
+    {
+      "before": "Workspace.ScavengerMap.Spawns.Start2",
+      "after": "ServerStorage.Start2"
+    },
+    {
+      "before": "Workspace.ScavengerMap.Spawns.Start3",
+      "after": "ServerStorage.Start3"
+    },
+    {
+      "before": "Workspace.ScavengerMap.Spawns.Start4",
+      "after": "ServerStorage.Start4"
+    }
+  ],
+  "added_modules": [
+    "ServerScriptService.Scavenger.Deployment",
+    "ServerScriptService.Scavenger.DeploymentConfig",
+    "ServerScriptService.Scavenger.DeploymentWorld",
+    "ReplicatedStorage.Scavenger.ExtractionPresentation",
+    "ServerScriptService.Scavenger.DropWorld",
+    "ServerScriptService.Scavenger.SpectatorBody",
+    "ReplicatedStorage.Scavenger.SpectatorFlight"
+  ],
+  "changed_existing_sources": [
+    "StarterPlayer.StarterPlayerScripts.FirstPersonCameraClient",
+    "StarterPlayer.StarterPlayerScripts.ScavengerClient",
+    "StarterPlayer.StarterPlayerScripts.MapClient",
+    "ReplicatedStorage.Scavenger.Config",
+    "ReplicatedStorage.Scavenger.MapConfig",
+    "ReplicatedStorage.Scavenger.MapCoordinates",
+    "ServerScriptService.Scavenger.Ledger",
+    "ServerScriptService.Scavenger.Service",
+    "ServerScriptService.TDM.TDMServer",
+    "ServerScriptService.Scavenger.MapRegistry"
+  ],
+  "scope_note": "Includes current pre-existing/concurrent randomized deployment and spectator exports; death work adds DropWorld and updates Service/Ledger/client only. No original geometry properties changed.",
+  "studio_executed": false,
+  "mapped_exports_match": true,
+  "mapped_export_count": 37
+}

@@ -1,0 +1,37 @@
+{
+  "before_sha256": "3cc0a4b2a71db807941541f2c35d33a0165a57d4908d6975f51e19492fa9dc6f",
+  "after_sha256": "0f522e3ca45c8e3e86f72f8d9ab6958075385f1f655d68c2dac257a69ce95ec3",
+  "before_instances": 1804,
+  "after_instances": 1808,
+  "added_modules": [
+    "ReplicatedStorage.Scavenger.OnboardingUI",
+    "ServerScriptService.Scavenger.ObjectiveConfig",
+    "ServerScriptService.Scavenger.Objectives",
+    "ServerScriptService.Scavenger.Tutorial"
+  ],
+  "legacy_starts_privatized": [],
+  "all_existing_names_and_properties_preserved": true,
+  "all_geometry_chunks_byte_identical": true,
+  "original_non_source_module_values_preserved": true,
+  "all_unmapped_sources_preserved": true,
+  "exported_sources_match": 41,
+  "changed_chunks": [
+    "INST: appended ModuleScripts",
+    "PROP: LocalScript.Source",
+    "PROP: ModuleScript.AttributesSerialize appended values; existing values preserved",
+    "PROP: ModuleScript.Capabilities appended values; existing values preserved",
+    "PROP: ModuleScript.DefinesCapabilities appended values; existing values preserved",
+    "PROP: ModuleScript.HistoryId appended values; existing values preserved",
+    "PROP: ModuleScript.LinkedSource appended values; existing values preserved",
+    "PROP: ModuleScript.Name appended values; existing values preserved",
+    "PROP: ModuleScript.ScriptGuid appended values; existing values preserved",
+    "PROP: ModuleScript.SerializedOverrides appended values; existing values preserved",
+    "PROP: ModuleScript.Source",
+    "PROP: ModuleScript.SourceAssetId appended values; existing values preserved",
+    "PROP: ModuleScript.Tags appended values; existing values preserved",
+    "PROP: ModuleScript.UniqueId appended values; existing values preserved",
+    "PRNT: privatized legacy starts and appended module parents"
+  ],
+  "unchanged_chunks": 2898,
+  "engine_reopen_verified": false
+}

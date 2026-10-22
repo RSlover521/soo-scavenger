@@ -40,6 +40,8 @@ do
 	-- Existing inventory tests isolate the separately exercised boss overlay.
 	object('ModuleScript','BossHUD',net);moduleValues.BossHUD={Start=function() end}
 	object('ModuleScript','MarketplaceUI',net);moduleValues.MarketplaceUI={Start=function() end}
+	object('ModuleScript','OnboardingUI',net);moduleValues.OnboardingUI={Start=function()return {Apply=function()end,Destroy=function()end}end}
+	object('ModuleScript','ExtractionPresentation',net);moduleValues.ExtractionPresentation={Start=function()return {Apply=function()end,Destroy=function()end}end}
 	loadSource('Client.client.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
 	local hud=uiPlayer.PlayerGui.ScavengerHUD;local bag=hud.Inventory;local scroll=bag.Items
 	local function uiData(overrides)
@@ -66,7 +68,7 @@ do
 	show(uiData({Phase='Intermission',Deadline=now+15,Status='Waiting',CanDrop=false}));Run.RenderStepped:Fire()
 	check('client next phase receives its own Intermission countdown',hud.Summary.Timer.Text=='Intermission · 0:15')
 	show(uiData())
-	check('client empty backpack opens with capacity and empty-state guidance',bag.Visible and bag.Capacity.Text=='0 / 2 slots' and hasText('Empty backpack — inspect a chest for loot.'))
+	check('client empty backpack opens with capacity and empty-state guidance',bag.Visible and bag.Capacity.Text=='0 / 2 slots' and hasText('Empty backpack — inspect a loot container.'))
 	check('inventory releases first-person mouse while open',input.MouseBehavior=='Default' and input.MouseIconEnabled)
 	check('inventory hides summary to avoid overlapping panels',not hud.Summary.Visible and uiPlayer.PlayerGui:GetAttribute('ScavengerInventoryOpen'))
 	bag.Close.Activated:Fire()
@@ -99,6 +101,21 @@ do
 	check('client rejected action shows readable failure without optimistic inventory mutation',bag.Feedback.Text=='That item has already been taken.' and bag.Capacity.Text=='1 / 2 slots')
 	show(uiData({Status='Extracted',CanDrop=false}))
 	check('invalidated container session closes chest interface',not bag.Visible)
+	local playerLoot={Id='round:drop:1',Name="Fallen Player's Backpack",Items={
+		{InstanceId='death:one',Id='bandage',Name='Field Bandage',Value=300},
+		{InstanceId='death:two',Id='gem',Name='Cut Sapphire',Value=24000}}}
+	show(uiData({Container=playerLoot,OpenLoot=true}))
+	check('player loot opens the same inventory panel and item controls',hud.Inventory==bag and bag.Visible and bag.Title.Text=="LOOT / Fallen Player's Backpack" and bag.ChestTab.Text=='Shared loot' and #actions()==2 and actions()[1].Text=='Take')
+	requests=#net.Action.Requests;actions()[1].Activated:Fire();local deathRequest=net.Action.Requests[#net.Action.Requests]
+	check('player loot selection submits only selected server instance using chest Take remote',#net.Action.Requests==requests+1 and deathRequest[1]=='Take' and deathRequest[2]==playerLoot.Id and deathRequest[3]=='death:one')
+	show(uiData({Count=1,Container={Id=playerLoot.Id,Name=playerLoot.Name,Items={playerLoot.Items[2]}},ActionResult={Id=deathRequest[4],Ok=true,Message='Taken Field Bandage.'}}))
+	check('player loot partial snapshot retains unselected item and existing feedback',bag.Visible and #actions()==1 and bag.Feedback.Text=='Taken Field Bandage.' and bag.Capacity.Text=='1 / 2 slots')
+	show(uiData({Count=1,Container=false}))
+	check('empty or removed player container safely closes the shared loot interface',not bag.Visible and not uiPlayer.PlayerGui:GetAttribute('ScavengerInventoryOpen'))
+	show(uiData({Container={Id='round:medical',Name='North First Aid',Items={playerLoot.Items[1]}},OpenLoot=true}))
+	check('medical chest reuses the same inventory panel after player looting',hud.Inventory==bag and bag.Title.Text=='LOOT / North First Aid' and #actions()==1 and actions()[1].Text=='Take')
+	bag.Close.Activated:Fire();local closeRequest=net.Action.Requests[#net.Action.Requests]
+	check('shared container close behavior retains CloseLoot request and mouse restoration',closeRequest[1]=='CloseLoot' and not bag.Visible and input.MouseBehavior=='LockCenter')
 	hud.Summary.OpenBag.Activated:Fire();show(uiData({Status='Extracted',CanDrop=false,Count=1,Backpack={carried[2]}}))
 	requests=#net.Action.Requests;actions()[1].Activated:Fire()
 	check('inactive client state disables drop requests',not actions()[1].Active and #net.Action.Requests==requests)

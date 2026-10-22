@@ -2,6 +2,14 @@
 local C = {
 	RoundSeconds = 600, IntermissionSeconds = 15, ResultsSeconds = 10,
 	SpawnSafetyDistance = 65, MaxPlayersPerRound = 4, LateJoinCutoff = 60,
+	SpawnSettings = {
+		PlayerCountWeights = {[1]=5,[2]=20,[3]=50,[4]=25},
+		InteriorSpawnChance = 0.05,
+		InteriorExtractionMinDistance = 180,
+		InteriorLootMinDistance = 30,
+		-- Privacy invariants: these may not be disabled in Scavenger.
+		HideSpawnMarkers = true, PersonalExtractionMarkers = true,
+	},
 	CarryLimit = 24, -- Backpack slots; every scavenged item occupies one slot.
 	Marketplace = {
 		MaxQuantity=24, RequestInterval=0.3, ConfirmCost=10000,
@@ -88,13 +96,6 @@ local C = {
 		HighValue = {Rolls=3, Entries={{"medal",25},{"chain",35},{"trophy",30},{"gem",10}}},
 		Medical = {Rolls=2, Entries={{"bandage",80},{"medkit",20}}},
 	},
-	-- Ground-height coordinates, sampled against the existing imported school geometry.
-	Spawns = {
-		{Name="Northwest Walk", Position=Vector3.new(-300,-129.3114,60), Yaw=-90},
-		{Name="Southwest Walk", Position=Vector3.new(-300,-129.3115,380), Yaw=-90},
-		{Name="Northeast Parking", Position=Vector3.new(300,-130.6681,60), Yaw=90},
-		{Name="Southeast Service Road", Position=Vector3.new(310,-130.6681,370), Yaw=90},
-	},
 	Containers = {
 		{Id="C01",Area="Northwest Walk",Position=Vector3.new(-300,-129.3114,95),Table="Perimeter"},
 		{Id="C02",Area="Southwest Walk",Position=Vector3.new(-300,-129.3115,345),Table="Perimeter"},
@@ -110,10 +111,6 @@ local C = {
 		{Id="C12",Area="Upper West Hall",Position=Vector3.new(-180,-105.8413,235),Table="HighValue"},
 		{Id="M01",Area="North First Aid",Position=Vector3.new(-170,-129.3115,110),Table="Medical"},
 		{Id="M02",Area="South First Aid",Position=Vector3.new(-170,-127.9549,355),Table="Medical"},
-	},
-	Extractions = {
-		{Name="COURT EXIT",Position=Vector3.new(-430,-130.6681,260)},
-		{Name="EAST EXIT",Position=Vector3.new(330,-129.3115,265)},
 	},
 }
 return C

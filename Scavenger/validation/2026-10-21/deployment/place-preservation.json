@@ -1,0 +1,46 @@
+{
+  "before_sha256": "ec7b2f70d9a8953a9ba7f94efb2a759b167c2de27bef13e23b6db8a09e8b0fcf",
+  "after_sha256": "6cba49c9c27722d93e150abec378ab3409887c8e860037a18cbd97c27e885b89",
+  "before_instances": 1796,
+  "after_instances": 1803,
+  "added_modules": [
+    "ReplicatedStorage.Scavenger.ExtractionPresentation",
+    "ReplicatedStorage.Scavenger.SpectatorFlight",
+    "ServerScriptService.Scavenger.Deployment",
+    "ServerScriptService.Scavenger.DeploymentConfig",
+    "ServerScriptService.Scavenger.DeploymentWorld",
+    "ServerScriptService.Scavenger.DropWorld",
+    "ServerScriptService.Scavenger.SpectatorBody"
+  ],
+  "legacy_starts_privatized": [
+    "Workspace.ScavengerMap.Spawns.Start1",
+    "Workspace.ScavengerMap.Spawns.Start2",
+    "Workspace.ScavengerMap.Spawns.Start3",
+    "Workspace.ScavengerMap.Spawns.Start4"
+  ],
+  "all_existing_names_and_properties_preserved": true,
+  "all_geometry_chunks_byte_identical": true,
+  "original_non_source_module_values_preserved": true,
+  "all_unmapped_sources_preserved": true,
+  "exported_sources_match": 37,
+  "changed_chunks": [
+    "INST: appended ModuleScripts",
+    "PROP: LocalScript.Source",
+    "PROP: ModuleScript.AttributesSerialize appended values; existing values preserved",
+    "PROP: ModuleScript.Capabilities appended values; existing values preserved",
+    "PROP: ModuleScript.DefinesCapabilities appended values; existing values preserved",
+    "PROP: ModuleScript.HistoryId appended values; existing values preserved",
+    "PROP: ModuleScript.LinkedSource appended values; existing values preserved",
+    "PROP: ModuleScript.Name appended values; existing values preserved",
+    "PROP: ModuleScript.ScriptGuid appended values; existing values preserved",
+    "PROP: ModuleScript.SerializedOverrides appended values; existing values preserved",
+    "PROP: ModuleScript.Source",
+    "PROP: ModuleScript.SourceAssetId appended values; existing values preserved",
+    "PROP: ModuleScript.Tags appended values; existing values preserved",
+    "PROP: ModuleScript.UniqueId appended values; existing values preserved",
+    "PROP: Script.Source",
+    "PRNT: privatized legacy starts and appended module parents"
+  ],
+  "unchanged_chunks": 2841,
+  "engine_reopen_verified": false
+}

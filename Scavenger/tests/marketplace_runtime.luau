@@ -90,14 +90,22 @@ do
 	check('profile reconnect restores exact purchased quantity partial rounds and loaded ammo',loaded.ScavengerCash==12345 and loaded.WeaponAmmo.Deagle==3 and bag.ammo_deagle==1 and L.Units(items[next(items)])==4)
 	st.WeaponAmmo={Deagle=2};S.InitializeAmmo(buyer,ammoTool);S.InitializeAmmo(buyer,ammoTool)
 	check('repeated tool initialization restores only saved loaded rounds',ammoTool:GetAttribute('_ammo')==2)
-	-- Loaded rounds and partially used packs survive existing death/recovery rules.
+	-- Purchased packs keep their exact records and partial rounds on death.
 	setBag(st,{});L.AddPurchased(st,'ammo_deagle',1,C.CarryLimit);local partialKey=next(st.BackpackItems);st.BackpackItems[partialKey].Units=4
-	st.Status='Active';otherState.Status='Active';S.Phase='Active';S.Deadline=now+100
-	local deathBag=S.Drop(buyer);other.Character:PivotTo(cf(deathBag.PrimaryPart.Position));setBag(otherState,{copper=C.CarryLimit-1})
-	check('death drops purchased supplies and clears their original ownership',deathBag and L.Count(st.Unsecured)==0 and #L.PersistentItems(st)==0)
-	check('recovery preserves partial rounds and consumes actual remaining capacity',S.Pickup(other,deathBag) and L.Count(otherState.Unsecured)==C.CarryLimit and S.ReserveAmmo(other,'Deagle')==4)
+	st.Status='Active';otherState.Status='Active';S.Phase='Active';S.Deadline=now+100;st.Participated=S.RoundId;otherState.Participated=S.RoundId
+	local deathBag=S.Drop(buyer)
+	check('purchased supply never creates a death bag and retains original ownership',deathBag==nil and L.Count(st.Unsecured)==1 and #L.PersistentItems(st)==1 and st.BackpackItems[partialKey].Units==4)
+	-- An ordinary pack of the same type is eligible, preserving partial units.
+	local eligibleKey,eligible=L.NewItem('ammo_deagle',false,4);st.BackpackItems[eligibleKey]=eligible;st.Unsecured.ammo_deagle+=1
+	deathBag=S.Drop(buyer);other.Character:PivotTo(cf(deathBag.PrimaryPart.Position));setBag(otherState,{copper=C.CarryLimit-1})
+	check('same-type purchased pack remains protected while ordinary ammo drops',st.BackpackItems[partialKey]~=nil and st.BackpackItems[eligibleKey]==nil and st.Unsecured.ammo_deagle==1)
+	assert(S.Pickup(other,deathBag));local loot=snapshot(other).Container
+	check('selected recovery preserves partial rounds and consumes actual remaining capacity',S.TakeItem(other,loot.Id,eligibleKey) and L.Count(otherState.Unsecured)==C.CarryLimit and S.ReserveAmmo(other,'Deagle')==4)
 	local recoveredTool=object('Tool','Deagle',other.Character);recoveredTool:SetAttribute('_ammo',0)
 	check('partial reserve can load less than a magazine and frees only the emptied pack',S.ReloadAmmo(other,recoveredTool) and recoveredTool:GetAttribute('_ammo')==4 and S.ReserveAmmo(other,'Deagle')==0 and L.Count(otherState.Unsecured)==C.CarryLimit-1)
+	setBag(otherState,{ammo_deagle=1});local scavengedKey=next(otherState.BackpackItems);recoveredTool:SetAttribute('_ammo',0)
+	assert(S.ReloadAmmo(other,recoveredTool))
+	check('partial scavenged ammunition keeps ordinary death eligibility after reloading',otherState.BackpackItems[scavengedKey].Units==7 and not otherState.BackpackItems[scavengedKey].Purchased and L.DeathEligible(otherState.BackpackItems[scavengedKey]))
 	for id,def in pairs(C.Items) do
 		if def.Weapon then
 			setBag(st,{});L.AddPurchased(st,id,1,C.CarryLimit)

@@ -28,14 +28,16 @@ do
   advance(1.1);return list
  end
  local list=scavFixture(4);local dead=list[1];local extracted=list[2];local survivor=list[3]
- dead.Character.Humanoid.Health=0
+ local deadCharacter=dead.Character;dead.Character.Humanoid.Health=0
  check('Scavenger death enters spectator and removes target eligibility immediately',dead:GetAttribute('SOOSpectating') and not dead:GetAttribute('SOOSpectateEligible') and S.Phase=='Active')
  advance(3.1)
  RS.FirstPersonEvent.OnServerEvent:Fire(dead,survivor.UserId)
  check('Scavenger spectator streaming focus follows server-validated living participant',dead.ReplicationFocus==survivor.Character.HumanoidRootPart)
  RS.FirstPersonEvent.OnServerEvent:Fire(survivor,dead.UserId);RS.FirstPersonEvent.OnServerEvent:Fire(dead,dead.UserId);RS.FirstPersonEvent.OnServerEvent:Fire(dead,{});RS.FirstPersonEvent.OnServerEvent:Fire(dead,-999)
  check('active players and arbitrary spectator targets cannot change streaming focus',not survivor.ReplicationFocus and dead.ReplicationFocus==survivor.Character.HumanoidRootPart)
- check('dead spectator respawns protected and anchored on the safe platform',S.States[dead].Status=='Eliminated' and dead.Character.HumanoidRootPart.Anchored and dead.Character:FindFirstChild('ScavengerSafe')~=nil and (dead.Character.HumanoidRootPart.Position-C.WaitingPosition).Magnitude<12)
+ check('dead spectator never respawns during active round and retained body is inert',S.States[dead].Status=='Eliminated' and dead.Character==deadCharacter and dead.Character.Humanoid.Health==0 and dead.Character.HumanoidRootPart.Anchored and dead.Character.HumanoidRootPart.Transparency==1 and not dead.Character.HumanoidRootPart.CanCollide)
+ dead:LoadCharacterAsync()
+ check('unexpected external spectator respawn remains contained and cannot rejoin',S.States[dead].Status=='Eliminated' and dead:GetAttribute('SOOSpectating') and dead.Character.HumanoidRootPart.Anchored and (dead.Character.HumanoidRootPart.Position-C.WaitingPosition).Magnitude<12)
  local chest=map.Containers.C03;dead.Character:PivotTo(cf(chest.Base.Position))
  local fakeId=next(S.States[dead].BackpackItems or {}) or 'invented'
  check('spectator server rejects loot pickups healing extraction and inventory requests',not S.Loot(dead,chest) and not S.Pickup(dead,map.Drops:FindFirstChild('ScavengedLoot_'..dead.UserId)) and not S.Heal(dead,'bandage') and not S.StartExtract(dead,map.Extractions.Exit1) and not S.TakeItem(dead,'invented','invented') and not S.DropItem(dead,fakeId))
@@ -47,7 +49,7 @@ do
  check('spectator forged inventory remotes cannot collect or reward',L.Count(dState.Unsecured)==0 and dState.ScavengerCash==200000 and not snapshot(dead).ActionResult.Ok)
  advance(0.6)
  check('server recontains a spectator moved onto battlefield', (dead.Character.HumanoidRootPart.Position-C.WaitingPosition).Magnitude<12 and S.States[dead].Status=='Eliminated')
- local zone=map.Extractions.Exit1
+ local zone=S.States[extracted].Extraction.Zone
  S.States[extracted].Unsecured={copper=1};S.States[extracted].BackpackItems=L.Instances(S.States[extracted].Unsecured)
  extracted.Character:PivotTo(cf(zone.Pad.Position));S.StartExtract(extracted,zone);advance(C.ExtractSeconds+0.2)
  check('extraction pays legitimate reward once and enters protected spectator',extracted:GetAttribute('SOOSpectating') and not extracted:GetAttribute('SOOSpectateEligible') and S.States[extracted].ScavengerCash==900 and extracted.Character.HumanoidRootPart.Anchored and S.Phase=='Active')
@@ -69,6 +71,15 @@ do
  check('Scavenger late-cutoff join spectates even with unconsumed starts',cutoff:GetAttribute('SOOSpectating') and S.States[cutoff].Status=='Waiting' and S.Phase=='Active')
  S.EndRound()
  check('round end unlocks safe spectator body and leaves economy intact',not cutoff:GetAttribute('SOOSpectating') and not cutoff.Character.HumanoidRootPart.Anchored and S.States[cutoff].ScavengerCash==0)
+ list=scavFixture(2)
+ local deployingPlayer=player()
+ -- Simulate a character that dies before the manager's CharacterAdded callback
+ -- finishes. A survivor keeps the round active so the no-respawn latch is tested.
+ deployingPlayer.CharacterAdded:Connect(function(ch)ch.Humanoid.Health=0 end)
+ Players.PlayerAdded:Fire(deployingPlayer);advance(3.2)
+ check('death before deployment callback completes enters spectator without active respawn',deployingPlayer:GetAttribute('SOOSpectating') and not deployingPlayer:GetAttribute('SOOSpectateEligible') and S.States[deployingPlayer].Status=='Waiting' and deployingPlayer.Character.Humanoid.Health==0 and S.Phase=='Active')
+ S.EndRound();advance(0.001)
+ check('deployment death spectator lock clears at round end',not deployingPlayer:GetAttribute('SOOSpectating') and not deployingPlayer:GetAttribute('SOOSpectateEligible'))
  C.RoundSeconds,C.ResultsSeconds,C.IntermissionSeconds,C.LateJoinCutoff=table.unpack(originalTimings)
  -- Classic manager and existing Coins shop, actual event ordering.
  resetPlayers();RS:SetAttribute('GameMode','Classic')
@@ -84,8 +95,11 @@ do
  check('Classic deploys chosen teams at round start with authoritative eligibility',first:GetAttribute('ClassicStatus')=='Active' and second:GetAttribute('SOOSpectateEligible') and not first:GetAttribute('SOOSpectating'))
  loadSource('integrations/ServerScriptService.Shop.ShopServer.luau');SSS.Shop.RoundPhase:Fire('start')
  first:SetAttribute('Coins',500);first:SetAttribute('ScavengerCash',7654)
+ local classicDeadCharacter=second.Character
  second.Character.Humanoid.Health=0;SSS.Blaster.Events.Eliminated:Fire(first,second.Character.Humanoid,100);advance(0.6)
- check('Classic death follows once and respawns in protected lobby until next round',second:GetAttribute('SOOSpectating') and second:GetAttribute('ClassicStatus')=='Eliminated' and not second:GetAttribute('SOOSpectateEligible') and second:GetAttribute('Deaths')==1 and second.Character.HumanoidRootPart.Anchored and RS.TDM:GetAttribute('Phase')=='Active')
+ check('Classic death follows once without respawn during active round',second:GetAttribute('SOOSpectating') and second:GetAttribute('ClassicStatus')=='Eliminated' and not second:GetAttribute('SOOSpectateEligible') and second:GetAttribute('Deaths')==1 and second.Character==classicDeadCharacter and second.Character.Humanoid.Health==0 and second.Character.HumanoidRootPart.Anchored and RS.TDM:GetAttribute('Phase')=='Active')
+ second:LoadCharacterAsync()
+ check('Classic unexpected external respawn stays invisible and eliminated',second:GetAttribute('SOOSpectating') and second:GetAttribute('ClassicStatus')=='Eliminated' and second.Character.HumanoidRootPart.Transparency==1 and not second.Character.HumanoidRootPart.CanCollide)
  check('Classic legitimate kill still awards original score and 25 Coins',first:GetAttribute('Kills')==1 and first:GetAttribute('Coins')==525 and RS.TDM.UpdateScores.Last[2]==1 and first:GetAttribute('ScavengerCash')==7654)
  second:SetAttribute('Coins',500);shop.BuyWeapon.OnServerEvent:Fire(second,'MP5');RS.TDM.SelectTeam.OnServerEvent:Fire(second,'Blue')
  check('Classic spectator cannot buy or select a team to reenter combat',second.Team.Name=='Red' and second:GetAttribute('Coins')==500 and not second.Backpack:FindFirstChild('MP5') and second:GetAttribute('ClassicStatus')=='Eliminated')
@@ -114,79 +128,5 @@ do
  check('next Classic round returns normal deployment and unanchors character',RS.TDM:GetAttribute('Phase')=='Active' and first:GetAttribute('ClassicStatus')=='Active' and not first:GetAttribute('SOOSpectating') and not first.Character.HumanoidRootPart.Anchored)
  Players.PlayerRemoving:Fire(first);first.Parent=nil
  check('final Classic participant disconnect also ends round',RS.TDM:GetAttribute('Phase')=='Results')
- -- Shared camera runs under each gamemode with actual UI/input callbacks.
- resetPlayers();RS:SetAttribute('GameMode','Scavenger')
- local function dim(a,b,c,d)return {X={Scale=a,Offset=b},Y={Scale=c,Offset=d}}end
- local enums=env.Enum
- enums.CameraMode={Classic='Classic',LockFirstPerson='FirstPerson'};enums.CameraType={Custom='Custom',Scriptable='Scriptable'}
- enums.RenderPriority={Camera={Value=200}};enums.CoreGuiType={Backpack='Backpack'};enums.KeyCode.Left='Left';enums.KeyCode.Right='Right'
- local input=object('UserInputService');input.InputBegan=signal();input.MouseBehavior='LockCenter';input.MouseIconEnabled=false
- function input:GetFocusedTextBox()return self.Focused end
- services.UserInputService=input
- local starter={Enabled=true};services.StarterGui=starter
- function starter:GetCoreGuiEnabled()return self.Enabled end
- function starter:SetCoreGuiEnabled(_,value)self.Enabled=value end
- local binds={};local bindCalls=0;local enabled=true
- function Run:BindToRenderStep(key,_,fn) binds[key]=fn;bindCalls+=1 end
- function Run:UnbindFromRenderStep(key) binds[key]=nil end
- local controls={Disable=function()enabled=false end,Enable=function()enabled=true end}
- local me=player();Players.LocalPlayer=me;local pg=object('PlayerGui','PlayerGui',me);pg.DescendantAdded=signal()
- me.CameraMode='FirstPerson';me.CameraMinZoomDistance=0.5;me.CameraMaxZoomDistance=0.5
- object('PlayerScripts','PlayerScripts',me);object('ModuleScript','PlayerModule',me.PlayerScripts)
- local ui=object('ScreenGui','ScavengerHUD',pg);ui.Enabled=true
- local hotbar=object('ScreenGui','CustomMobileHotbar',pg);hotbar.Enabled=false
- workspace.CurrentCamera=object('Camera');workspace.CurrentCamera.CameraType='Custom';workspace.CurrentCamera.CameraSubject=me.Character.Humanoid
- local a=player();local b=player();a.DisplayName='Alpha';b.DisplayName='Bravo';a:SetAttribute('SOOSpectateEligible',true);b:SetAttribute('SOOSpectateEligible',true)
- local rogue=player();rogue.DisplayName='Ineligible';rogue:SetAttribute('SOOSpectateEligible',false)
- local cameraCF={new=cf,lookAt=function(pos)return cf(pos)end}
- RS.FirstPersonEvent.OnClientEvent=signal()
- loadSource('integrations/StarterPlayer.StarterPlayerScripts.FirstPersonCameraClient.luau',{
-  require=function()return {GetControls=function()return controls end}end,
-  Instance={new=function(class)local o=object(class);o.Activated=signal();o.Enabled=true;return o end},
-  UDim2={new=dim,fromOffset=function(x,y)return dim(0,x,0,y)end},UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end},CFrame=cameraCF})
- local overlay=pg.SOOSpectatorHUD
- check('active players camera and controls are untouched by spectator initialization',workspace.CurrentCamera.CameraSubject==me.Character.Humanoid and enabled and not overlay.Enabled and bindCalls==0)
- me:SetAttribute('SOOSpectating',true);advance(0.001);binds.SOOSpectatorCamera()
- check('spectator starts third person on first server-eligible living target',overlay.Enabled and overlay.Overlay.Target.Text=='Alpha' and workspace.CurrentCamera.CameraSubject==a.Character.Humanoid and workspace.CurrentCamera.CameraType=='Custom' and me.CameraMinZoomDistance==14 and not enabled)
- check('spectator hides gameplay HUD and releases cursor for touch desktop buttons',not ui.Enabled and not hotbar.Enabled and input.MouseBehavior=='Default' and input.MouseIconEnabled and not starter.Enabled)
- overlay.Overlay.Next.Activated:Fire();binds.SOOSpectatorCamera()
- check('touch Next cycles to second eligible display name',overlay.Overlay.Target.Text=='Bravo' and workspace.CurrentCamera.CameraSubject==b.Character.Humanoid)
- check('camera cycling requests only selected server target ID for streaming',RS.FirstPersonEvent.Requests[#RS.FirstPersonEvent.Requests][1]==b.UserId)
- overlay.Overlay.Previous.Activated:Fire();binds.SOOSpectatorCamera()
- check('touch Previous wraps and never selects ineligible players',overlay.Overlay.Target.Text=='Alpha')
- input.InputBegan:Fire({KeyCode='Right'},false);binds.SOOSpectatorCamera()
- check('arrow shortcut switches targets',overlay.Overlay.Target.Text=='Bravo')
- input.Focused=true;input.InputBegan:Fire({KeyCode='Left'},false);input.Focused=nil
- check('typing in chat cannot accidentally switch targets',overlay.Overlay.Target.Text=='Bravo')
- b:SetAttribute('SOOSpectateEligible',false);binds.SOOSpectatorCamera()
- check('target extraction immediately skips removed server eligibility',overlay.Overlay.Target.Text=='Alpha' and workspace.CurrentCamera.CameraSubject==a.Character.Humanoid)
- a.Character.Humanoid.Health=0;binds.SOOSpectatorCamera()
- check('zero living targets shows neutral lobby camera and disabled switching',overlay.Overlay.Target.Text=='No active players remain' and workspace.CurrentCamera.CameraType=='Scriptable' and not overlay.Overlay.Next.Active)
- b:SetAttribute('SOOSpectateEligible',true);binds.SOOSpectatorCamera();b.Parent=nil;Players.PlayerRemoving:Fire(b);binds.SOOSpectatorCamera()
- check('target disconnect gracefully returns to zero-target view',overlay.Overlay.Target.Text=='No active players remain')
- a:LoadCharacterAsync();binds.SOOSpectatorCamera()
- check('new eligible character is reacquired without spectator initialization duplication',workspace.CurrentCamera.CameraSubject==a.Character.Humanoid and bindCalls==1)
- local streamed=a.Character;a.Character=nil;binds.SOOSpectatorCamera()
- check('eligible target with missing streamed character shows loading without losing selection',string.find(overlay.Overlay.Target.Text,'Loading Alpha',1,true) and workspace.CurrentCamera.CameraType=='Scriptable')
- a.Character=streamed;binds.SOOSpectatorCamera()
- me:LoadCharacterAsync();binds.SOOSpectatorCamera();RS.FirstPersonEvent.OnClientEvent:Fire()
- check('local respawn and delayed first-person event cannot steal spectator camera',workspace.CurrentCamera.CameraSubject==a.Character.Humanoid and me.CameraMode=='Classic' and not enabled)
- me:SetAttribute('SOOSpectating',true);advance(0.001)
- check('duplicate spectator state creates no extra render/input listeners',bindCalls==1 and input.InputBegan:Count()==1)
- me:SetAttribute('SOOSpectating',false)
- check('round end restores local camera mode zoom mouse controls and HUD',workspace.CurrentCamera.CameraSubject==me.Character.Humanoid and workspace.CurrentCamera.CameraType=='Custom' and me.CameraMode=='FirstPerson' and me.CameraMinZoomDistance==0.5 and enabled and ui.Enabled and not hotbar.Enabled and input.MouseBehavior=='LockCenter' and not overlay.Enabled)
- check('round end disconnects all session target input and render listeners',not binds.SOOSpectatorCamera and input.InputBegan:Count()==0 and a:GetAttributeChangedSignal('SOOSpectateEligible'):Count()==0 and Players.PlayerAdded:Count()==0 and Players.PlayerRemoving:Count()==0)
- me:SetAttribute('SOOSpectating',true);me:SetAttribute('SOOSpectating',false);advance(0.001)
- check('rapid enter exit before deferred initialization leaves no stale camera session',not overlay.Enabled and bindCalls==1 and enabled)
- RS:SetAttribute('GameMode','Classic');RS.TDM:SetAttribute('Deadline',now+31);me:SetAttribute('SOOSpectating',true);advance(0.001);binds.SOOSpectatorCamera()
- check('shared Classic spectator overlay uses existing Classic server timer',string.find(overlay.Overlay.Timer.Text,'0:31',1,true)~=nil)
- me.Character=nil;me:SetAttribute('SOOSpectating',false)
- check('spectator exit between characters detaches target to neutral local subject',workspace.CurrentCamera.CameraSubject==workspace.SOOLobbyCameraSubject and workspace.CurrentCamera.CameraType=='Scriptable')
- me:LoadCharacterAsync()
- check('normal respawn after spectator exit restores own new humanoid',workspace.CurrentCamera.CameraSubject==me.Character.Humanoid and enabled)
- RS:SetAttribute('GameMode','Scavenger');me:SetAttribute('ScavengerStatus','Waiting');me.CameraMode='Classic';me.CameraMaxZoomDistance=128
- me:SetAttribute('SOOSpectating',true);advance(0.001);binds.SOOSpectatorCamera();RS.FirstPersonEvent.OnClientEvent:Fire()
- me:SetAttribute('SOOSpectating',false);me:SetAttribute('ScavengerStatus','Active');advance(0.001)
- check('waiting spectator next deployment restores first person despite reversed attribute event ordering',me.CameraMode=='FirstPerson' and me.CameraMinZoomDistance==0.5 and me.CameraMaxZoomDistance==0.5 and enabled)
 end
-print('TOTAL: '..passed..' checks passed (mocked Roblox APIs; no Studio, physics, network, or live DataStore validation).')
+print('TOTAL: '..passed..' checks passed (mocked Roblox APIs; engine validation pending).')

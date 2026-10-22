@@ -1,3 +1,29 @@
+# First-time scavenging experience — 2026-10-21
+
+For the consolidated current cloud checkpoint and continuation commands, start
+with [the root HANDOFF.md](../HANDOFF.md). Older sections below are historical.
+
+Read [ONBOARDING.md](ONBOARDING.md) for stages, failure recovery, controls,
+persistence, exact file ownership, objective configuration and the Studio checklist.
+[Current evidence](validation/2026-10-21/onboarding/README.md) records 765 passing
+deterministic checks, 62 compiled Luau files and saved-place preservation. Four
+modules were added; all 1,804 prior instances/properties and geometry remain.
+Tutorial and milestone flags share the existing leased profile; reward defaults
+add zero Cash. The open Studio place was inspected read-only and left in Edit.
+Fresh engine rendering, real multiplayer and published persistence remain pending.
+No publication or production data access occurred. Existing local work was retained.
+
+# Selective death drops — 2026-10-21
+
+Read [DEATH_DROPS.md](DEATH_DROPS.md) for the shared chest/container flow,
+per-record protection, concurrency/cleanup contract, modified files and Studio
+checklist. [Current evidence](validation/2026-10-21/death-drops/README.md) records
+automated results and saved-place preservation. Death bags require individual
+Take; purchased supplies now stay protected. Older behavior below is historical.
+The pre-existing deployment work is preserved; no spawn allocation or extraction
+assignment code was authored for this feature. Studio has no open place, so
+fresh multiplayer, collision, rendering and persistence validation is pending.
+
 # Wasteland Commander triple-damage update — 2026-10-14
 
 Current: [triple-damage revision](validation/2026-10-14/boss-triple-damage/README.md).

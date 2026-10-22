@@ -7,8 +7,13 @@ local Text=game:GetService("TextService")
 local player=Players.LocalPlayer
 local net=RS:WaitForChild("Scavenger")
 local C=require(net.Config)
+local extraction=require(net:WaitForChild("ExtractionPresentation")).Start()
 local currency=C.Economy.CurrencyName
 local gui=Instance.new("ScreenGui");gui.Name="ScavengerHUD";gui.ResetOnSpawn=false;gui.DisplayOrder=15;gui.Parent=player:WaitForChild("PlayerGui")
+local marketRequest=0
+local onboarding=require(net:WaitForChild("OnboardingUI")).Start({Gui=gui,
+	Request=function(mode)net.Action:FireServer("Tutorial",mode)end,
+	OpenMarket=function()marketRequest+=1;player.PlayerGui:SetAttribute("ScavengerMarketRequested",marketRequest)end})
 local bg=Color3.fromRGB(20,29,32);local text=Color3.fromRGB(236,240,224);local amber=Color3.fromRGB(255,196,94);local green=Color3.fromRGB(124,231,175)
 local muted=Color3.fromRGB(153,174,177);local red=Color3.fromRGB(255,151,140)
 local function label(parent,name,pos,size,value,color)
@@ -28,7 +33,7 @@ local timer=label(hud,"Timer",UDim2.fromOffset(12,34),UDim2.new(1,-24,0,24),"Con
 local carried=label(hud,"Carried",UDim2.fromOffset(12,61),UDim2.new(1,-24,0,21),"BACKPACK  0 / "..C.CarryLimit.." slots",amber)
 local secured=label(hud,"Secured",UDim2.fromOffset(12,84),UDim2.new(1,-24,0,21),"Loading cash…",green)
 local carriedValue=label(hud,"CarriedValue",UDim2.fromOffset(12,107),UDim2.new(1,-24,0,21),"Loot value: 0",amber)
-local hint=label(hud,"Hint",UDim2.fromOffset(12,130),UDim2.new(1,-24,0,30),"Green beacons = extraction");hint.TextSize=12
+local hint=label(hud,"Hint",UDim2.fromOffset(12,130),UDim2.new(1,-24,0,30),"Reach your assigned extraction");hint.TextSize=12
 local progress=Instance.new("Frame");progress.Name="ExtractionProgress";progress.Position=UDim2.fromOffset(12,164);progress.Size=UDim2.new(1,-24,0,6);progress.BackgroundColor3=muted;progress.BorderSizePixel=0;progress.Visible=false;progress.Parent=hud
 local fill=Instance.new("Frame");fill.Name="Fill";fill.Size=UDim2.fromScale(0,1);fill.BackgroundColor3=green;fill.BorderSizePixel=0;fill.Parent=progress
 local bag=panel("Inventory",UDim2.fromScale(0.5,0.5),UDim2.fromOffset(560,560));bag.AnchorPoint=Vector2.new(0.5,0.5);bag.Visible=false
@@ -74,6 +79,7 @@ local function setVisible(visible)
 end
 local function toggle()
 	if player.PlayerGui:GetAttribute("ScavengerMapOpen") then return end
+	if player.PlayerGui:GetAttribute("ScavengerHelpOpen") then return end
 	if player:GetAttribute("SOOSpectating") or not gui.Enabled then return end
 	if bag.Visible and tab=="Backpack" then setVisible(false)
 	else tab="Backpack";setVisible(true);if data then render(data) else net.Action:FireServer("Sync") end end
@@ -82,7 +88,7 @@ button(hud,"OpenBag",UDim2.fromOffset(12,176),UDim2.new(0.5,-16,0,44),"Backpack 
 local bagTitle=label(bag,"Title",UDim2.fromOffset(16,8),UDim2.new(1,-86,0,28),"BACKPACK",green)
 local close=button(bag,"Close",UDim2.new(1,-60,0,4),UDim2.fromOffset(44,44),"×",function()setVisible(false)end);close.Modal=true
 local backpackTab=button(bag,"BackpackTab",UDim2.fromOffset(16,52),UDim2.new(0.5,-20,0,44),"Backpack",function()tab="Backpack";if data then render(data) end end)
-local chestTab=button(bag,"ChestTab",UDim2.new(0.5,4,0,52),UDim2.new(0.5,-20,0,44),"Chest",function()if data and data.Container then tab="Chest";render(data) end end)
+local chestTab=button(bag,"ChestTab",UDim2.new(0.5,4,0,52),UDim2.new(0.5,-20,0,44),"Loot",function()if data and data.Container then tab="Chest";render(data) end end)
 local capacity=label(bag,"Capacity",UDim2.fromOffset(16,100),UDim2.new(1,-32,0,26),"Loading inventory…",amber)
 local total=label(bag,"Total",UDim2.fromOffset(16,128),UDim2.new(1,-32,0,24),"");total.TextSize=14
 local scroll=Instance.new("ScrollingFrame");scroll.Name="Items";scroll.Position=UDim2.fromOffset(16,160);scroll.Size=UDim2.new(1,-32,1,-302);scroll.BackgroundTransparency=1;scroll.BorderSizePixel=0;scroll.ScrollBarThickness=5;scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y;scroll.CanvasSize=UDim2.new();scroll.Parent=bag
@@ -126,7 +132,7 @@ resizeNotice=function(view)
 	elseif view.X<700 then
 		notice.AnchorPoint=Vector2.new(0.5,0);notice.Position=UDim2.new(0.5,0,0,248);notice.Size=UDim2.fromOffset(view.X-24,80)
 	else
-		notice.AnchorPoint=Vector2.new(0.5,1);notice.Position=UDim2.new(0.5,0,1,-104);notice.Size=UDim2.fromOffset(math.min(640,view.X-24),72)
+		notice.AnchorPoint=Vector2.new(1,1);notice.Position=UDim2.new(1,-12,1,-104);notice.Size=UDim2.fromOffset(math.min(640,view.X-402),72)
 	end
 	if player.PlayerGui:GetAttribute("ScavengerBossVisible") and (view.X<650 or view.Y<420) then
 		notice.Position=notice.Position+UDim2.fromOffset(0,110)
@@ -195,6 +201,8 @@ render=function(d,openLoot)
 	if openLoot and d.Container then
 		if gui.Enabled then tab="Chest";setVisible(true) else net.Action:FireServer("CloseLoot") end
 	end
+	-- Chest and player-drop viewers share this close path, including cursor restore.
+	-- A removed container must not close a backpack the player selected manually.
 	if tab=="Chest" and not d.Container then tab="Backpack";setVisible(false) end
 	local maximum=d.Capacity or C.CarryLimit;local full=d.Count>=maximum
 	carried.Text=string.format("BACKPACK  %d / %d slots",d.Count,maximum)
@@ -204,7 +212,7 @@ render=function(d,openLoot)
 	total.Text="Carried value: "..d.UnsecuredValue.." "..currency
 	if not total.Visible then capacity.Text=capacity.Text.." · Loot value: "..d.UnsecuredValue.." Cash" end
 	bagTitle.Text=tab=="Chest" and ("LOOT / "..d.Container.Name) or "YOUR BACKPACK"
-	chestTab.Text=d.Container and "Shared chest" or "No chest"
+	chestTab.Text=d.Container and "Shared loot" or "No loot open"
 	chestTab.Active=not not d.Container;chestTab.AutoButtonColor=not not d.Container
 	backpackTab.TextColor3=tab=="Backpack" and green or text;chestTab.TextColor3=tab=="Chest" and green or text
 	local position=scroll.CanvasPosition
@@ -213,6 +221,7 @@ render=function(d,openLoot)
 	for _,child in ipairs(scroll:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
 	rowOrder=0
 	if tab=="Chest" then
+		if d.Tutorial and d.Tutorial.Stage=="Collect" then section("Select items to add them to your backpack. Use Take beside an item.") end
 		if #d.Container.Items==0 then section("Empty container — all items have been taken.") end
 		for _,item in ipairs(d.Container.Items) do
 			local containerId=d.Container.Id;local instanceId=item.InstanceId
@@ -220,7 +229,7 @@ render=function(d,openLoot)
 		end
 	else
 		section("CARRIED / unsecured")
-		if #d.Backpack==0 then section("Empty backpack — inspect a chest for loot.") end
+		if #d.Backpack==0 then section("Empty backpack — inspect a loot container.") end
 		for _,item in ipairs(d.Backpack) do
 			local instanceId=item.InstanceId
 			row(item,item.Value,"Drop",d.CanDrop,function()request("Drop",instanceId)end)
@@ -236,10 +245,11 @@ render=function(d,openLoot)
 	save.Text=d.SessionOnly and "Studio session: cash, stash and weapons last for this play session." or
 		(d.SaveStatus=="Save failed" and "SAVE FAILED — recent progress may not have saved." or
 		(d.SaveStatus=="Saving" and "Saving Scavenger Cash, stash and weapons…" or "Scavenger Cash, stash and weapons save to your profile."))
-	feedback.Text=pending and "Waiting for server…" or (os.clock()<feedbackUntil and feedbackText or (tab=="Chest" and (full and "Backpack full. Open Backpack and drop an item." or "Shared chest: choose items to take. Others can take them too.") or (d.CanDrop and "Drop permanently discards an item and frees one slot." or "Backpack changes are available during an active round.")))
+	feedback.Text=pending and "Waiting for server…" or (os.clock()<feedbackUntil and feedbackText or (tab=="Chest" and (full and "Backpack full. Open Backpack and drop an item." or "Shared loot: choose items to take. Others can take them too.") or (d.CanDrop and "Drop permanently discards an item and frees one slot." or "Backpack changes are available during an active round.")))
 	feedback.TextColor3=os.clock()<feedbackUntil and feedbackColor or amber
 end
 net.Update.OnClientEvent:Connect(function(d)
+	extraction.Apply(d)
 	if data and (data.Round~=d.Round or data.Phase~=d.Phase or data.Status~=d.Status) then
 		if pending then pending=nil;feedbackUntil=0 end
 		if not d.Message then
@@ -255,6 +265,7 @@ net.Update.OnClientEvent:Connect(function(d)
 		pending=nil;tell(result.Message,result.Ok and green or red);msg.Text=result.Message;msg.TextColor3=result.Ok and green or red;noticeUntil=os.clock()+7
 	end
 	render(d,d.OpenLoot)
+	onboarding.Apply(d)
 end)
 gui:GetPropertyChangedSignal("Enabled"):Connect(function()
 	if not gui.Enabled and bag.Visible then setVisible(false) end
@@ -264,6 +275,7 @@ player:GetAttributeChangedSignal("SOOSpectating"):Connect(function()
 end)
 UIS.InputBegan:Connect(function(input,processed)
 	if player.PlayerGui:GetAttribute("ScavengerMapOpen") then return end
+	if player.PlayerGui:GetAttribute("ScavengerHelpOpen") then return end
 	if player:GetAttribute("SOOSpectating") then return end
 	if processed then return end
 	if input.KeyCode==Enum.KeyCode.V then toggle()
@@ -282,7 +294,9 @@ Run.RenderStepped:Connect(function()
 		end
 	end
 	if bag.Visible and gui.Enabled then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
-	notice.Visible=gui.Enabled and not bag.Visible and os.clock()<noticeUntil
+	notice.Visible=gui.Enabled and not bag.Visible and not player.PlayerGui:GetAttribute("ScavengerHelpOpen") and os.clock()<noticeUntil
+	local objectivePanel=gui:FindFirstChild("CurrentObjective");local resultsPanel=gui:FindFirstChild("ExtractionResults")
+	if gui.AbsoluteSize.X<700 and ((objectivePanel and objectivePanel.Visible) or (resultsPanel and resultsPanel.Visible)) then notice.Visible=false end
 	if not data then
 		if os.clock()-connectingSince>8 then timer.Text="Connection delayed";feedback.Text="Inventory is still loading. Close and reopen to refresh." end
 		return
@@ -300,12 +314,14 @@ Run.RenderStepped:Connect(function()
 	if extracting then
 		hint.Text="EXTRACTING: "..math.max(0,math.ceil(data.ExtractUntil-workspace:GetServerTimeNow())).."s — stay here"
 		if bag.Visible and not pending then feedback.Text=hint.Text.." · Loot: "..data.UnsecuredValue.." Cash";feedback.TextColor3=green end
-	elseif data.Status=="Active" then hint.Text="Green beacons = extraction · one life"
-	elseif data.Status=="Waiting" then hint.Text="Waiting for a start · 4 scavengers per round"
+	elseif data.Status=="Active" then hint.Text=data.Extraction and ("EXTRACT: "..data.Extraction.Name.." · one life") or "Reach your assigned extraction · one life"
+	elseif data.Status=="Waiting" then hint.Text="Waiting for deployment"
 	else hint.Text=data.Status.." · next round soon" end
 end)
 -- Reliable initial snapshot even if the first server update preceded this LocalScript.
 net.Action:FireServer("Sync")
+gui.Destroying:Connect(extraction.Destroy)
+gui.Destroying:Connect(onboarding.Destroy)
 task.delay(2,function()net.Action:FireServer("Sync")end)
 if C.Boss and C.Boss.Enabled then task.spawn(function() require(net:WaitForChild("BossHUD")).Start() end) end
 task.spawn(function()require(net:WaitForChild("MarketplaceUI")).Start()end)
