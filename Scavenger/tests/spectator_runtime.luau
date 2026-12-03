@@ -24,7 +24,7 @@ do
   moduleValues.Profiles.Load=function()return {Secured={},ScavengerCash=0,OwnedWeapons={['AK-47']=true},SessionOnly=true}end
   moduleValues.Profiles.Save=function()return true end
   S=loadSource('Service.luau',{script=modules.Service});moduleValues.Service=S;S.Init()
-  local list={};for i=1,n do local p=player();Players.PlayerAdded:Fire(p);table.insert(list,p) end
+  local list={};for i=1,n do local p=player();joinQueue(p);table.insert(list,p) end
   advance(1.1);return list
  end
  local list=scavFixture(4);local dead=list[1];local extracted=list[2];local survivor=list[3]
@@ -54,7 +54,7 @@ do
  extracted.Character:PivotTo(cf(zone.Pad.Position));S.StartExtract(extracted,zone);advance(C.ExtractSeconds+0.2)
  check('extraction pays legitimate reward once and enters protected spectator',extracted:GetAttribute('SOOSpectating') and not extracted:GetAttribute('SOOSpectateEligible') and S.States[extracted].ScavengerCash==900 and extracted.Character.HumanoidRootPart.Anchored and S.Phase=='Active')
  check('spectator cannot secure again or receive timer reward during active round',not S.Secure(extracted,'extract') and not S.Secure(extracted,'timer') and S.States[extracted].ScavengerCash==900)
- local late=player();Players.PlayerAdded:Fire(late);advance(0.1)
+ local late=player();joinQueue(late);advance(0.1)
  check('join during full Scavenger round spectates with existing Waiting queue status',late:GetAttribute('SOOSpectating') and not late:GetAttribute('SOOSpectateEligible') and S.States[late].Status=='Waiting')
  Players.PlayerRemoving:Fire(list[4]);list[4].Parent=nil;advance(0.6)
  check('spectator cannot fill a vacated consumed start in same round',S.States[late].Status=='Waiting' and late:GetAttribute('SOOSpectating') and S.Phase=='Active')
@@ -67,7 +67,7 @@ do
  advance(3.3)
  check('next Scavenger round clears spectator lock and deploys waiting players',S.Phase=='Active' and S.States[late].Status=='Active' and not late:GetAttribute('SOOSpectating') and not late.Character.HumanoidRootPart.Anchored)
  list=scavFixture(1);advance(30)
- local cutoff=player();Players.PlayerAdded:Fire(cutoff);advance(0.1)
+ local cutoff=player();joinQueue(cutoff);advance(0.1)
  check('Scavenger late-cutoff join spectates even with unconsumed starts',cutoff:GetAttribute('SOOSpectating') and S.States[cutoff].Status=='Waiting' and S.Phase=='Active')
  S.EndRound()
  check('round end unlocks safe spectator body and leaves economy intact',not cutoff:GetAttribute('SOOSpectating') and not cutoff.Character.HumanoidRootPart.Anchored and S.States[cutoff].ScavengerCash==0)
@@ -76,7 +76,7 @@ do
  -- Simulate a character that dies before the manager's CharacterAdded callback
  -- finishes. A survivor keeps the round active so the no-respawn latch is tested.
  deployingPlayer.CharacterAdded:Connect(function(ch)ch.Humanoid.Health=0 end)
- Players.PlayerAdded:Fire(deployingPlayer);advance(3.2)
+ joinQueue(deployingPlayer);advance(3.2)
  check('death before deployment callback completes enters spectator without active respawn',deployingPlayer:GetAttribute('SOOSpectating') and not deployingPlayer:GetAttribute('SOOSpectateEligible') and S.States[deployingPlayer].Status=='Waiting' and deployingPlayer.Character.Humanoid.Health==0 and S.Phase=='Active')
  S.EndRound();advance(0.001)
  check('deployment death spectator lock clears at round end',not deployingPlayer:GetAttribute('SOOSpectating') and not deployingPlayer:GetAttribute('SOOSpectateEligible'))

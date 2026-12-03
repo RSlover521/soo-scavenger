@@ -295,6 +295,14 @@ local isVisible = false
 local mouseUnlockConnection = nil
 
 local function showBoard()
+	if isVisible then return end
+	if SCAVENGER then
+		for _,attribute in ipairs({"ScavengerInventoryOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerHelpOpen","ScavengerMissionsOpen","ScavengerResultsOpen","ScavengerWeaponShopOpen"}) do
+			if playerGui:GetAttribute(attribute) then return end
+		end
+		if not screenGui.Enabled then return end
+		playerGui:SetAttribute("ScavengerBoardOpen",true)
+	end
 	isVisible = true
 	container.Visible = true
 	refreshAllPlayers()
@@ -306,6 +314,8 @@ local function showBoard()
 end
 
 local function hideBoard()
+	if not isVisible then return end
+	if SCAVENGER then playerGui:SetAttribute("ScavengerBoardOpen",false) end
 	isVisible = false
 	container.Visible = false
 
@@ -341,6 +351,7 @@ local function toggleBoard()
 		showBoard()
 	end
 end
+if SCAVENGER then script.Destroying:Connect(function() playerGui:SetAttribute("ScavengerBoardOpen",false) end) end
 
 -----------------------------------------
 -- INPUT HANDLING
@@ -360,7 +371,7 @@ end)
 
 -- Mobile toggle button
 local function isTouchDevice()
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	return UserInputService.TouchEnabled and (SCAVENGER or not UserInputService.KeyboardEnabled)
 end
 
 if isTouchDevice() then
@@ -486,9 +497,31 @@ updateTeamButtonHighlights()
 -----------------------------------------
 -- LEAVE ROOM BUTTON
 -----------------------------------------
-leaveButton.MouseButton1Click:Connect(function()
-	leaveRoomRemote:FireServer()
-end)
+if SCAVENGER then
+	local round = ReplicatedStorage:WaitForChild("Scavenger")
+	local confirmUntil = 0
+	local confirmRound
+	local function resetLeave()
+		confirmUntil = 0
+		leaveButton.Text = "Return to lobby"
+	end
+	resetLeave()
+	container:GetPropertyChangedSignal("Visible"):Connect(resetLeave)
+	leaveButton.Activated:Connect(function()
+		local id = round:GetAttribute("Round")
+		if player:GetAttribute("ScavengerStatus") == "Active" and (os.clock() >= confirmUntil or confirmRound ~= id) then
+			confirmRound = id
+			confirmUntil = os.clock() + 5
+			leaveButton.Text = "Forfeit loot and return?"
+			task.delay(5, function() if os.clock() >= confirmUntil then resetLeave() end end)
+			return
+		end
+		leaveRoomRemote:FireServer(id)
+		hideBoard()
+	end)
+else
+	leaveButton.MouseButton1Click:Connect(function() leaveRoomRemote:FireServer() end)
+end
 
 -----------------------------------------
 -- SETTINGS

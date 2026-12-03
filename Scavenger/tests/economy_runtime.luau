@@ -63,7 +63,7 @@ do
 	check('extraction at cash limit preserves unpaid loot in stash',st.ScavengerCash==C.Economy.MaxCash and st.Secured.copper==1 and st.Secured.gem==1 and L.Count(st.Unsecured)==0)
 	-- Existing v1 mixed coins are retained verbatim, never converted or overwritten.
 	local legacy=player();local key=tostring(legacy.UserId)
-	data[key]={Version=1,Coins=987654321,Secured={watch=2,copper=1},OtherProgress={Level=7}}
+	data[key]={Version=1,Coins=987654321,Secured={watch=2,copper=100001},OtherProgress={Level=7}}
 	local loaded=P.Load(legacy)
 	check('v1 migration adds zero cash while preserving legacy coins stash and unknown fields',loaded.ScavengerCash==0 and loaded.Coins==987654321 and loaded.Secured.watch==2 and loaded.OtherProgress.Level==7 and data[key].Version==3)
 	legacy:SetAttribute('Coins',1);legacy:SetAttribute('ScavengerCash',999999)
@@ -71,6 +71,7 @@ do
 	check('migration save preserves original coins and ignores both display attributes',P.Save(legacy,migrated,true) and data[key].Coins==987654321 and data[key].ScavengerCash==32100 and data[key].OtherProgress.Level==7)
 	local reconnect=P.Load(legacy)
 	check('reconnect restores independent cash and purchased ownership under new lease',reconnect.ScavengerCash==32100 and reconnect.OwnedWeapons.MP5 and reconnect.Secured.watch==2 and reconnect.LeaseToken~=loaded.LeaseToken)
+	check('large secured stash retains every item across migration save and rejoin',reconnect.Secured.copper==100001)
 	local restored={Status='Waiting',Unsecured={},Secured=reconnect.Secured,ScavengerCash=reconnect.ScavengerCash,OwnedWeapons=reconnect.OwnedWeapons,Loadout=object('Folder','Restored',SS),LeaseToken=reconnect.LeaseToken}
 	S.States[legacy]=restored;legacy:SetAttribute('ScavengerDataReady',true)
 	freshShop('Scavenger');advance(1.1);shop.BuyWeapon.OnServerEvent:Fire(legacy,'MP5')

@@ -2,7 +2,6 @@ local Players=game:GetService("Players")
 local RS=game:GetService("ReplicatedStorage")
 local SS=game:GetService("ServerStorage")
 local SSS=game:GetService("ServerScriptService")
-local Run=game:GetService("RunService")
 local C=require(RS.Scavenger.Config)
 local L=require(script.Parent.Ledger)
 local Profiles=require(script.Parent.Profiles)
@@ -91,7 +90,7 @@ function Service.Send(player,message,openLoot,actionResult)
 	player:SetAttribute("ScavengerUnsecuredValue",L.InventoryValue(s))
 	player:SetAttribute("ScavengerSecuredValue",L.Value(s.Secured))
 	update:FireClient(player,{Phase=Service.Phase,Round=Service.RoundId,Deadline=Service.Deadline,
-		Status=s.Status,Unsecured=describe(s.Unsecured),Secured=describe(s.Secured),
+		Status=s.Status,Queued=s.Queued~=false,Unsecured=describe(s.Unsecured),Secured=describe(s.Secured),
 		UnsecuredValue=L.InventoryValue(s),SecuredValue=L.Value(s.Secured),
 		CarriedLootValue=L.Value(payableLoot(s)),
 		Count=L.Count(s.Unsecured),Capacity=C.CarryLimit,Backpack=L.DescribeInstances(inventory(s)),
@@ -106,6 +105,7 @@ function Service.Send(player,message,openLoot,actionResult)
 end
 local function broadcast()
 	RS.Scavenger:SetAttribute("Phase",Service.Phase)
+	RS.Scavenger:SetAttribute("Round",Service.RoundId)
 	RS.Scavenger:SetAttribute("Deadline",Service.Deadline)
 	for p in pairs(states) do audience(p);Service.Send(p) end
 end
@@ -520,7 +520,7 @@ local function eliminate(player,reason)
 	if s.Status~="Active" then
 		-- A reset/death before deployment must not get another life from a delayed
 		-- CharacterAdded callback or consume somebody else's vacated start.
-		if Service.Phase=="Active" and s.Status=="Waiting" then
+		if Service.Phase=="Active" and s.Status=="Waiting" and s.Queued~=false then
 			reservations[player]=nil;s.SpectatorRound=Service.RoundId
 			cancelExtract(player);audience(player);Service.Send(player)
 		end
@@ -631,7 +631,7 @@ function Service.Heal(player,id)
 end
 local function deploy(player)
 	local s=states[player];local assignment=reservations[player]
-	if not s or Service.Phase~="Active" or s.Participated==Service.RoundId then return false end
+	if not s or s.Queued==false or Service.Phase~="Active" or s.Participated==Service.RoundId then return false end
 	if not assignment then
 		s.SpectatorRound=Service.RoundId;audience(player);protect(player);return false
 	end
@@ -692,7 +692,7 @@ local function addPlayer(player)
 	if not profile then loading[player]=nil; player:Kick("Your Scavenger stash could not be safely loaded. Please rejoin shortly.");return end
 	local folder=Instance.new("Folder");folder.Name=tostring(player.UserId);folder.Parent=storage
 	local carried,items=L.RestoreItems(profile.CarriedItems)
-	local s={Status="Waiting",Unsecured=carried,BackpackItems=items,WeaponAmmo=profile.WeaponAmmo or table.clone(C.Marketplace.StarterLoaded),Secured=profile.Secured,ScavengerCash=profile.ScavengerCash,OwnedWeapons=profile.OwnedWeapons,SessionOnly=profile.SessionOnly,Loadout=folder,Participated=-1,LeaseToken=profile.LeaseToken}
+	local s={Status="Waiting",Queued=false,Unsecured=carried,BackpackItems=items,WeaponAmmo=profile.WeaponAmmo or table.clone(C.Marketplace.StarterLoaded),Secured=profile.Secured,ScavengerCash=profile.ScavengerCash,OwnedWeapons=profile.OwnedWeapons,SessionOnly=profile.SessionOnly,Loadout=folder,Participated=-1,LeaseToken=profile.LeaseToken}
 	Tutorial.Init(s,profile.Tutorial);Objectives.Init(s,profile.Objectives)
 	Missions.Init(s,profile.Missions)
 	states[player]=s;status(player,"Waiting");publishCash(player,s);player:SetAttribute("ScavengerDataReady",true)
@@ -714,7 +714,7 @@ function Service.StartRound()
 	local ready=false
 	for _,p in ipairs(Players:GetPlayers()) do
 		local s=states[p]
-		if s and p.Parent and not s.Closing and not s.SaveFailed and alive(p) then ready=true;break end
+		if s and s.Queued~=false and p.Parent and not s.Closing and not s.SaveFailed and alive(p) then ready=true;break end
 	end
 	if not ready then return false end
 	planning=true
@@ -740,7 +740,7 @@ function Service.StartRound()
 	local eligible={}
 	for _,p in ipairs(Players:GetPlayers()) do
 		local s=states[p]
-		if s and p.Parent and not s.Closing and not s.SaveFailed and alive(p) then table.insert(eligible,p) end
+		if s and s.Queued~=false and p.Parent and not s.Closing and not s.SaveFailed and alive(p) then table.insert(eligible,p) end
 	end
 	local count=Deployment.Count(#eligible,math.min(#exterior,C.MaxPlayersPerRound),C.SpawnSettings.PlayerCountWeights,rng)
 	if count==0 then return false end
@@ -765,7 +765,7 @@ function Service.StartRound()
 	end
 	SSS.Shop.RoundPhase:Fire("start")
 	for _,p in ipairs(Players:GetPlayers()) do
-		if states[p] and not states[p].Closing and not states[p].SaveFailed then states[p].SpectatorRound=nil;cancelExtract(p);status(p,"Waiting");p:SetAttribute("Kills",0);p:SetAttribute("Deaths",0);deploy(p) end
+		if states[p] and states[p].Queued~=false and not states[p].Closing and not states[p].SaveFailed then states[p].SpectatorRound=nil;cancelExtract(p);status(p,"Waiting");p:SetAttribute("Kills",0);p:SetAttribute("Deaths",0);deploy(p) end
 	end
 	reservations={};deploying=false
 	if not next(usedSpawns) then Service.EndRound() else finishIfEmpty() end
@@ -792,12 +792,43 @@ function Service.EndRound()
 	-- Eliminated players retain their original dead character during the match;
 	-- create their next character only after spectator state has been cleared.
 	for p,s in pairs(states) do
-		if p.Parent and not s.Closing and not s.SaveFailed and not alive(p) then
+		if p.Parent and not s.Returning and not s.Closing and not s.SaveFailed and not alive(p) then
 			task.defer(function()
-				if states[p]==s and p.Parent and Service.Phase~="Active" and not alive(p) then p:LoadCharacterAsync() end
+				if states[p]==s and not s.Returning and p.Parent and Service.Phase~="Active" and not alive(p) then p:LoadCharacterAsync() end
 			end)
 		end
 	end
+end
+local function returnToLobby(player)
+	local s=states[player]
+	if closing or not s or s.Closing or s.SaveFailed or s.Returning then return end
+	s.Returning=true
+	local wasActive=s.Status=="Active"
+	s.Queued=false
+	s.SpectatorRound=nil
+	reservations[player]=nil
+	cancelExtract(player)
+	s.OpenContainer=nil
+	status(player,"Waiting")
+	if wasActive then
+		local bag=Service.Drop(player)
+		-- A voluntary departure still forfeits unsecured loot if no bag can be placed.
+		if not bag then
+			L.CommitDeathItems(s,L.DeathItems(s))
+			task.spawn(saveProfile,player,s)
+		end
+		Tutorial.Failure(s,"death")
+	end
+	if alive(player) then
+		protect(player)
+		restoreLoadout(player)
+	else
+		local ok=pcall(function()player:LoadCharacterAsync()end)
+		if not ok then Service.Send(player,"Character could not load. Select Return to lobby again to retry.") end
+	end
+	s.Returning=nil
+	finishIfEmpty()
+	Service.Send(player)
 end
 function Service.Init()
 	if initialized then return end;initialized=true
@@ -828,6 +859,20 @@ function Service.Init()
 	end)
 	remote.OnServerEvent:Connect(function(p,action,id,itemId,requestId)
 		if type(action)~="string" or not states[p] then return end
+		if action=="Queue" then
+			local s=states[p]
+			if type(id)~="boolean" or s.Status=="Active" or s.Returning or s.Closing or s.SaveFailed or closing then return end
+			if os.clock()-(s.QueueRequestAt or -math.huge)<0.25 then return end
+			s.QueueRequestAt=os.clock()
+			if id then
+				s.Queued=true
+				if s.Status=="Waiting" and Service.Phase=="Active" then deploy(p) end
+				Service.Send(p)
+			else
+				returnToLobby(p)
+			end
+			return
+		end
 		if action=="Mission" then
 			local s=states[p];local at=os.clock()
 			if at-(s.MissionRemoteAt or -math.huge)<0.3 then return end
@@ -879,16 +924,11 @@ function Service.Init()
 		if hum:GetAttribute("ScavengerCounted") then return end;hum:SetAttribute("ScavengerCounted",true)
 		killer:SetAttribute("Kills",(killer:GetAttribute("Kills") or 0)+1)
 	end)
-	RS.TDM.LeaveRoom.OnServerEvent:Connect(function(p)
-		if Run:IsStudio() then Service.Send(p,"Return to lobby is available in the published experience.");return end
-		local s=states[p];if not s or s.Leaving then return end;s.Leaving=true
-		-- Leaving forfeits unsecured loot through PlayerRemoving after teleport succeeds.
-		local ok=pcall(function()game:GetService("TeleportService"):TeleportAsync(C.LobbyPlaceId,{p})end)
-		if not ok then s.Leaving=false;Service.Send(p,"Could not return to lobby. Please try again.") end
-	end)
-	game:GetService("TeleportService").TeleportInitFailed:Connect(function(p)
+	RS.TDM.LeaveRoom.OnServerEvent:Connect(function(p,roundId)
 		local s=states[p]
-		if s and s.Leaving then s.Leaving=false;Service.Send(p,"Could not return to lobby. Please try again.") end
+		if not s or roundId~=Service.RoundId or os.clock()-(s.LobbyRequestAt or -math.huge)<0.5 then return end
+		s.LobbyRequestAt=os.clock()
+		returnToLobby(p)
 	end)
 	Players.PlayerAdded:Connect(function(p)task.spawn(addPlayer,p)end)
 	local function releasePlayer(p,s)

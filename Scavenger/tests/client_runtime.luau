@@ -66,6 +66,17 @@ do
 	hud.Summary.OpenBag.Activated:Fire()
 	check('inventory opens with a visible loading state before first snapshot',bag.Visible and bag.Capacity.Text=='Loading inventory…' and bag.Feedback.Text=='Loading inventory…')
 	bag.Close.Activated:Fire()
+	do
+		show(uiData({Status='Waiting',Queued=false}));Run.RenderStepped:Fire()
+		local join=hud.Summary.DeploymentQueue
+		join.Activated:Fire()
+		local command=net.Action.Requests[#net.Action.Requests]
+		check('visible lobby button queues on touch or click',join.Visible and join.Text=='Join next round' and join.Size.Y.Offset>=44 and command[1]=='Queue' and command[2]==true)
+		show(uiData({Status='Waiting',Queued=true}));Run.RenderStepped:Fire();join.Activated:Fire()
+		check('queued lobby button can cancel before deployment',net.Action.Requests[#net.Action.Requests][2]==false)
+		show(uiData());Run.RenderStepped:Fire()
+		check('active players have no lobby queue toggle',not join.Visible)
+	end
 	show(uiData());hud.Summary.OpenBag.Activated:Fire();Run.RenderStepped:Fire()
 	check('client active countdown runs while battlefield is occupied',hud.Summary.Timer.Text=='Round · 1:00')
 	check('client warns of global gas as extraction deadline approaches',hud.Summary.Hint.Text=='TOXIC GAS · finish extraction before 00:00' and hasText('Finish extraction before 00:00 to earn '..C.Economy.CurrencyName..'. Toxic gas eliminates anyone left.'))
@@ -272,6 +283,13 @@ do
 		show(d)
 	end
 	marketShow();marketGui.MarketToggle.Activated:Fire()
+	check('market touch cannot cover an open backpack',bag.Visible and not marketWindow.Visible)
+	bag.Close.Activated:Fire()
+	uiPlayer.PlayerGui:SetAttribute('ScavengerHelpOpen',true)
+	input.InputBegan:Fire({KeyCode=enums.KeyCode.N},false)
+	check('market shortcut respects the Help window',not marketWindow.Visible)
+	uiPlayer.PlayerGui:SetAttribute('ScavengerHelpOpen',false)
+	marketGui.MarketToggle.Activated:Fire()
 	check('market opens from touch button and reserves modal state',marketWindow.Visible and uiPlayer.PlayerGui:GetAttribute('ScavengerMarketOpen') and not hud.Enabled)
 	check('market shows actual balance and available backpack space',marketWindow.Summary.Text=='50000 Cash  ·  Backpack 0 / 2  ·  2 free')
 	local marketRows=marketWindow.Items
@@ -362,6 +380,8 @@ do
 	check('weapon shop preserves existing field map modal guard',not cashUI.ShopFrame.Visible)
 	uiPlayer.PlayerGui:SetAttribute('ScavengerMapOpen',false)
 	uiPlayer.PlayerGui:SetAttribute('ScavengerInventoryOpen',true)
+	shopToggle.Activated:Fire()
+	check('weapon shop rejects activation while backpack owns the screen',not cashUI.ShopFrame.Visible)
 	check('shop toggle hides while inventory modal is open',not shopToggle.Visible)
 	uiPlayer.PlayerGui:SetAttribute('ScavengerInventoryOpen',false)
 	check('shop toggle returns above summary as a full-size touch control',shopToggle.Visible and shopToggle.Size.Y.Offset==44 and uiPlayer.PlayerGui.WeaponShopToggle.DisplayOrder>hud.DisplayOrder)

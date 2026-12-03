@@ -139,7 +139,7 @@ do
 	moduleValues.Profiles.Save=function()return true end
 	S=loadSource('Service.luau',{script=modules.Service});moduleValues.Service=S;S.Init()
 	local donor,departing,viewer=player(),player(),player()
-	for _,pl in ipairs({donor,departing,viewer}) do Players.PlayerAdded:Fire(pl) end
+	for _,pl in ipairs({donor,departing,viewer}) do joinQueue(pl) end
 	advance(C.IntermissionSeconds+0.2)
 	setBag(S.States[donor],{gem=2});donor.Character.Humanoid.Health=0
 	local bag=assert(map.Drops:FindFirstChild('ScavengedLoot_'..donor.UserId))

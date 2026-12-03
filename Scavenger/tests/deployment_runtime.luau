@@ -108,7 +108,7 @@ do
 		moduleValues.Profiles.Save=function()return true end
 		C.SpawnSettings.PlayerCountWeights={[count]=1}
 		S=loadSource('Service.luau',{script=modules.Service});moduleValues.Service=S;S.Init()
-		local list={};for _=1,n do local p=player();Players.PlayerAdded:Fire(p);table.insert(list,p) end
+		local list={};for _=1,n do local p=player();joinQueue(p);table.insert(list,p) end
 		return list
 	end
 	local function activeCount()local count=0;for _,s in pairs(S.States) do if s.Status=='Active' then count+=1 end end;return count end
@@ -151,6 +151,24 @@ do
 		end
 	end
 	fixture(0,1);check('zero eligible players never enter Active or consume a round id',not S.StartRound() and S.Phase~='Active' and S.RoundId==0)
+	do
+		local p=player();Players.PlayerAdded:Fire(p)
+		local st=S.States[p]
+		check('new player can prepare in the same-place lobby indefinitely',snapshot(p).Queued==false and not S.StartRound() and not p:GetAttribute('SOOSpectating'))
+		net.Action.OnServerEvent:Fire(p,'Queue',true)
+		check('lobby queue action deploys through the normal allocator',snapshot(p).Queued and S.StartRound() and st.Status=='Active')
+		st.Unsecured={gem=1,bandage=1};st.BackpackItems=L.Instances({gem=1})
+		st.BackpackItems.supply={Id='bandage',Units=1,Purchased=true}
+		p.Character:PivotTo(st.Extraction.Zone.Pad.CFrame);assert(S.StartExtract(p,st.Extraction.Zone))
+		RS.TDM.LeaveRoom.OnServerEvent:Fire(p,S.RoundId-1)
+		check('delayed return from an earlier round leaves current extraction alone',st.Status=='Active' and st.ExtractToken~=nil)
+		RS.TDM.LeaveRoom.OnServerEvent:Fire(p,S.RoundId)
+		check('return cancels extraction and takes the player to the protected lobby',st.Queued==false and st.Status=='Waiting' and st.ExtractToken==nil and not p:GetAttribute('SOOSpectating') and (p.Character.HumanoidRootPart.Position-C.WaitingPosition).Magnitude<12)
+		check('forfeiting a round pays nothing and preserves purchased supplies',st.ScavengerCash==0 and st.Unsecured.gem==nil and st.Unsecured.bandage==1 and not S.StartRound())
+		advance(0.6);net.Action.OnServerEvent:Fire(p,'Queue',true)
+		floorValid=false;check('unavailable deployment retains the queue and safe lobby',not S.StartRound() and st.Queued and st.Status=='Waiting')
+		floorValid=true;check('queue retries successfully after spawn recovery',S.StartRound() and st.Status=='Active');S.EndRound()
+	end
 	fixture(7,2);local oldCapacity=C.MaxPlayersPerRound;C.MaxPlayersPerRound=2
 	check('more waiting players cannot exceed configured round capacity',S.StartRound() and activeCount()==2);S.EndRound();C.MaxPlayersPerRound=oldCapacity
 	fixture(7,1);floorValid=false

@@ -62,11 +62,13 @@ function M.Start()
 	action=button(window,"Transact",UDim2.new(0,192,1,-94),UDim2.new(1,-204,0,44),"Choose item",transact)
 	local notice=label(window,"Feedback",UDim2.new(0,12,1,-44),UDim2.new(1,-24,0,40),feedback,amber);notice.TextSize=12
 	local previousMouse,previousIcon;local hidden={}
+	local function blocked()
+		return not gui.Enabled or player:GetAttribute("SOOSpectating") or pg:GetAttribute("ScavengerInventoryOpen")
+			or pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerMissionsOpen")
+			or pg:GetAttribute("ScavengerHelpOpen") or pg:GetAttribute("ScavengerBoardOpen")
+	end
 	setVisible=function(visible)
-		if visible and not gui.Enabled then return end
-		if visible and pg:GetAttribute("ScavengerMapOpen") then return end
-		if visible and pg:GetAttribute("ScavengerMissionsOpen") then return end
-		if visible and player:GetAttribute("SOOSpectating") then return end
+		if visible and blocked() then return end
 		if window.Visible==visible then return end
 		window.Visible=visible;pg:SetAttribute("ScavengerMarketOpen",visible)
 		if visible then
@@ -150,7 +152,7 @@ function M.Start()
 	end)
 	UIS.InputBegan:Connect(function(input,processed)
 		if processed then return end
-		if input.KeyCode==Enum.KeyCode.N then setVisible(not window.Visible)
+		if input.KeyCode==Enum.KeyCode.N and not pg:GetAttribute("ScavengerResultsOpen") then setVisible(not window.Visible)
 		elseif input.KeyCode==Enum.KeyCode.Escape and window.Visible then setVisible(false) end
 	end)
 	pg:GetAttributeChangedSignal("ScavengerMarketRequested"):Connect(function()setVisible(true)end)
@@ -159,7 +161,7 @@ function M.Start()
 	gui:GetPropertyChangedSignal("Enabled"):Connect(function()if not gui.Enabled then setVisible(false) end end)
 	Run.RenderStepped:Connect(function()
 		for _,entry in ipairs(icons) do entry.Icon.ImageTransparency=entry.Artwork.IsLoaded and 1 or 0 end
-		toggle.Visible=not window.Visible and not player:GetAttribute("SOOSpectating") and not pg:GetAttribute("ScavengerInventoryOpen") and not pg:GetAttribute("ScavengerMissionsOpen")
+		toggle.Visible=not window.Visible and not blocked() and not pg:GetAttribute("ScavengerResultsOpen")
 		if window.Visible then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
 		if pending and not pending.TimedOut and os.clock()-pending.At>=6 then pending.TimedOut=true;render() end
 		if confirmation and confirmation.Until<os.clock() then confirmation=nil;feedback="Confirmation expired. Review the total before purchasing.";render() end

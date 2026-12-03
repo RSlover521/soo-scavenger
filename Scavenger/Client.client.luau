@@ -55,6 +55,11 @@ end
 resize();gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 player.PlayerGui:GetAttributeChangedSignal("ScavengerBossVisible"):Connect(resize)
 local data;local tab="Backpack";local render;local pending;local requestSerial=0
+local queueButton=button(hud,"DeploymentQueue",UDim2.fromOffset(12,128),UDim2.new(1,-24,0,44),"Join next round",function()
+	if data and data.Status~="Active" then net.Action:FireServer("Queue",data.Queued==false) end
+end)
+queueButton.Visible=false
+queueButton.Modal=true
 local feedbackText="";local feedbackColor=amber;local feedbackUntil=0
 local connectingSince=os.clock()
 local function tell(message,color)
@@ -80,11 +85,13 @@ local function setVisible(visible)
 		net.Action:FireServer("CloseLoot")
 	end
 end
+local function inventoryBlocked()
+	local pg=player.PlayerGui
+	return not gui.Enabled or player:GetAttribute("SOOSpectating") or pg:GetAttribute("ScavengerMapOpen")
+		or pg:GetAttribute("ScavengerHelpOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen") or pg:GetAttribute("ScavengerResultsOpen")
+end
 local function toggle()
-	if player.PlayerGui:GetAttribute("ScavengerMapOpen") then return end
-	if player.PlayerGui:GetAttribute("ScavengerHelpOpen") then return end
-	if player.PlayerGui:GetAttribute("ScavengerMissionsOpen") then return end
-	if player:GetAttribute("SOOSpectating") or not gui.Enabled then return end
+	if inventoryBlocked() then return end
 	if bag.Visible and tab=="Backpack" then setVisible(false)
 	else tab="Backpack";setVisible(true);if data then render(data) else net.Action:FireServer("Sync") end end
 end
@@ -204,7 +211,7 @@ end
 render=function(d,openLoot)
 	data=d
 	if openLoot and d.Container then
-		if gui.Enabled then tab="Chest";setVisible(true) else net.Action:FireServer("CloseLoot") end
+		if not inventoryBlocked() then tab="Chest";setVisible(true) else net.Action:FireServer("CloseLoot") end
 	end
 	-- Chest and player-drop viewers share this close path, including cursor restore.
 	-- A removed container must not close a backpack the player selected manually.
@@ -280,10 +287,7 @@ player:GetAttributeChangedSignal("SOOSpectating"):Connect(function()
 	if player:GetAttribute("SOOSpectating") then pending=nil;setVisible(false) end
 end)
 UIS.InputBegan:Connect(function(input,processed)
-	if player.PlayerGui:GetAttribute("ScavengerMissionsOpen") then return end
-	if player.PlayerGui:GetAttribute("ScavengerMapOpen") then return end
-	if player.PlayerGui:GetAttribute("ScavengerHelpOpen") then return end
-	if player:GetAttribute("SOOSpectating") then return end
+	if inventoryBlocked() then return end
 	if processed then return end
 	if input.KeyCode==Enum.KeyCode.V then toggle()
 	elseif input.KeyCode==Enum.KeyCode.Escape and bag.Visible then setVisible(false)
@@ -301,7 +305,7 @@ Run.RenderStepped:Connect(function()
 		end
 	end
 	if bag.Visible and gui.Enabled then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
-	notice.Visible=gui.Enabled and not bag.Visible and not player.PlayerGui:GetAttribute("ScavengerHelpOpen") and not player.PlayerGui:GetAttribute("ScavengerMissionsOpen") and os.clock()<noticeUntil
+	notice.Visible=not inventoryBlocked() and not bag.Visible and os.clock()<noticeUntil
 	local objectivePanel=gui:FindFirstChild("CurrentObjective");local resultsPanel=gui:FindFirstChild("ExtractionResults")
 	if resultsPanel and resultsPanel.Visible then notice.Visible=false
 	elseif objectivePanel and objectivePanel.Visible and (gui.AbsoluteSize.X<700 or gui.AbsoluteSize.Y<520) then notice.Visible=false end
@@ -318,7 +322,11 @@ Run.RenderStepped:Connect(function()
 	local extracting=data.Phase=="Active" and data.Status=="Active" and remaining>0 and data.ExtractUntil~=nil
 	progress.Visible=extracting;fill.Size=UDim2.fromScale(extracting and math.clamp(1-(data.ExtractUntil-workspace:GetServerTimeNow())/C.ExtractSeconds,0,1) or 0,1)
 	bagProgress.Visible=extracting;bagFill.Size=fill.Size
-	hud.Visible=not bag.Visible and not (resultsPanel and resultsPanel.Visible) and not player.PlayerGui:GetAttribute("ScavengerMissionsOpen")
+	hud.Visible=not bag.Visible and not (resultsPanel and resultsPanel.Visible) and not inventoryBlocked()
+	queueButton.Visible=data.Status~="Active" and not player:GetAttribute("SOOSpectating")
+	hint.Visible=not queueButton.Visible
+	queueButton.Text=data.Queued==false and "Join next round" or "Queued · Stay in lobby"
+	if data.Queued==false then timer.Text="LOBBY · Prepare for deployment" end
 	if extracting then
 			hint.Text="EXTRACTING: "..math.max(0,math.ceil(data.ExtractUntil-workspace:GetServerTimeNow())).."s — finish before 00:00"
 		if bag.Visible and not pending then feedback.Text=hint.Text.." · Loot: "..data.UnsecuredValue.." Cash";feedback.TextColor3=green end

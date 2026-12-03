@@ -85,7 +85,7 @@ do
 	moduleValues.Profiles.Load=function()return {Secured={},ScavengerCash=0,OwnedWeapons={},SessionOnly=true}end
 	moduleValues.Profiles.Save=function()return true end
 	S=loadSource('Service.luau',{script=modules.Service});moduleValues.Service=S;S.Init()
-	local a,b=player(),player();Players.PlayerAdded:Fire(a);Players.PlayerAdded:Fire(b);assert(S.StartRound())
+	local a,b=player(),player();joinQueue(a);joinQueue(b);assert(S.StartRound())
 	local st=S.States[a];local chest=map.Containers.C01;a.Character:PivotTo(cf(chest.Base.Position));assert(S.Loot(a,chest))
 	check('canonical chest hook advances tutorial and both missions once',st.Tutorial.Stage=='Collect' and st.Missions.Entries.first_discovery.Completed and st.Missions.Entries.treasure_hunter.Progress==1)
 	net.Action.OnServerEvent:Fire(a,'Tutorial','Replay');S.Loot(a,chest)

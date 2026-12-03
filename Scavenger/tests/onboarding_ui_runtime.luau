@@ -88,6 +88,8 @@ do
 	for _,view in ipairs({{X=1280,Y=662},{X=800,Y=550},{X=320,Y=510},{X=568,Y=262},{X=480,Y=320}})do
 		screen.AbsoluteSize=view;Run.RenderStepped:Fire()
 		check('objective authored bounds fit safe viewport '..view.X..'x'..view.Y,panel.Position.X.Offset>=0 and panel.Position.X.Offset+panel.Size.X.Offset<=view.X and panel.Position.Y.Offset-panel.Size.Y.Offset>=0 and panel.Position.Y.Offset<=view.Y)
+		check('objective clears summary and bottom action buttons at '..view.X..'x'..view.Y,
+			(panel.Position.X.Offset>=304 or panel.Position.Y.Offset-panel.Size.Y.Offset>=236) and panel.Position.Y.Offset<=view.Y-56)
 	end
 	pg:SetAttribute('ScavengerMarketOpen',true);Run.RenderStepped:Fire()
 	check('market hides onboarding and releases reserved map space',not panel.Visible and pg:GetAttribute('ScavengerObjectiveTop')==-1)

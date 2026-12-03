@@ -47,7 +47,7 @@ function M.Start(options)
 	local function tell(text)feedback.Text=text;toastText.Text=text;noticeUntil=os.clock()+4;noticeKind="Updated" end
 	local function blocked()
 		return not gui.Enabled or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or
-			pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerHelpOpen")
+			pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerHelpOpen") or pg:GetAttribute("ScavengerBoardOpen") or pg:GetAttribute("ScavengerResultsOpen")
 	end
 	setOpen=function(open)
 		if open and blocked() then return end

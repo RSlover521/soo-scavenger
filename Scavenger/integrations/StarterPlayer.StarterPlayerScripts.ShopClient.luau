@@ -279,16 +279,24 @@ if SCAVENGER then
 	toggleButton.BackgroundTransparency=0;toggleButton.BackgroundColor3=ACCENT_COLOR;toggleButton.Font=Enum.Font.GothamBold;toggleButton.TextScaled=false;toggleButton.TextSize=14;toggleButton.TextStrokeTransparency=1;toggleCorner.CornerRadius=UDim.new(0,6)
 	-- Cash is already visible in the Scavenger summary and in the shop header.
 	coinsCounter.Visible=false
-	local function inventoryVisibility() toggleButton.Visible=not player.PlayerGui:GetAttribute("ScavengerInventoryOpen") and not player.PlayerGui:GetAttribute("ScavengerMissionsOpen") end
-	inventoryVisibility();player.PlayerGui:GetAttributeChangedSignal("ScavengerInventoryOpen"):Connect(inventoryVisibility)
-	player.PlayerGui:GetAttributeChangedSignal("ScavengerMissionsOpen"):Connect(inventoryVisibility)
+	local blockers={"ScavengerInventoryOpen","ScavengerMissionsOpen","ScavengerHelpOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerBoardOpen","ScavengerResultsOpen"}
+	local function updateToggle()
+		for _,attribute in ipairs(blockers) do
+			if player.PlayerGui:GetAttribute(attribute) then toggleButton.Visible=false;return end
+		end
+		toggleButton.Visible=true
+	end
+	for _,attribute in ipairs(blockers) do player.PlayerGui:GetAttributeChangedSignal(attribute):Connect(updateToggle) end
+	updateToggle()
 	local function resizeShop()
 		local view=screenGui.AbsoluteSize;if view.X<=0 or view.Y<=0 then return end
 		shopFrame.Size=UDim2.fromOffset(math.min(560,view.X-24),math.min(560,view.Y-12))
 		local summaryWidth=math.min(292,view.X-24)
-		toggleButton.Position=UDim2.fromOffset(12+summaryWidth/2+4,188);toggleButton.AnchorPoint=Vector2.new(0,0);toggleButton.Size=UDim2.fromOffset(summaryWidth/2-16,44)
+		local shifted=view.X<650 and view.Y>=420 and player.PlayerGui:GetAttribute("ScavengerBossVisible")
+		toggleButton.Position=UDim2.fromOffset(12+summaryWidth/2+4,shifted and 298 or 188);toggleButton.AnchorPoint=Vector2.new(0,0);toggleButton.Size=UDim2.fromOffset(summaryWidth/2-16,44)
 	end
 	resizeShop();screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeShop)
+	player.PlayerGui:GetAttributeChangedSignal("ScavengerBossVisible"):Connect(resizeShop)
 end
 
 local updateBuyButtons
@@ -471,10 +479,11 @@ local mouseUnlockConnection = nil
 local hiddenGuis = {}
 
 local function setShopVisible(visible)
-	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (player.PlayerGui:GetAttribute("ScavengerMapOpen") or player.PlayerGui:GetAttribute("ScavengerMarketOpen") or player.PlayerGui:GetAttribute("ScavengerMissionsOpen")))) then return end
+	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (not toggleButton.Visible or not toggleGui.Enabled))) then return end
 	if SCAVENGER and shopFrame.Visible==visible then return end
 	shopFrame.Visible = visible
 	local playerGui = player:FindFirstChild("PlayerGui")
+	if SCAVENGER and playerGui then playerGui:SetAttribute("ScavengerWeaponShopOpen",visible) end
 
 	if visible then
 		if SCAVENGER then sendCatalogRemote:FireServer() end

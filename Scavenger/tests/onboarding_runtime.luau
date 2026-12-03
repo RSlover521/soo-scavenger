@@ -8,7 +8,7 @@ do
 	moduleValues.Profiles.Load=function()return {Secured={},ScavengerCash=0,OwnedWeapons={},SessionOnly=true}end
 	moduleValues.Profiles.Save=function(pl,st,release)table.insert(saves,{p=pl,s=st,release=release});return true end
 	S=loadSource('Service.luau',{script=modules.Service});moduleValues.Service=S;S.Init()
-	local a,b=player(),player();Players.PlayerAdded:Fire(a);Players.PlayerAdded:Fire(b)
+	local a,b=player(),player();joinQueue(a);joinQueue(b)
 	assert(S.StartRound())
 	local st=S.States[a]
 	check('onboarding first round receives one private Find objective',snapshot(a).Tutorial.Stage=='Find' and not snapshot(a).Tutorial.Completed and snapshot(a).Extraction.Id==st.Extraction.Id)
@@ -60,7 +60,7 @@ do
 	assert(S.StartRound());local exit=st.Extraction
 	a.Character:PivotTo(exit.Zone.Pad.CFrame);assert(S.StartExtract(a,exit.Zone));advance(C.ExtractSeconds+0.2)
 	check('empty extraction gives zero confirmed reward and keeps tutorial resumable',not st.Tutorial.Completed and snapshot(a).Tutorial.Outcome=='extract_empty' and snapshot(a).Results.CashEarned==0 and snapshot(a).Results.LootCount==0)
-	local late=player();Players.PlayerAdded:Fire(late)
+	local late=player();joinQueue(late)
 	check('late join receives waiting guidance without an extraction assignment',S.States[late].Status=='Waiting' and snapshot(late).Extraction==false and snapshot(late).Tutorial.Stage=='Find')
 	local before=#saves;Players.PlayerRemoving:Fire(late)
 	check('disconnect releases tutorial in existing profile final save',S.States[late]==nil and #saves>before and saves[#saves].release and saves[#saves].s.Tutorial.Stage=='Find')

@@ -12,7 +12,10 @@ if not Run:IsStudio() then store=DSS:GetDataStore(C.DataStoreName) end
 local function clean(data)
 	local bag={};data=type(data)=="table" and table.clone(data) or {}
 	for id,q in pairs(type(data.Secured)=="table" and data.Secured or {}) do
-		if C.Items[id] and type(q)=="number" and q==q and q>0 then bag[id]=math.min(100000,math.floor(q)) end
+		if C.Items[id] and type(q)=="number" and q>0 then
+			assert(q<=C.Economy.MaxCash,"Invalid secured quantity")
+			bag[id]=math.floor(q)
+		end
 	end
 	local cash=data.ScavengerCash
 	if cash==nil then cash=C.Economy.StartingCash end

@@ -67,7 +67,7 @@ function M.Start(options)
 		if player:GetAttribute("SOOSpectating") or not data or data.Status=="Active" then return end
 		dismissed=result and result.Id;releaseReceiptCursor();marketSequence+=1;options.OpenMarket(marketSequence)
 	end);market.Position=UDim2.new(0,12,1,-52);market.Size=UDim2.new(1,-72,0,44)
-	local resultsClose=button(results,"Dismiss","×",function()dismissed=result and result.Id end);resultsClose.Position=UDim2.new(1,-52,1,-52);resultsClose.Size=UDim2.fromOffset(40,44)
+	local resultsClose=button(results,"Dismiss","×",function()dismissed=result and result.Id end);resultsClose.Position=UDim2.new(1,-52,1,-52);resultsClose.Size=UDim2.fromOffset(44,44)
 	resultsClose.Modal=true
 	local function inputHint()
 		local last=UIS:GetLastInputType()
@@ -76,29 +76,46 @@ function M.Start(options)
 		return "Approach a container and hold E when its search prompt appears.","Press M or select Map to find your destination."
 	end
 	local function blocked()
-		return not gui.Enabled or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerMissionsOpen")
+		return not gui.Enabled or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen")
 	end
 	local function resize()
 		local v=gui.AbsoluteSize;if v.X<=0 or v.Y<=0 then return end
-		local short=v.Y<420 or (v.Y<520 and v.X>=520);local width=math.min(354,v.X-24);local bottom=72
-		if short then local left=v.X>=520 and 316 or 12;width=math.min(354,v.X-left-12);objective.Position=UDim2.fromOffset(left,v.Y-12);results.Position=UDim2.fromOffset(left,v.Y-12)
-		else objective.Position=UDim2.fromOffset(12,v.Y-bottom);results.Position=objective.Position end
-		objective.Size=UDim2.fromOffset(width,196);results.Size=UDim2.fromOffset(width,math.min(264,v.Y-24))
+		local short=v.Y<420 or (v.Y<520 and v.X>=520)
+		local side=short and v.X>=440
+		local left=side and 316 or 12
+		local width=math.min(354,v.X-left-12)
+		local bottom=v.Y-72
+		local summaryBottom=(v.X<650 and v.Y>=420 and pg:GetAttribute("ScavengerBossVisible")) and 346 or 236
+		local available=bottom-(side and 8 or summaryBottom+4)
+		local height=math.clamp(available,0,196)
+		objective.Position=UDim2.fromOffset(left,bottom)
+		objective.Size=UDim2.fromOffset(width,height)
+		objective.ClipsDescendants=true
+		heading.Visible=height>=68
+		primary.Position=UDim2.fromOffset(12,heading.Visible and 28 or 2)
+		primary.Size=UDim2.new(1,-24,0,math.min(40,height))
+		detail.Visible=height>=132 and width>=200
+		optional.Visible=height>=192 and width>=200
+		local receiptLeft=short and v.X>=650 and 316 or 12
+		results.Position=UDim2.fromOffset(receiptLeft,short and v.Y-12 or bottom)
+		results.Size=UDim2.fromOffset(math.min(354,v.X-receiptLeft-12),math.min(264,v.Y-24))
 		resultsBody.Size=UDim2.new(1,-24,0,short and 100 or 112);marketHint.Position=UDim2.fromOffset(12,short and 140 or 154);marketHint.Size=UDim2.new(1,-24,0,short and 38 or 48)
 		helpToggle.Position=UDim2.new(0,v.X<400 and 120 or 168,1,-56);help.Size=UDim2.fromOffset(math.min(500,v.X-24),math.min(546,v.Y-16))
 		-- Shared with MapClient so a phone's minimap can shrink above this panel.
-		pg:SetAttribute("ScavengerObjectiveTop",(objective.Visible or results.Visible) and (objective.Position.Y.Offset-(results.Visible and results.Size.Y.Offset or objective.Size.Y.Offset)) or -1)
+		local reserved=results.Visible and results or objective
+		pg:SetAttribute("ScavengerObjectiveTop",reserved.Visible and (reserved.Position.Y.Offset-reserved.Size.Y.Offset) or -1)
 		if pg:GetAttribute("ScavengerMissionTrackerVisible") then pg:SetAttribute("ScavengerObjectiveTop",pg:GetAttribute("ScavengerMissionTrackerTop")) end
 	end
 	refresh=function()
 		local active=data and data.Phase=="Active" and data.Status=="Active";local spectating=player:GetAttribute("SOOSpectating")
 		if reviewing and (blocked() or spectating) then setReview(false) end
-		helpToggle.Visible=not blocked() and not spectating and not reviewing
 		results.Visible=not blocked() and not reviewing and result~=nil and result.Id~=dismissed and not active
+		helpToggle.Visible=not blocked() and not spectating and not reviewing and not results.Visible
+		if pg:GetAttribute("ScavengerResultsOpen")~=results.Visible then pg:SetAttribute("ScavengerResultsOpen",results.Visible) end
 		objective.Visible=not blocked() and not reviewing and not results.Visible and data~=nil and not pg:GetAttribute("ScavengerMissionTrackerVisible")
 		local tutorial=data and data.Tutorial or {};local hint,mapHint=inputHint()
 		helpToggle.Text=tostring(UIS:GetLastInputType()):find("Gamepad") and "Help [↑]" or tostring(UIS:GetLastInputType()):find("Touch") and "Help" or "Help [F1]"
-		local key=tostring(tutorial.Stage)..":"..tostring(tutorial.Revision)..":"..tostring(data and data.Round)..":"..tostring(data and data.Status)..":"..tostring(data and data.CarriedLootValue)..":"..tostring(data and data.UnsecuredValue)..":"..tostring(spectating)..":"..tostring(UIS:GetLastInputType())..":"..tostring(math.floor(os.clock()<completedUntil and completedUntil or 0))
+		local key=tostring(data and data.Queued)..":"..tostring(tutorial.Stage)..":"..tostring(tutorial.Revision)..":"..tostring(data and data.Round)..":"..tostring(data and data.Status)..":"..tostring(data and data.CarriedLootValue)..":"..tostring(data and data.UnsecuredValue)..":"..tostring(spectating)..":"..tostring(UIS:GetLastInputType())..":"..tostring(math.floor(os.clock()<completedUntil and completedUntil or 0))
 		if key~=renderedKey then
 			renderedKey=key
 			basics.Text="Search for valuable items, survive, and reach your extraction point to secure your loot.\n\n1. SCAVENGE\n"..hint.." Select Take to add an item to your backpack. Each item shows its sell value.\n\n2. CHOOSE YOUR RISK\nYour backpack contains unsecured loot. Extract successfully to keep your earnings. The school contains more valuable loot but may be more dangerous. Extract now, or keep searching. Combat is optional.\n\n3. EXTRACT\n"..mapHint.." Follow your assigned green extraction marker. At your destination, use Begin extraction and stay in range until the countdown finishes. Your assignment is private. Extraction is mandatory: you have 10 minutes, and the countdown must finish before 00:00. Starting in time is not enough. Toxic gas eliminates anyone left anywhere on the map, including buildings, underground rooms and extraction points. Unsecured loot is lost; purchased supplies, loadout and secured stash stay protected.\n\n4. PREPARE\nSpend Scavenger Cash on ammunition and medical supplies in the Market between rounds. Purchased supplies retained after extraction are not sold for loot earnings."
@@ -124,6 +141,7 @@ function M.Start(options)
 				if tutorial.Outcome=="timeout" then detail.Text="Toxic gas overtook the map. Extraction failed; unsecured loot lost. Protected inventory is safe. Tutorial resumes next round."
 				elseif data and data.Status=="Eliminated" then detail.Text="You were eliminated. Your unsecured loot was dropped; your loadout is safe. Tutorial progress resumes next round."
 				elseif tutorial.Outcome=="extract_empty" then detail.Text="You extracted safely with no loot earnings. Search a chest and collect an item next round."
+				elseif data and data.Queued==false then detail.Text="Visit the Market to prepare, then select Join next round. You can stay in the lobby as long as you like."
 				else detail.Text="Waiting for deployment. Search loot chests, collect valuables, and use your private extraction to secure earnings." end
 				optional.Text=spectating and "Watch the remaining players. Market becomes available after spectating." or "Spend Scavenger Cash on ammunition and medical supplies in the Market."
 			end
@@ -182,7 +200,7 @@ function M.Start(options)
 		if reviewing then setReview(false) end
 		if receiptCursor then UIS.MouseBehavior=receiptMouse or Enum.MouseBehavior.LockCenter;UIS.MouseIconEnabled=receiptIcon end
 		for _,connection in ipairs(connections) do connection:Disconnect() end
-		pg:SetAttribute("ScavengerObjectiveTop",-1);pg:SetAttribute("ScavengerHelpOpen",false)
+		pg:SetAttribute("ScavengerObjectiveTop",-1);pg:SetAttribute("ScavengerHelpOpen",false);pg:SetAttribute("ScavengerResultsOpen",false)
 		objective:Destroy();help:Destroy();helpToggle:Destroy();results:Destroy()
 	end
 	refresh();return controller

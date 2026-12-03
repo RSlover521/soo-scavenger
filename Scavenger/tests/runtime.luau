@@ -195,6 +195,10 @@ local function player()
 	end
 	p:LoadCharacterAsync();return p
 end
+local function joinQueue(p)
+	Players.PlayerAdded:Fire(p)
+	net.Action.OnServerEvent:Fire(p,'Queue',true)
+end
 local S=loadSource('Service.luau',{script=modules.Service})
 moduleValues.Service=S
 local function register(p)
@@ -386,7 +390,7 @@ Run.IsStudio=function()return true end
 for _,old in ipairs(Players:GetPlayers()) do old.Parent=nil end
 queue={};S.States={}; -- The module closes over its original table; load a fresh module instead.
 S=loadSource('Service.luau',{script=modules.Service});S.Init()
-local a=player();Players.PlayerAdded:Fire(a);advance(0.6)
+local a=player();joinQueue(a);advance(0.6)
 check('loaded waiting player publishes Waiting instead of Loading',S.States[a].Status=='Waiting' and a:GetAttribute('ScavengerStatus')=='Waiting' and a:GetAttribute('ScavengerDataReady')==true)
 local safeTool=object('Tool','SafeAreaLoadout',a.Backpack)
 a.Character.Humanoid.Health=0;advance(3.6)
@@ -413,7 +417,7 @@ advance(0.3);net.Action.OnServerEvent:Fire(a,'Drop',requestLoot.Items[1].Instanc
 check('stale drop returns failure reason and refreshed inventory',not snapshot(a).ActionResult.Ok and string.find(snapshot(a).ActionResult.Message,'no longer',1,true) and snapshot(a).Count==0)
 advance(0.3);net.Action.OnServerEvent:Fire(a,'Take',{Items={gem=999}},'gem')
 check('malformed remote container cannot inject inventory',L.Count(sa.Unsecured)==0)
-local b=player();Players.PlayerAdded:Fire(b);advance(0.6)
+local b=player();joinQueue(b);advance(0.6)
 check('late join cannot expand the chosen round population',S.States[b].Status=='Waiting' and b:GetAttribute('SOOSpectating'))
 S.EndRound();S.StartRound()
 check('waiting late join participates next round with preserved queue priority',S.States[b].Status=='Active')
@@ -477,7 +481,7 @@ do
 		moduleValues.Profiles.Save=function()return true end
 		S=loadSource('Service.luau',{script=modules.Service});S.Init()
 		local players={}
-		for _=1,count do local pl=player();Players.PlayerAdded:Fire(pl);table.insert(players,pl) end
+		for _=1,count do local pl=player();joinQueue(pl);table.insert(players,pl) end
 		advance(1.1)
 		if count>0 then assert(S.Phase=='Active','Fixture did not start') end
 		return table.unpack(players)
@@ -545,7 +549,7 @@ do
 	fixture(0)
 	local pending=player();local loadCharacter=pending.LoadCharacterAsync
 	pending.Character:Destroy();pending.Character=nil;pending.LoadCharacterAsync=function()end
-	Players.PlayerAdded:Fire(pending);advance(0.6)
+	joinQueue(pending);advance(0.6)
 	check('no ready characters cannot start an empty active round',S.Phase~='Active' and ends==0 and S.States[pending].Status=='Waiting')
 	pending.LoadCharacterAsync=loadCharacter;pending:LoadCharacterAsync();advance(1.1);pending.Character.Humanoid.Health=0
 	check('first delayed deployment then death completes battlefield immediately',ends==1 and zeroTimer(pending))

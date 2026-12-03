@@ -21,7 +21,7 @@ do
 		C.RoundSeconds=duration or 20;C.ResultsSeconds=5;C.IntermissionSeconds=1
 		S=loadSource('Service.luau',{script=modules.Service});moduleValues.Service=S;S.Init()
 		local players={}
-		for _=1,count do local pl=player();Players.PlayerAdded:Fire(pl);table.insert(players,pl) end
+		for _=1,count do local pl=player();joinQueue(pl);table.insert(players,pl) end
 		advance(1.1);assert(S.Phase=='Active')
 		return table.unpack(players)
 	end

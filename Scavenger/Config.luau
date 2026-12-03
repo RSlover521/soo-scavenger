@@ -30,7 +30,6 @@ local C = {
 		MaxCash = 9007199254740991, -- largest exact integer; reject overflow, never truncate a payout.
 		WeaponPrices = {["AK-47"]=50000, MP5=65000, Sniper=150000},
 	},
-	LobbyPlaceId = 131140113742026,
 	WaitingPosition = Vector3.new(-0.842, 124, 84.499),
 	-- Presentation only. This built-in placeholder is already used by the Blaster UI.
 	ItemPresentation = {PlaceholderImage="rbxasset://textures/ui/GuiImagePlaceholder.png"},
