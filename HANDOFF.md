@@ -59,8 +59,9 @@ Related system guides are [DEPLOYMENT.md](Scavenger/DEPLOYMENT.md),
   Clients cannot set stages, complete objectives or claim rewards.
 - The durable tutorial stage survives a failed round. If a returning player has
   no payable loot, the UI asks them to collect again without erasing milestones.
-- Empty extraction and timer survival do not complete the extraction tutorial.
-  Existing timer survival still secures loot through the original economy.
+- Extraction must complete before the server's 600-second deadline. Timeout
+  eliminates all remaining scavengers through the existing death inventory rules;
+  it never secures loot or awards Cash. Empty extraction does not complete the tutorial.
 - Tutorial review is transient and does not overwrite original completion.
   Repeated review requests and unchanged pickup milestones do not enqueue saves.
 - Optional objectives count unique normal chest/item IDs per round. Death-bag

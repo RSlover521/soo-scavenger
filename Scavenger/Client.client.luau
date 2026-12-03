@@ -7,6 +7,7 @@ local Text=game:GetService("TextService")
 local player=Players.LocalPlayer
 local net=RS:WaitForChild("Scavenger")
 local C=require(net.Config)
+local rarityPresentation=require(net:WaitForChild("RarityPresentation"))
 local extraction=require(net:WaitForChild("ExtractionPresentation")).Start()
 local currency=C.Economy.CurrencyName
 local gui=Instance.new("ScreenGui");gui.Name="ScavengerHUD";gui.ResetOnSpawn=false;gui.DisplayOrder=15;gui.Parent=player:WaitForChild("PlayerGui")
@@ -28,6 +29,8 @@ local function button(parent,name,pos,size,value,callback)
 	local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,6);corner.Parent=b;return b
 end
 local hud=panel("Summary",UDim2.fromOffset(12,12),UDim2.fromOffset(292,224))
+local missions=require(net:WaitForChild("MissionUI")).Start({Gui=gui,
+	Request=function(mode,id,hidden)net.Action:FireServer("Mission",mode,id,hidden)end})
 local title=label(hud,"Title",UDim2.fromOffset(12,8),UDim2.new(1,-24,0,24),"SCAVENGER",green);title.Font=Enum.Font.GothamBold
 local timer=label(hud,"Timer",UDim2.fromOffset(12,34),UDim2.new(1,-24,0,24),"Connecting…")
 local carried=label(hud,"Carried",UDim2.fromOffset(12,61),UDim2.new(1,-24,0,21),"BACKPACK  0 / "..C.CarryLimit.." slots",amber)
@@ -80,6 +83,7 @@ end
 local function toggle()
 	if player.PlayerGui:GetAttribute("ScavengerMapOpen") then return end
 	if player.PlayerGui:GetAttribute("ScavengerHelpOpen") then return end
+	if player.PlayerGui:GetAttribute("ScavengerMissionsOpen") then return end
 	if player:GetAttribute("SOOSpectating") or not gui.Enabled then return end
 	if bag.Visible and tab=="Backpack" then setVisible(false)
 	else tab="Backpack";setVisible(true);if data then render(data) else net.Action:FireServer("Sync") end end
@@ -165,6 +169,7 @@ local function row(item,value,action,enabled,callback)
 	rowOrder+=1
 	local frame=Instance.new("Frame");frame.Name="Item";frame.Size=UDim2.new(1,-8,0,72);frame.BackgroundColor3=Color3.fromRGB(29,42,45);frame.BorderSizePixel=0;frame.LayoutOrder=rowOrder;frame.Parent=scroll
 	frame.AutomaticSize=Enum.AutomaticSize.Y
+	rarityPresentation.Apply(frame,def.Rarity,{Disabled=action~=nil and (not enabled or pending~=nil)})
 	local content=Instance.new("Frame");content.Name="Content";content.Position=UDim2.fromOffset(8,8);content.Size=UDim2.new(1,-16,0,0);content.AutomaticSize=Enum.AutomaticSize.Y;content.BackgroundTransparency=1;content.Parent=frame
 	local padding=Instance.new("UIPadding");padding.PaddingBottom=UDim.new(0,8);padding.Parent=content
 	local stack=Instance.new("UIListLayout");stack.Padding=UDim.new(0,4);stack.SortOrder=Enum.SortOrder.LayoutOrder;stack.Parent=content
@@ -188,8 +193,8 @@ local function row(item,value,action,enabled,callback)
 	end
 	line(details,"Name",name,text,15,1)
 	line(details,"Value",value and (value.." Cash sell value") or "Sell value unavailable",amber,13,2)
-	if rarity then line(details,"Rarity",rarity,muted,12,3) end
-	line(content,"Description",description,muted,13,2)
+	if rarity then line(details,"Rarity",rarity,rarityPresentation.MutedText,12,3) end
+	line(content,"Description",description,rarityPresentation.MutedText,13,2)
 	if action then
 		local b=button(frame,"Action",UDim2.new(1,-88,0,8),UDim2.fromOffset(80,44),pending and "Wait…" or action,function()if enabled and not pending then callback() end end)
 		enabled=enabled and not pending
@@ -236,7 +241,7 @@ render=function(d,openLoot)
 		end
 		section("SECURED STASH / available to sell")
 		for _,item in ipairs(d.Secured) do local def=C.Items[item.Id];row(item,def and def.Value and def.Value*item.Count) end
-		if #d.Secured==0 then section("Extract or survive the timer to earn "..currency.." automatically.") end
+		if #d.Secured==0 then section("Finish extraction before 00:00 to earn "..currency..". Toxic gas eliminates anyone left.") end
 	end
 	scroll.CanvasPosition=position
 	sell.Text=d.Status=="Active" and "Extract to earn Cash" or ("Sell stash [Y]\n"..d.SecuredValue.." Cash")
@@ -255,7 +260,7 @@ net.Update.OnClientEvent:Connect(function(d)
 		if not d.Message then
 			local transition=d.Status=="Eliminated" and "Eliminated. Unsecured loot dropped; your loadout is safe." or
 				(d.Status=="Extracted" and "Extraction complete. Carried loot secured." or
-				(d.Status=="Survived" and "Round ended. Carried loot secured." or (d.Phase=="Results" and "Round ended. Next round soon.")))
+				(d.Phase=="Results" and "Round ended. Next round soon."))
 			if transition then tell(transition,d.Status=="Eliminated" and red or green);msg.Text=transition;msg.TextColor3=feedbackColor;noticeUntil=os.clock()+7 end
 		end
 	end
@@ -266,6 +271,7 @@ net.Update.OnClientEvent:Connect(function(d)
 	end
 	render(d,d.OpenLoot)
 	onboarding.Apply(d)
+	missions.Apply(d)
 end)
 gui:GetPropertyChangedSignal("Enabled"):Connect(function()
 	if not gui.Enabled and bag.Visible then setVisible(false) end
@@ -274,6 +280,7 @@ player:GetAttributeChangedSignal("SOOSpectating"):Connect(function()
 	if player:GetAttribute("SOOSpectating") then pending=nil;setVisible(false) end
 end)
 UIS.InputBegan:Connect(function(input,processed)
+	if player.PlayerGui:GetAttribute("ScavengerMissionsOpen") then return end
 	if player.PlayerGui:GetAttribute("ScavengerMapOpen") then return end
 	if player.PlayerGui:GetAttribute("ScavengerHelpOpen") then return end
 	if player:GetAttribute("SOOSpectating") then return end
@@ -294,9 +301,10 @@ Run.RenderStepped:Connect(function()
 		end
 	end
 	if bag.Visible and gui.Enabled then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
-	notice.Visible=gui.Enabled and not bag.Visible and not player.PlayerGui:GetAttribute("ScavengerHelpOpen") and os.clock()<noticeUntil
+	notice.Visible=gui.Enabled and not bag.Visible and not player.PlayerGui:GetAttribute("ScavengerHelpOpen") and not player.PlayerGui:GetAttribute("ScavengerMissionsOpen") and os.clock()<noticeUntil
 	local objectivePanel=gui:FindFirstChild("CurrentObjective");local resultsPanel=gui:FindFirstChild("ExtractionResults")
-	if gui.AbsoluteSize.X<700 and ((objectivePanel and objectivePanel.Visible) or (resultsPanel and resultsPanel.Visible)) then notice.Visible=false end
+	if resultsPanel and resultsPanel.Visible then notice.Visible=false
+	elseif objectivePanel and objectivePanel.Visible and (gui.AbsoluteSize.X<700 or gui.AbsoluteSize.Y<520) then notice.Visible=false end
 	if not data then
 		if os.clock()-connectingSince>8 then timer.Text="Connection delayed";feedback.Text="Inventory is still loading. Close and reopen to refresh." end
 		return
@@ -307,13 +315,14 @@ Run.RenderStepped:Connect(function()
 	local remaining=math.max(0,math.ceil(data.Deadline-workspace:GetServerTimeNow()-0.000001))
 	timer.Text=data.Phase=="Results" and "ROUND ENDED" or string.format("%s · %d:%02d",data.Phase=="Active" and "Round" or data.Phase,math.floor(remaining/60),remaining%60)
 	timer.TextColor3=data.Phase=="Active" and remaining<=30 and amber or text
-	local extracting=data.Phase=="Active" and data.Status=="Active" and data.ExtractUntil~=nil
+	local extracting=data.Phase=="Active" and data.Status=="Active" and remaining>0 and data.ExtractUntil~=nil
 	progress.Visible=extracting;fill.Size=UDim2.fromScale(extracting and math.clamp(1-(data.ExtractUntil-workspace:GetServerTimeNow())/C.ExtractSeconds,0,1) or 0,1)
 	bagProgress.Visible=extracting;bagFill.Size=fill.Size
-	hud.Visible=not bag.Visible
+	hud.Visible=not bag.Visible and not (resultsPanel and resultsPanel.Visible) and not player.PlayerGui:GetAttribute("ScavengerMissionsOpen")
 	if extracting then
-		hint.Text="EXTRACTING: "..math.max(0,math.ceil(data.ExtractUntil-workspace:GetServerTimeNow())).."s — stay here"
+			hint.Text="EXTRACTING: "..math.max(0,math.ceil(data.ExtractUntil-workspace:GetServerTimeNow())).."s — finish before 00:00"
 		if bag.Visible and not pending then feedback.Text=hint.Text.." · Loot: "..data.UnsecuredValue.." Cash";feedback.TextColor3=green end
+	elseif data.Status=="Active" and data.Phase=="Active" and remaining<=60 then hint.Text="TOXIC GAS · finish extraction before 00:00"
 	elseif data.Status=="Active" then hint.Text=data.Extraction and ("EXTRACT: "..data.Extraction.Name.." · one life") or "Reach your assigned extraction · one life"
 	elseif data.Status=="Waiting" then hint.Text="Waiting for deployment"
 	else hint.Text=data.Status.." · next round soon" end
@@ -322,6 +331,7 @@ end)
 net.Action:FireServer("Sync")
 gui.Destroying:Connect(extraction.Destroy)
 gui.Destroying:Connect(onboarding.Destroy)
+gui.Destroying:Connect(missions.Destroy)
 task.delay(2,function()net.Action:FireServer("Sync")end)
 if C.Boss and C.Boss.Enabled then task.spawn(function() require(net:WaitForChild("BossHUD")).Start() end) end
 task.spawn(function()require(net:WaitForChild("MarketplaceUI")).Start()end)

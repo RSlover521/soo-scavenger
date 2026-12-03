@@ -49,7 +49,7 @@ function HUD.Start()
 	end
 	local function receive(data)
 		if type(data)~="table" or player:GetAttribute("ScavengerStatus")~="Active" or player:GetAttribute("SOOSpectating") or
-			pg:GetAttribute("ScavengerInventoryOpen") then hide();return end
+			pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMissionsOpen") then hide();return end
 		local maximum=data.MaxHealth;local health=data.Health
 		if type(maximum)~="number" or type(health)~="number" or maximum~=maximum or health~=health or maximum<=0 or maximum==math.huge then hide();return end
 		health=math.clamp(health,0,maximum);lastUpdate=os.clock()
@@ -74,6 +74,7 @@ function HUD.Start()
 	end
 	table.insert(connections,net:GetAttributeChangedSignal("Phase"):Connect(function() if net:GetAttribute("Phase")~="Active" then hide() end end))
 	table.insert(connections,pg:GetAttributeChangedSignal("ScavengerInventoryOpen"):Connect(function() if pg:GetAttribute("ScavengerInventoryOpen") then hide() end end))
+	table.insert(connections,pg:GetAttributeChangedSignal("ScavengerMissionsOpen"):Connect(function() if pg:GetAttribute("ScavengerMissionsOpen") then hide() end end))
 	gui.Destroying:Connect(function()
 		running=false;hide();for _,c in ipairs(connections) do c:Disconnect() end
 	end)

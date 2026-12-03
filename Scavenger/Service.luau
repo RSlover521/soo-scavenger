@@ -13,6 +13,7 @@ local DropWorld=require(script.Parent.DropWorld)
 local SpectatorBody=require(script.Parent.SpectatorBody)
 local Tutorial=require(script.Parent.Tutorial)
 local Objectives=require(script.Parent.Objectives)
+local Missions=require(script.Parent.Missions)
 local Service={States={},Phase="Waiting",RoundId=0,Deadline=0}
 local states=Service.States
 local map=workspace:WaitForChild("ScavengerMap")
@@ -96,6 +97,7 @@ function Service.Send(player,message,openLoot,actionResult)
 		Count=L.Count(s.Unsecured),Capacity=C.CarryLimit,Backpack=L.DescribeInstances(inventory(s)),
 		Marketplace=Service.MarketSnapshot(player),
 		Tutorial=Tutorial.Snapshot(s),Objectives=Objectives.Snapshot(s),Results=s.Results or false,
+		Missions=Missions.Snapshot(s),
 		CanDrop=not not (active(player) and C.DiscardDroppedItems),
 		Container=loot and {Id=loot.Id,Kind=loot.Kind,Name=container:GetAttribute("Area") or container.Name,Items=L.DescribeInstances(loot.Items)} or false,
 		OpenLoot=openLoot,ActionResult=actionResult,ScavengerCash=s.ScavengerCash,CurrencyName=C.Economy.CurrencyName,
@@ -142,8 +144,9 @@ local function cancelExtract(player,message)
 	if extracting and message then Service.Send(player,message) end
 end
 local function saveProfile(player,s)
-	if s.Closing or s.SaveFailed then return end
-	if not Profiles.Save(player,s,false) and states[player]==s and not s.Closing then
+	if s.Closing or s.SaveFailed then return false end
+	local saved=Profiles.Save(player,s,false)
+	if not saved and states[player]==s and not s.Closing then
 		s.SaveFailed=true;player:SetAttribute("ScavengerDataReady",false)
 		cancelExtract(player)
 		-- Freeze reward mutations immediately after a failed save/lease loss.
@@ -153,10 +156,40 @@ local function saveProfile(player,s)
 		finishIfEmpty()
 		player:Kick("Scavenger profile saving is unavailable. Rejoin shortly; recent progress may not have saved.")
 	end
+	return saved
 end
 local function publishCash(player,s)
 	-- Attributes are display mirrors, never the source for balance or saving.
 	player:SetAttribute("ScavengerCash",s.ScavengerCash)
+end
+function Service.MissionAction(player,mode,id,hidden)
+	local s=states[player]
+	if not s or s.Closing or s.SaveFailed or not player.Parent or not player:GetAttribute("ScavengerDataReady") then return false,"Your profile is not ready." end
+	if s.MissionClaimBusy then return false,"A reward claim is being saved." end
+	if mode=="Track" then
+		if Missions.Preference(s,id,hidden) and not s.MissionPreferenceSavePending then
+			s.MissionPreferenceSavePending=true
+			task.delay(2,function()
+				s.MissionPreferenceSavePending=nil
+				if states[player]==s then saveProfile(player,s) end
+			end)
+		end
+		return true
+	end
+	if mode~="Claim" then return false,"Invalid mission action." end
+	-- Lock and commit before the first yield. Every retry sees the claimed flag.
+	s.MissionClaimBusy=true
+	s.MissionClaimId=id
+	local ok,message=Missions.Claim(s,id)
+	if ok then
+		-- Cash and claim flag share one atomic UpdateAsync snapshot and lease.
+		-- On an ambiguous failure do not roll back/retry a second payout: the
+		-- existing save-failure path freezes this session; rejoin reads the pair.
+		ok=saveProfile(player,s)
+		if ok then publishCash(player,s) else message="Claim could not be confirmed. Rejoin to reload your saved balance and mission." end
+	end
+	s.MissionClaimBusy=nil;s.MissionClaimId=nil
+	return ok,message
 end
 local function progressChanged(player,s,changed,bonus,completed)
 	if bonus and bonus>0 then
@@ -372,7 +405,8 @@ function Service.Loot(player,model)
 	local s=states[player];local loot=contents[model]
 	local before=tutorialVersion(s);Tutorial.Open(s,loot.Kind)
 	local bonus,completed=Objectives.Open(s,loot.Id,loot.Kind)
-	progressChanged(player,s,before~=tutorialVersion(s),bonus,completed)
+	local missionChanged=Missions.Search(s,Service.RoundId,loot.Id,loot.Kind)
+	progressChanged(player,s,missionChanged or before~=tutorialVersion(s),bonus,completed)
 	renderContainer(model,L.InstanceCount(contents[model].Items)==0)
 	Service.Send(player,nil,true)
 	return true
@@ -481,7 +515,7 @@ function Service.GrantBossLoot(player,token,position)
 	Service.Send(player,"Commander defeated! Your personal reward cache is beside the boss. Collect and extract to cash out.")
 	return true,model
 end
-local function eliminate(player)
+local function eliminate(player,reason)
 	local s=states[player];if not s then return end
 	if s.Status~="Active" then
 		-- A reset/death before deployment must not get another life from a delayed
@@ -493,7 +527,7 @@ local function eliminate(player)
 		return
 	end
 	status(player,"Eliminated");cancelExtract(player)
-	Tutorial.Failure(s,"death")
+	Tutorial.Failure(s,reason=="timeout" and "timeout" or "death")
 	if Service.Phase=="Active" then Service.Drop(player)
 	else
 		-- EndRound freezes transfers before processing a not-yet-observed death.
@@ -503,7 +537,14 @@ local function eliminate(player)
 	end
 	keepLoadout(player)
 	player:SetAttribute("Deaths",(player:GetAttribute("Deaths") or 0)+1)
-	Service.Send(player,"ELIMINATED — eligible backpack loot dropped. Your loadout, purchased supplies and secured stash are safe.")
+	if reason=="timeout" then
+		-- Finalize state and inventory before Died can re-enter elimination. Gas is
+		-- global: health is set directly, independent of cover or ForceFields.
+		local _,hum=alive(player);if hum then hum.Health=0 end
+		Service.Send(player,"TOXIC GAS — the entire map is overrun. Extraction failed. Unsecured loot lost; your loadout, purchased supplies and secured stash are safe.")
+	else
+		Service.Send(player,"ELIMINATED — eligible backpack loot dropped. Your loadout, purchased supplies and secured stash are safe.")
+	end
 	finishIfEmpty()
 end
 local function extractionValid(player,zone)
@@ -517,12 +558,10 @@ end
 function Service.Secure(player,reason)
 	local s=states[player]
 	if not s or s.Closing or s.SaveFailed or s.Status~="Active" or not alive(player) then return false end
-	if reason=="timer" then
-		if Service.Phase~="Results" then return false end
-	elseif reason=="extract" then
-		if not s.ExtractToken or not s.ExtractUntil or workspace:GetServerTimeNow()<s.ExtractUntil or not extractionValid(player,s.ExtractZone) then return false end
-	else return false end
-	status(player,reason=="timer" and "Survived" or "Extracted")
+	-- Only a completed, currently valid extraction can secure loot. Validation
+	-- includes the strict server deadline; no yielding occurs before finalization.
+	if reason~="extract" or not s.ExtractToken or not s.ExtractUntil or workspace:GetServerTimeNow()<s.ExtractUntil or not extractionValid(player,s.ExtractZone) then return false end
+	status(player,"Extracted")
 	cancelExtract(player)
 	local payable=payableLoot(s)
 	local expected=L.Value(payable)
@@ -530,14 +569,15 @@ function Service.Secure(player,reason)
 	local paid=s.ScavengerCash<=C.Economy.MaxCash-expected
 	local value,count=L.Secure(s,paid)
 	if paid then s.ScavengerCash+=value;publishCash(player,s) end
-	if reason=="timer" then Tutorial.Failure(s,"timeout") else Tutorial.Secure(s,reason,count) end
+	Tutorial.Secure(s,reason,count)
 	local bonus,completed=Objectives.Secure(s,reason,count)
+	Missions.Extract(s,Service.RoundId,reason,count,value)
 	if bonus>0 then s.RoundObjectiveCash=(s.RoundObjectiveCash or 0)+bonus;publishCash(player,s) end
 	s.Results={Id=tostring(Service.RoundId)..":"..reason,Round=Service.RoundId,Reason=reason,
 		LootValue=value,CashEarned=paid and value or 0,LootCount=count,ItemsRetained=L.Count(s.Unsecured),
 		StashValue=paid and 0 or value,ObjectiveCash=s.RoundObjectiveCash or 0}
 	protect(player)
-	Service.Send(player,(reason=="timer" and "SURVIVED" or "EXTRACTED").." — "..count.." loot / "..value.." "..C.Economy.CurrencyName..(paid and " awarded. Purchased supplies retained." or " secured in stash; cash balance limit reached."))
+	Service.Send(player,"EXTRACTED — "..count.." loot / "..value.." "..C.Economy.CurrencyName..(paid and " awarded. Purchased supplies retained." or " secured in stash; cash balance limit reached."))
 	finishIfEmpty()
 	task.spawn(saveProfile,player,s)
 	return true
@@ -601,6 +641,7 @@ local function deploy(player)
 	extractionUsage[exit.Id]=(extractionUsage[exit.Id] or 0)+1
 	s.Unsecured,s.BackpackItems=L.RestoreItems(L.PersistentItems(s));s.OpenContainer=nil
 	s.Results=nil;s.RoundObjectiveCash=0;Tutorial.Deploy(s);Objectives.Deploy(s,Service.RoundId)
+	Missions.Deploy(s,Service.RoundId)
 	status(player,"Active");player.Character.HumanoidRootPart.Anchored=false;restoreLoadout(player)
 	player.Neutral=true;player.Team=nil
 	local ff=player.Character:FindFirstChild("ScavengerSafe");if ff then ff:Destroy() end
@@ -608,7 +649,7 @@ local function deploy(player)
 	player.Character:PivotTo(spawn.CFrame+Vector3.new(0,3,0));s.LastPosition=spawn.Position+Vector3.new(0,3,0)
 	local _,hum=alive(player);hum.Health=hum.MaxHealth
 	RS.FirstPersonEvent:FireClient(player)
-	Service.Send(player,"FIND → SURVIVE → EXTRACT. One life. Reach your assigned exit.")
+	Service.Send(player,"FIND → SURVIVE → EXTRACT. One life. Finish extraction within 10 minutes or toxic gas eliminates you anywhere on the map.")
 	return true
 end
 local function onCharacter(player,ch)
@@ -653,6 +694,7 @@ local function addPlayer(player)
 	local carried,items=L.RestoreItems(profile.CarriedItems)
 	local s={Status="Waiting",Unsecured=carried,BackpackItems=items,WeaponAmmo=profile.WeaponAmmo or table.clone(C.Marketplace.StarterLoaded),Secured=profile.Secured,ScavengerCash=profile.ScavengerCash,OwnedWeapons=profile.OwnedWeapons,SessionOnly=profile.SessionOnly,Loadout=folder,Participated=-1,LeaseToken=profile.LeaseToken}
 	Tutorial.Init(s,profile.Tutorial);Objectives.Init(s,profile.Objectives)
+	Missions.Init(s,profile.Missions)
 	states[player]=s;status(player,"Waiting");publishCash(player,s);player:SetAttribute("ScavengerDataReady",true)
 	if not player.Parent or closing then s.Closing=true;player:SetAttribute("ScavengerDataReady",false);states[player]=nil;Profiles.Save(player,s,true);folder:Destroy();loading[player]=nil;return end
 	loading[player]=nil
@@ -731,12 +773,15 @@ function Service.StartRound()
 end
 function Service.EndRound()
 	if Service.Phase~="Active" then return end
+	local timedOut=workspace:GetServerTimeNow()>=Service.Deadline
+	-- Freeze extraction/loot transfers before eliminating anyone. The existing
+	-- Results elimination path forfeits death-eligible records without new bags.
 	Service.Phase="Results";Service.Deadline=0
 	for p in pairs(states) do audience(p);local root=alive(p);if root then root.Anchored=false end end
 	-- Keep the Results pause without restarting the clients' battlefield countdown.
 	resultsDeadline=workspace:GetServerTimeNow()+C.ResultsSeconds
 	for p,s in pairs(states) do
-		if s.Status=="Active" then if alive(p) then Service.Secure(p,"timer") else eliminate(p) end end
+		if s.Status=="Active" then eliminate(p,timedOut and "timeout" or nil) end
 		s.Extraction=nil;cancelExtract(p)
 	end
 	reservations={};usedSpawns={}
@@ -783,6 +828,13 @@ function Service.Init()
 	end)
 	remote.OnServerEvent:Connect(function(p,action,id,itemId,requestId)
 		if type(action)~="string" or not states[p] then return end
+		if action=="Mission" then
+			local s=states[p];local at=os.clock()
+			if at-(s.MissionRemoteAt or -math.huge)<0.3 then return end
+			s.MissionRemoteAt=at
+			local ok,message=Service.MissionAction(p,id,itemId,requestId)
+			Service.Send(p,nil,nil,{Mission={Ok=ok,Mode=id,Id=itemId,Message=message}});return
+		end
 		if action=="Market" then
 			local st=states[p];local at=os.clock()
 			if at-(st.MarketRemoteAt or -math.huge)<0.1 then return end
@@ -822,6 +874,7 @@ function Service.Init()
 		if correlated then Service.Send(p,nil,nil,{Id=requestId,Ok=ok==true,Message=message or "Action could not be completed. Please try again."}) end
 	end)
 	SSS.Blaster.Events.Eliminated.Event:Connect(function(killer,hum)
+		if hum:GetAttribute("SOOSchoolBot") or (hum.Parent and hum.Parent:GetAttribute("SOOSchoolBot")) then return end
 		if not killer or not states[killer] or states[killer].Status~="Active" then return end
 		if hum:GetAttribute("ScavengerCounted") then return end;hum:SetAttribute("ScavengerCounted",true)
 		killer:SetAttribute("Kills",(killer:GetAttribute("Kills") or 0)+1)
@@ -902,7 +955,14 @@ function Service.Init()
 			if closing then return end
 			while not closing and not Service.StartRound() do task.wait(0.5) end
 			if closing then return end
+			local deadlineWarned=false
 			while Service.Phase=="Active" and workspace:GetServerTimeNow()<Service.Deadline do
+				if not deadlineWarned and Service.Deadline-workspace:GetServerTimeNow()<=60 then
+					deadlineWarned=true
+					for p in pairs(states) do
+						if active(p) then Service.Send(p,"TOXIC GAS APPROACHING — less than a minute remains. Finish extraction before 00:00. No location is safe.") end
+					end
+				end
 				finishIfEmpty() -- Fallback for stale character/state callbacks; departures also check immediately.
 				task.wait(0.25)
 			end

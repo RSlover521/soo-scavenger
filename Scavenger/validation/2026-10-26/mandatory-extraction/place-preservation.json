@@ -1,0 +1,20 @@
+{
+  "before_sha256": "40deee6e362e3d968287b16c1891631100aec8deb4d996aa3605164b754d6e48",
+  "after_sha256": "21b47134d46089f15bf0bbecd03dbf78533840ccf02cfeff5f58a5f8fb08a202",
+  "instances_before": 1817,
+  "instances_after": 1817,
+  "modified_script_sources": [
+    "ReplicatedStorage.Scavenger.OnboardingUI",
+    "ServerScriptService.Scavenger.Service",
+    "StarterPlayer.StarterPlayerScripts.ScavengerClient"
+  ],
+  "all_other_sources_preserved": true,
+  "all_non_source_chunks_byte_identical": true,
+  "geometry_and_hierarchy_preserved": true,
+  "changed_source_chunks": 2,
+  "preserved_preexisting_export_differences": [
+    "ServerScriptService.Scavenger.SchoolBotConfig",
+    "ServerScriptService.Scavenger.SchoolBotService"
+  ],
+  "engine_reopen_verified": false
+}

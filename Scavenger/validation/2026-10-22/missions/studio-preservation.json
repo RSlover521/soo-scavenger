@@ -1,0 +1,15 @@
+{
+  "previousScripts": 99,
+  "finalScripts": 102,
+  "priorParts": 452,
+  "finalParts": 452,
+  "geometryUnchanged": true,
+  "unexpectedSourceChanges": [],
+  "installedSourceMismatches": [],
+  "addedScripts": [
+    "ServerScriptService.Scavenger.Missions",
+    "ReplicatedStorage.Scavenger.MissionUI",
+    "ServerScriptService.Scavenger.MissionConfig"
+  ],
+  "playFixturesPresent": false
+}

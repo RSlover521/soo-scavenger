@@ -74,7 +74,7 @@ function BlasterController:isHumanoidAlive(): boolean
 end
 
 function BlasterController:canShoot(): boolean
-	return not player.PlayerGui:GetAttribute("ScavengerMapOpen") and not player.PlayerGui:GetAttribute("ScavengerMarketOpen") and not player.PlayerGui:GetAttribute("ScavengerHelpOpen") and self:isHumanoidAlive() and self.equipped and self.ammo > 0 and not self.reloading
+	return not player.PlayerGui:GetAttribute("ScavengerMissionsOpen") and not player.PlayerGui:GetAttribute("ScavengerMapOpen") and not player.PlayerGui:GetAttribute("ScavengerMarketOpen") and not player.PlayerGui:GetAttribute("ScavengerHelpOpen") and self:isHumanoidAlive() and self.equipped and self.ammo > 0 and not self.reloading
 end
 
 function BlasterController:canReload(): boolean

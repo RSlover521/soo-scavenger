@@ -67,6 +67,7 @@ end
 -- Award a kill point to the killer. The optional humanoid prevents double awards
 -- when both the Blaster event and a legacy creator tag report the same death.
 local function awardKill(killerPlayer, humanoid)
+	if humanoid and (humanoid:GetAttribute("SOOSchoolBot") or (humanoid.Parent and humanoid.Parent:GetAttribute("SOOSchoolBot"))) then return end
 	if not killerPlayer or not killerPlayer:IsA("Player") then
 		return
 	end

@@ -154,6 +154,7 @@ end
 
 -- Award coins on kill
 eliminatedEvent.Event:Connect(function(killerPlayer, taggedHumanoid, damage)
+	if taggedHumanoid and (taggedHumanoid:GetAttribute("SOOSchoolBot") or (taggedHumanoid.Parent and taggedHumanoid.Parent:GetAttribute("SOOSchoolBot"))) then return end
 	if SCAVENGER then return end -- Scavenging, not kills, funds this mode.
 	if not roundActive then return end
 	if not killerPlayer or not killerPlayer.Parent or killerPlayer:GetAttribute("SOOSpectating") then return end

@@ -1,3 +1,11 @@
+## Mandatory extraction — 2026-10-26
+
+Extraction must finish before the server’s 600-second deadline. Global toxic gas
+eliminates every remaining scavenger at timeout; unsecured loot earns no Cash.
+Successful extractions and protected inventory remain safe. Earlier timer-survival
+payout descriptions are superseded. See [implementation, automated evidence and
+required Studio checks](validation/2026-10-26/mandatory-extraction/README.md).
+
 # Onboarding and optional objectives — 2026-10-21
 
 See [the 18-scenario Studio checklist](ONBOARDING.md#roblox-studio-validation-checklist)
@@ -163,8 +171,9 @@ Fresh validation checklist (supersedes old Coins/sale instructions below):
    must cause no debit/delivery. Delete a template temporarily in Play to test
    failed delivery. Check cash, owned buttons and exactly one restored weapon after
    death/round transition. Fixtures are disposable; never alter production cash.
-4. Retest timer survival: cash is paid once for remaining loot. Death/disconnect
-   gives no reward. Check the existing empty-battlefield timer behavior.
+4. Retest timeout: every remaining scavenger is eliminated, eligible loot is
+   lost and no Cash is paid. Previously extracted players retain their rewards.
+   Check the existing empty-battlefield timer behavior.
 5. In a private published test experience using a separate disposable DataStore,
    seed a v1 profile with Coins, secured counts and an unrelated field. Confirm
    migration adds cash=0 without changing those fields; sale credits only new cash.
@@ -248,7 +257,7 @@ Fresh Studio checklist for this revision:
    Next round refills containers and invalidates old item/container identifiers.
 6. Drop a valuable before extraction. Complete the existing six-second extraction
    and sale; reward must include only carried items. Retest damage/movement
-   cancellation, timer survival, death-bag partial recovery, shop purchases and
+   cancellation, timeout elimination, death-bag partial recovery, shop purchases and
    retained weapon loadouts.
 7. Test desktop, portrait and short landscape phone simulation: lists scroll,
    Take/Drop stay reachable, compact mode retains capacity and carried value,
@@ -341,7 +350,7 @@ python3 Scavenger/tests/run.py --report Scavenger/cloud-qa-results.json
 The suite covers four unique starts/fifth-player priority, blocked-start fallback,
 global chest contention, capacity rejection without consuming a chest, distant
 requests, cross-player bag recovery, duplicate claims, healing, damage/movement
-extraction cancellation, securing/selling replay, timer survival, actual death
+extraction cancellation, securing/selling replay, timeout elimination, actual death
 callbacks and normal loadout retention, delayed shop round callbacks, missing
 templates/dead-character purchase rejection, late catalog synchronization,
 same-server lease contention, concurrent save/release ordering, stale owners,
@@ -398,7 +407,8 @@ version, resolve that explicitly rather than bypassing these checks.
    the waiting platform too; normal loadout items must remain available.
 6. Leave one survivor until the timer expires (temporarily reduce RoundSeconds
    in the required Config table for this isolated Play session). Remaining loot
-   must secure once. When everyone extracts/dies/disconnects, Results should
+   must be lost with no payout; the remaining scavenger must be eliminated.
+   When everyone extracts/dies/disconnects, Results should
    begin promptly, then a new round after results/intermission. Containers close
    and refill; old death bags disappear; four slots become available again.
 7. Test 2–4 actual clients: simultaneous chest attempts, one player dying and a

@@ -1,0 +1,177 @@
+{
+  "date": "2026-10-26",
+  "scope": "Read-only architecture investigation; no gameplay execution or live DataStore access",
+  "saved_place_sha256": "21b47134d46089f15bf0bbecd03dbf78533840ccf02cfeff5f58a5f8fb08a202",
+  "mapped_source_count": 50,
+  "mapped_source_differences": [
+    "ServerScriptService.Scavenger.SchoolBotConfig",
+    "ServerScriptService.Scavenger.SchoolBotService"
+  ],
+  "saved_place_properties": {
+    "ReplicatedStorage.Shop.Weapons.AK-47": {
+      "AttributesSerialize": {
+        "_ammo": 30.0,
+        "_reloading": false,
+        "aimAssistCenteringStrength": 0.0,
+        "aimAssistFov": 20.0,
+        "aimAssistFrictionStrength": 0.5,
+        "aimAssistRange": 100.0,
+        "aimAssistTrackingStrength": 0.5,
+        "damage": 10.0,
+        "fireMode": "Auto",
+        "magazineSize": 30.0,
+        "range": 1000.0,
+        "rateOfFire": 600.0,
+        "rayRadius": 0.4,
+        "raysPerShot": 1.0,
+        "recoilMax": {
+          "X": 0.0,
+          "Y": 0.0
+        },
+        "recoilMin": {
+          "X": 0.0,
+          "Y": 0.0
+        },
+        "reloadTime": 1.5,
+        "spread": 0.0,
+        "unanchoredImpulseForce": 2.0,
+        "viewModel": "AK-47"
+      },
+      "CanBeDropped": false,
+      "Enabled": true
+    },
+    "StarterPack.Deagle": {
+      "AttributesSerialize": {
+        "_ammo": 7.0,
+        "_reloading": false,
+        "aimAssistCenteringStrength": 0.0,
+        "aimAssistFov": 20.0,
+        "aimAssistFrictionStrength": 0.5,
+        "aimAssistRange": 100.0,
+        "aimAssistTrackingStrength": 0.5,
+        "damage": 35.0,
+        "fireMode": "Semi",
+        "magazineSize": 7.0,
+        "range": 1000.0,
+        "rateOfFire": 600.0,
+        "rayRadius": 0.4,
+        "raysPerShot": 1.0,
+        "recoilMax": {
+          "X": 2.5,
+          "Y": 10.0
+        },
+        "recoilMin": {
+          "X": 0.0,
+          "Y": 5.0
+        },
+        "reloadTime": 1.0,
+        "spread": 2.0,
+        "unanchoredImpulseForce": 5.0,
+        "viewModel": "Deagle"
+      },
+      "CanBeDropped": false,
+      "Enabled": true
+    },
+    "ReplicatedStorage.Shop.Weapons.Sniper": {
+      "AttributesSerialize": {
+        "_ammo": 1.0,
+        "_reloading": false,
+        "aimAssistCenteringStrength": 0.0,
+        "aimAssistFov": 15.0,
+        "aimAssistFrictionStrength": 0.5,
+        "aimAssistRange": 200.0,
+        "aimAssistTrackingStrength": 0.5,
+        "canScope": true,
+        "damage": 100.0,
+        "fireMode": "Semi",
+        "magazineSize": 1.0,
+        "range": 1000.0,
+        "rateOfFire": 600.0,
+        "rayRadius": 0.4,
+        "raysPerShot": 1.0,
+        "recoilMax": {
+          "X": 2.0,
+          "Y": 7.0
+        },
+        "recoilMin": {
+          "X": -2.0,
+          "Y": 5.0
+        },
+        "reloadTime": 2.5,
+        "spread": 0.0,
+        "unanchoredImpulseForce": 2.0,
+        "viewModel": "Sniper"
+      },
+      "CanBeDropped": false,
+      "Enabled": true
+    },
+    "ServerScriptService.ToolDropSystem": {
+      "AttributesSerialize": {},
+      "Disabled": true
+    },
+    "ReplicatedStorage.Shop.Weapons.MP5": {
+      "AttributesSerialize": {
+        "_ammo": 30.0,
+        "_reloading": false,
+        "aimAssistCenteringStrength": 0.0,
+        "aimAssistFov": 20.0,
+        "aimAssistFrictionStrength": 0.5,
+        "aimAssistRange": 100.0,
+        "aimAssistTrackingStrength": 0.5,
+        "damage": 3.0,
+        "fireMode": "Auto",
+        "magazineSize": 30.0,
+        "range": 1000.0,
+        "rateOfFire": 800.0,
+        "rayRadius": 0.4,
+        "raysPerShot": 4.0,
+        "recoilMax": {
+          "X": 0.0,
+          "Y": 0.0
+        },
+        "recoilMin": {
+          "X": 0.0,
+          "Y": 0.0
+        },
+        "reloadTime": 1.5,
+        "spread": 0.0,
+        "unanchoredImpulseForce": 2.0,
+        "viewModel": "MP5"
+      },
+      "CanBeDropped": false,
+      "Enabled": true
+    },
+    "StarterPlayer.StarterCharacterScripts.ToolDropClient": {
+      "AttributesSerialize": {},
+      "Disabled": true
+    }
+  },
+  "relevant_export_sha256": {
+    "Scavenger\\Config.luau": "93aa6d1a2e8bf26f0e898cd961f234bcd2687e591e2772dd9edba714976c7a5b",
+    "Scavenger\\Service.luau": "d091d7dfa987668239fab95c986587883587cbd41f9ab2ef3700d833061e4fae",
+    "Scavenger\\Ledger.luau": "bd081a9c34c46a90398ab786a56b3309d8902e206e9461b3e659e8803001b974",
+    "Scavenger\\Profiles.luau": "abcbf2afd49e13ebcdb901723fd0fb5e4e6d24e36b08e69972df4408c9ac7ea3",
+    "Scavenger\\RarityPresentation.luau": "e96dcd1ed22a232029f62619071ae9b544a29e53c4cccd5ae16a5e39d2fde8b8",
+    "Scavenger\\integrations\\ReplicatedStorage.Blaster.Scripts.BlasterController.luau": "ee5b27a96e4d077b10a961934e6c52643be5b9fd343269a292ae64e2ad249e0e",
+    "Scavenger\\integrations\\ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid.luau": "5564bd050a7b6ddb1d0b067076f352517115ac651ddc29dbd16f323326a413ae",
+    "Scavenger\\integrations\\ServerScriptService.Blaster.Scripts.Blaster.luau": "33b90055409a4ea0d9b8d0aa31ed68b29d37c5d7582000c28a54567e4d79dc9c",
+    "Scavenger\\integrations\\ServerScriptService.Blaster.Scripts.Blaster.validateReload.luau": "a4556239b75e4d45768ffa6ed2c72e3777c8d05dba8926a785b5cbe689a1a8d2",
+    "Scavenger\\integrations\\ServerScriptService.Blaster.Scripts.Blaster.validateShot.luau": "f1d501e0b8bcf82e10f878ff137ef705adb76f14a5c06303fe263623d21c9580",
+    "Scavenger\\integrations\\ServerScriptService.Shop.ShopServer.luau": "5e88f13ddd09cfa1a6aa60627f3ac789f8318cbb0014c700d6931e3a396298ed"
+  },
+  "embedded_sources_inspected": [
+    "ReplicatedStorage.Blaster.Constants",
+    "ServerScriptService.Blaster.Scripts.Blaster.validateShootArguments",
+    "ServerScriptService.Blaster.Scripts.Blaster.validateTag",
+    "ServerScriptService.ToolDropSystem",
+    "StarterPlayer.StarterCharacterScripts.ToolDropClient",
+    "ReplicatedStorage.ToolDropSystem.ToolDropConfig"
+  ],
+  "studio_observation": {
+    "name": "Scavenger new ver",
+    "place_id": 115062683317730,
+    "mode": "Edit",
+    "read_only": true,
+    "note": "Tool attributes and Constants inspected; live sources not asserted equal to disk."
+  }
+}

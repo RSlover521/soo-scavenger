@@ -51,13 +51,15 @@ do
 	buyer.Character.Humanoid.Health=50
 	S.Heal(buyer,'bandage');local discarded
 	for instanceId,id in pairs(st.BackpackItems) do if id=='gem' then discarded=instanceId end end
-	S.DropItem(buyer,discarded);S.EndRound()
+	S.DropItem(buyer,discarded)
+	local exit=st.Extraction.Zone;buyer.Character:PivotTo(exit.Pad.CFrame);assert(S.StartExtract(buyer,exit));advance(C.ExtractSeconds+0.2)
 	check('healed and discarded items earn nothing while carried copper pays 900',st.ScavengerCash==900 and L.Count(st.Secured)==0 and L.Count(st.Unsecured)==0)
 	local cashAfter=st.ScavengerCash;S.EndRound();S.Sell(buyer)
 	check('automatic payout cannot be resold or repeated',st.ScavengerCash==cashAfter)
 	st.Secured={gem=1};st.ScavengerCash=C.Economy.MaxCash;buyer.Character:PivotTo(cf(C.WaitingPosition))
 	check('balance overflow retains legacy stash and cannot wrap negative',not S.Sell(buyer) and st.Secured.gem==1 and st.ScavengerCash==C.Economy.MaxCash)
-	S.StartRound();st.Unsecured={copper=1};st.BackpackItems=L.Instances(st.Unsecured);S.EndRound()
+	S.StartRound();st.Unsecured={copper=1};st.BackpackItems=L.Instances(st.Unsecured)
+	exit=st.Extraction.Zone;buyer.Character:PivotTo(exit.Pad.CFrame);assert(S.StartExtract(buyer,exit));advance(C.ExtractSeconds+0.2)
 	check('extraction at cash limit preserves unpaid loot in stash',st.ScavengerCash==C.Economy.MaxCash and st.Secured.copper==1 and st.Secured.gem==1 and L.Count(st.Unsecured)==0)
 	-- Existing v1 mixed coins are retained verbatim, never converted or overwritten.
 	local legacy=player();local key=tostring(legacy.UserId)

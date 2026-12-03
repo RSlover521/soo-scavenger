@@ -1,9 +1,26 @@
 # SOO Scavenger
 
+## Mandatory extraction — 2026-10-26
+
+Extraction must finish before the server’s 600-second deadline. Global toxic gas
+eliminates every remaining scavenger at timeout; unsecured loot earns no Cash.
+Successful extractions and protected inventory remain safe. Earlier timer-survival
+payout descriptions are superseded. See [implementation, automated evidence and
+required Studio checks](Scavenger/validation/2026-10-26/mandatory-extraction/README.md).
+
 For Cloud Codex continuation, start with [HANDOFF.md](HANDOFF.md).
 
 Open **SOO Scavenger.rbxl** in Roblox Studio for the current integrated map. Its
 Scavenger scripts are also exported under `Scavenger/` for review and testing.
+
+**Missions [L]** adds five concurrent one-time goals with **7,750 Scavenger Cash**
+in claimable rewards, persistent progress and an optional tracker that yields to
+onboarding. See [mission design and claim safety](Scavenger/MISSIONS.md) and
+[validation evidence](Scavenger/validation/2026-10-22/missions/README.md).
+
+Item rows now support shared rarity-tinted backgrounds, including future Fabled
+gold. Existing items without rarity metadata retain a neutral gray fallback;
+no tiers or economy values were assigned. See [rarity UI and validation](Scavenger/RARITY_UI.md).
 
 First-time players now receive action-driven scavenging guidance, persistent
 tutorial milestones, optional objectives and server-confirmed extraction results.

@@ -4,8 +4,9 @@ Each round draws a feasible participant count before selecting players. The
 existing oldest-participation queue selects the participants; random order breaks
 ties. Unselected players retain their priority and wait/spectate until the next
 round. A late join cannot expand the chosen population or replace a consumed
-start. One living scavenger keeps the round running and can loot, extract and
-receive the existing timeout payout normally.
+start. One living scavenger keeps the round running and can loot and extract.
+Extraction must finish before the 600-second deadline; global toxic gas eliminates
+anyone left at timeout, with no loot payout and no protection from location.
 
 ## Balance
 
@@ -141,7 +142,7 @@ Required Studio pass (open the updated root RBXL; do not rerun BuildMap):
    spectator camera/control behavior, absence of inherited target markers and
    clean transitions across multiple rounds. Include streaming and touch screens.
 6. Exercise shared chests, medical items, inventory, death bags, marketplace,
-   NPC/boss combat/rewards and timeout payout. Test persistence/reconnect/leases
+   NPC/boss combat/rewards and timeout elimination. Test persistence/reconnect/leases
    and lobby teleport in a private test experience with separate test data.
 
 No engine playtest, publication or live persistence result is implied by CLI

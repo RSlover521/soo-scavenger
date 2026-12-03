@@ -1,0 +1,113 @@
+{
+  "date": "2026-10-22",
+  "studio": {
+    "name": "Scavenger new ver",
+    "placeId": 115062683317730,
+    "studioId": "ba393634-5016-470e-98d6-a8d7b8fbd348",
+    "sessionOnlyProfiles": true,
+    "published": false
+  },
+  "tests": [
+    {
+      "name": "Real E-hold C01 advances tutorial Collect and both search missions",
+      "result": "pass",
+      "scope": "Actual client proximity prompt and server gameplay commit."
+    },
+    {
+      "name": "Three chest searches complete Treasure Hunter",
+      "result": "pass",
+      "scope": "First actual prompt, then two controlled normal-server Service.Loot calls after positioning within normal validation range."
+    },
+    {
+      "name": "Premature Careful Scavenger claim rejected",
+      "result": "pass",
+      "scope": "Actual client Mission remote; displayed Complete this mission first and balance unchanged."
+    },
+    {
+      "name": "Claim UI pays Treasure Hunter 750 once",
+      "result": "pass",
+      "scope": "Actual mouse action on eligible Claim Reward button; Cash 500 to 1250."
+    },
+    {
+      "name": "Rapid duplicate claims cannot duplicate rewards",
+      "result": "pass",
+      "scope": "Actual remote bursts before/after claims; final claimed flags all true, only configured rewards added."
+    },
+    {
+      "name": "First Payday follows successful loot extraction",
+      "result": "pass",
+      "scope": "Play-only server fixture supplied copper, normal client Extract remote and full server countdown paid 900."
+    },
+    {
+      "name": "Smaller runs do not accumulate threshold",
+      "result": "pass",
+      "scope": "Confirmed 900, 1600 and 3200 loot extractions total 5700; Careful remained zero."
+    },
+    {
+      "name": "Damage-canceled extraction does not advance",
+      "result": "pass",
+      "scope": "Health reduced during countdown; Explorer remained 2/3 until later successful run."
+    },
+    {
+      "name": "Three successful extractions complete Explorer",
+      "result": "pass",
+      "scope": "Normal extraction remote and countdown with controlled positions/inventories."
+    },
+    {
+      "name": "Single qualifying extraction completes Careful",
+      "result": "pass",
+      "scope": "A later single gemstone extraction paid 24000 and completed the mission."
+    },
+    {
+      "name": "Tutorial replay does not duplicate claimed reward",
+      "result": "pass",
+      "scope": "Tutorial Replay plus duplicate First Discovery claim, then extraction; original claim remained and no additional 500."
+    },
+    {
+      "name": "Desktop mission panel and claim/completion states",
+      "result": "pass",
+      "scope": "1148x478 safe viewport; real Roblox text fit and screenshots."
+    },
+    {
+      "name": "iPhone 17 Pro landscape panel and last row",
+      "result": "pass",
+      "scope": "750x323 safe GUI viewport, LandscapeSensor; scroll reaches final actions; 44px buttons; row TextFits true."
+    },
+    {
+      "name": "iPhone tracker hide/show, priority and layout",
+      "result": "pass",
+      "scope": "Server preferences and Skip; tracker detail fits, minimize bottom 197 < detail top 199; tracker bottom 251 < navigation top 267; no overlap with map/summary in final screenshot."
+    },
+    {
+      "name": "Final source and geometry audit",
+      "result": "pass",
+      "scope": "All expected sources match local exports; all prior 99 scripts retained, 3 modules added; all 452 BaseParts exact unchanged; no Play fixtures remain."
+    }
+  ],
+  "currency": {
+    "lootPayouts": [
+      900,
+      1600,
+      3200,
+      24000
+    ],
+    "lootTotal": 29700,
+    "missionTotal": 7750,
+    "finalCash": 37450,
+    "allRewardsClaimed": true
+  },
+  "limitations": [
+    "Controlled Play fixtures positioned players and supplied loot; not unassisted gameplay.",
+    "No live DataStores: Studio intentionally uses session-only profiles.",
+    "No production profiles accessed or place published.",
+    "No physical touch/gamepad hardware or multi-client regression in this task.",
+    "Actual persistence/reconnect/failure scenarios executed only in deterministic API doubles.",
+    "LandscapeSensor game orientation; portrait bounds tested with API doubles only.",
+    "Existing asset-type/permission warnings remain outside mission scope."
+  ],
+  "cleanup": {
+    "playStopped": true,
+    "defaultViewportRestored": true,
+    "fixturesRemoved": true
+  }
+}

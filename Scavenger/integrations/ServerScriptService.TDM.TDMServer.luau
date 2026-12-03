@@ -114,6 +114,7 @@ remotes.SelectTeam.OnServerEvent:Connect(function(player,teamName)
  else deploy(player) end
 end)
 SSS.Blaster.Events.Eliminated.Event:Connect(function(killer,hum)
+ if hum:GetAttribute("SOOSchoolBot") or (hum.Parent and hum.Parent:GetAttribute("SOOSchoolBot")) then return end
  if not roundActive or not killer or not killer.Parent or not states[killer] or states[killer].Status~="Active" then return end
  if hum:GetAttribute("SOOClassicCounted") then return end;hum:SetAttribute("SOOClassicCounted",true)
  local victim=Players:GetPlayerFromCharacter(hum.Parent)

@@ -71,8 +71,9 @@ do
 	check('older sequence remains rejected after many later transactions',not r.Ok and st.Unsecured.bandage==2)
 	st.Status='Active';S.Phase='Active';S.Deadline=now+100;buyer.Character.Humanoid.Health=20
 	check('purchased medical item uses existing healing and frees a physical slot',S.Heal(buyer,'bandage') and buyer.Character.Humanoid.Health==50 and st.Unsecured.bandage==1 and L.Count(st.Unsecured)==1)
-	S.Phase='Results';S.Secure(buyer,'timer')
-	check('extraction retains purchased supply without automatically reselling it',st.Unsecured.bandage==1 and L.PersistentItems(st)[1].Id=='bandage')
+	S.EndRound();assert(S.StartRound())
+	local exit=st.Extraction.Zone;buyer.Character:PivotTo(exit.Pad.CFrame);assert(S.StartExtract(buyer,exit));advance(C.ExtractSeconds+0.2)
+	check('completed extraction retains purchased supply without automatically reselling it',st.Status=='Extracted' and st.Unsecured.bandage==1 and L.PersistentItems(st)[1].Id=='bandage')
 	local other=player();register(other);local otherState=S.States[other];otherState.ScavengerCash=750;other.Character:PivotTo(cf(C.WaitingPosition));S.Send(other)
 	advance(0.4);local r2=S.MarketTransaction(other,{Token=otherState.MarketToken,Sequence=1,Mode='Buy',Id='bandage',Quantity=1})
 	r=trade('Buy','bandage',1)

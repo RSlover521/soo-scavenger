@@ -99,7 +99,13 @@ local function onShootEvent(
 		end
 
 		-- Apply damage and fire any relevant events
-		if taggedHumanoid.Parent:GetAttribute("SOOBoss") and ReplicatedStorage:GetAttribute("GameMode")=="Scavenger" then
+		if taggedHumanoid:GetAttribute("SOOSchoolBot") or taggedHumanoid.Parent:GetAttribute("SOOSchoolBot") then
+			if ReplicatedStorage:GetAttribute("GameMode")=="Scavenger" then
+				require(ServerScriptService.Scavenger.SchoolBotService).ApplyPlayerDamage(player,taggedHumanoid,damage)
+			end
+			-- Regular bots produce no Tagged/Eliminated reward events, even on lethal hits.
+			continue
+		elseif taggedHumanoid.Parent:GetAttribute("SOOBoss") and ReplicatedStorage:GetAttribute("GameMode")=="Scavenger" then
 			if not require(ServerScriptService.Scavenger.BossService).ApplyPlayerDamage(player,taggedHumanoid,damage) then continue end
 		else
 			taggedHumanoid:TakeDamage(damage)

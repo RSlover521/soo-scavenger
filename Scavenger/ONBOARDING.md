@@ -24,8 +24,9 @@ work was retained.
    again while preserving what they already learned.
 5. **Success:** validated extraction with at least one scavenged item completes
    the tutorial. Results show actual loot value, Cash paid, item count, retained
-   purchased supplies and any configured objective bonuses. Timer survival is
-   labelled separately and does not count as learning to use an extraction point.
+   purchased supplies and any configured objective bonuses. Extraction must finish
+   before the 10-minute server deadline. Global toxic gas eliminates everyone left
+   at timeout, including players in buildings, underground or mid-extraction.
 
 Empty extraction earns zero and leaves the tutorial incomplete. Death retains
 the learned milestone and existing spectator flow. Round timeout, reconnect and
@@ -76,7 +77,7 @@ They award visible completion recognition by default, preserving current economy
 balances. They do not form a repeatable quest or currency-farming system. Partial
 round counters reset on deployment; completed milestones persist. Reopening the
 same chest, replaying a pickup, recovering death bags, boss caches, purchases,
-empty extraction and timer survival cannot farm these objectives.
+empty extraction and timeout elimination cannot farm these objectives.
 
 An optional `RewardCash` per definition can be configured from 0 to 750 (the
 existing bandage price). Completion flags and Cash commit synchronously and save
@@ -154,8 +155,9 @@ or published game. Use two or more clients for privacy and spectator checks.
 9. Die before a chest, after opening without taking, and after taking. Verify
    original death bag, loadout protection and spectator controls. Next deployment
    should resume; an empty returning backpack must be prompted to collect again.
-10. End a round before completion, including timer survival. Compare automatic
-    payout with existing behavior; tutorial must still teach a real extraction.
+10. Let the round expire before extraction completes. Check global toxic-gas
+    elimination, lost unsecured loot, protected inventory and zero payout;
+    tutorial progress must resume next round without granting completion.
 11. Join mid-round. Verify waiting/spectator behavior, no extra life, no assigned
     marker and normal tutorial when selected in a later round.
 12. Use Help, Skip and Replay. Skip must survive a save/rejoin. Replay must not

@@ -53,8 +53,8 @@ do
 	local services={DataStoreService={GetDataStore=function()return store end},RunService={IsStudio=function()return false end},
 		HttpService={GenerateGUID=function()token+=1;return tostring(token)end}}
 	function profileGame:GetService(name)return services[name] end
-	local dependencies={Config=C,Tutorial=T,Objectives=O}
-	local profileScript={Parent={Tutorial={Name='Tutorial'},Objectives={Name='Objectives'}}}
+	local dependencies={Config=C,Tutorial=T,Objectives=O,Missions=moduleValues.Missions}
+	local profileScript={Parent={Tutorial={Name='Tutorial'},Objectives={Name='Objectives'},Missions={Name='Missions'}}}
 	local Profiles=loadSource('Profiles.luau',{game=profileGame,script=profileScript,require=function(module)return dependencies[module.Name] end})
 	local pl={UserId=72001,SetAttribute=function()end}
 	records[tostring(pl.UserId)]={Coins=432,OtherProgress={Level=7},Tutorial={Stage='Collect'},Objectives={SearchThree=true}}

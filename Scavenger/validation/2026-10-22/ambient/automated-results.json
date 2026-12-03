@@ -1,0 +1,4111 @@
+{
+  "environment": "Local Luau CLI; deterministic Roblox API test doubles",
+  "luau_executable_sha256": "8cc7756caecfb0f30581e2e2721dbdb59dd3795ac5b5816be0bf11d7c9c45832",
+  "generated_at_utc": "2026-10-22T22:38:29.156777+00:00",
+  "compiled_luau_files": 75,
+  "checks": [
+    {
+      "name": "round starts",
+      "pass": true
+    },
+    {
+      "name": "four distinct starts with a fifth player waiting",
+      "pass": true
+    },
+    {
+      "name": "active round cannot reset loot or participation",
+      "pass": true
+    },
+    {
+      "name": "opening chest displays loot without awarding any items",
+      "pass": true
+    },
+    {
+      "name": "duplicate definitions have unique instance IDs and authoritative display values",
+      "pass": true
+    },
+    {
+      "name": "another player can inspect the same shared chest",
+      "pass": true
+    },
+    {
+      "name": "selected item alone transfers and unselected item remains",
+      "pass": true
+    },
+    {
+      "name": "all chest viewers receive the remaining shared contents",
+      "pass": true
+    },
+    {
+      "name": "another player cannot replay the claimed instance",
+      "pass": true
+    },
+    {
+      "name": "remaining instance can be taken by another player",
+      "pass": true
+    },
+    {
+      "name": "empty chest is inspectable and cannot duplicate items",
+      "pass": true
+    },
+    {
+      "name": "distant chest rejected",
+      "pass": true
+    },
+    {
+      "name": "full backpack can inspect a chest",
+      "pass": true
+    },
+    {
+      "name": "capacity rejection leaves item inside chest",
+      "pass": true
+    },
+    {
+      "name": "cross-player drop cannot remove another inventory item",
+      "pass": true
+    },
+    {
+      "name": "drop immediately frees exactly one slot",
+      "pass": true
+    },
+    {
+      "name": "discard replay and arbitrary item IDs are rejected",
+      "pass": true
+    },
+    {
+      "name": "simultaneous requests for last slot cannot exceed capacity",
+      "pass": true
+    },
+    {
+      "name": "wrong container ID and malformed item requests rejected",
+      "pass": true
+    },
+    {
+      "name": "moving out of range blocks an already-open chest and clears view",
+      "pass": true
+    },
+    {
+      "name": "obstruction blocks taking through a wall",
+      "pass": true
+    },
+    {
+      "name": "save-failed state blocks take and drop",
+      "pass": true
+    },
+    {
+      "name": "closing state blocks take and drop",
+      "pass": true
+    },
+    {
+      "name": "extracted state cannot mutate backpack",
+      "pass": true
+    },
+    {
+      "name": "disabling discard never silently deletes an item",
+      "pass": true
+    },
+    {
+      "name": "simultaneous players cannot duplicate a shared item",
+      "pass": true
+    },
+    {
+      "name": "exact round deadline rejects take and discard",
+      "pass": true
+    },
+    {
+      "name": "closing chest clears server session and rejects stale take",
+      "pass": true
+    },
+    {
+      "name": "removed container interaction part rejects safely and clears view",
+      "pass": true
+    },
+    {
+      "name": "death bag contains only unsecured loot",
+      "pass": true
+    },
+    {
+      "name": "death pickup opens the existing selection payload without awarding anything",
+      "pass": true
+    },
+    {
+      "name": "death selection takes each instance once and destroys the empty bag",
+      "pass": true
+    },
+    {
+      "name": "full backpack opens death bag without deleting it",
+      "pass": true
+    },
+    {
+      "name": "death selection capacity rejection retains selected instance",
+      "pass": true
+    },
+    {
+      "name": "partial death recovery respects capacity and leaves remainder",
+      "pass": true
+    },
+    {
+      "name": "death recovery preserves the transferred item identity",
+      "pass": true
+    },
+    {
+      "name": "remaining death loot stays recoverable without duplication",
+      "pass": true
+    },
+    {
+      "name": "medical item consumed once and heals",
+      "pass": true
+    },
+    {
+      "name": "healing removes the medical instance and frees a slot",
+      "pass": true
+    },
+    {
+      "name": "arbitrary medical reward rejected",
+      "pass": true
+    },
+    {
+      "name": "discarded valuable is excluded from carried reward value",
+      "pass": true
+    },
+    {
+      "name": "premature direct extraction cannot secure",
+      "pass": true
+    },
+    {
+      "name": "extraction starts once",
+      "pass": true
+    },
+    {
+      "name": "damage then healing between polling ticks still cancels",
+      "pass": true
+    },
+    {
+      "name": "extraction restarts",
+      "pass": true
+    },
+    {
+      "name": "moving out cancels extraction",
+      "pass": true
+    },
+    {
+      "name": "completed extraction pays cash once and retains legacy stash",
+      "pass": true
+    },
+    {
+      "name": "extraction clears transient identities and excludes discarded loot",
+      "pass": true
+    },
+    {
+      "name": "secure replay rejected",
+      "pass": true
+    },
+    {
+      "name": "extracted spectator cannot sell during the active round",
+      "pass": true
+    },
+    {
+      "name": "safe-area legacy sale after round credits only Scavenger Cash once",
+      "pass": true
+    },
+    {
+      "name": "timer pays living survivors exactly once",
+      "pass": true
+    },
+    {
+      "name": "waiting player receives priority next round",
+      "pass": true
+    },
+    {
+      "name": "old round container and item IDs cannot replay after refill",
+      "pass": true
+    },
+    {
+      "name": "Scavenger Cash buys AK-47 without touching Classic Coins",
+      "pass": true
+    },
+    {
+      "name": "purchase replay cannot debit twice",
+      "pass": true
+    },
+    {
+      "name": "missing weapon template cannot debit cash",
+      "pass": true
+    },
+    {
+      "name": "missing weapon template reports delivery failure without charging",
+      "pass": true
+    },
+    {
+      "name": "delayed round callbacks retain Cash and ownership",
+      "pass": true
+    },
+    {
+      "name": "ownership survives round transitions",
+      "pass": true
+    },
+    {
+      "name": "dead character cannot purchase and lose a weapon",
+      "pass": true
+    },
+    {
+      "name": "dead-player purchase reports respawn requirement",
+      "pass": true
+    },
+    {
+      "name": "late client can request catalog",
+      "pass": true
+    },
+    {
+      "name": "fresh profile acquires lease",
+      "pass": true
+    },
+    {
+      "name": "profile save persists stash cash and owned weapons together",
+      "pass": true
+    },
+    {
+      "name": "second same-server join cannot steal live lease",
+      "pass": true
+    },
+    {
+      "name": "final save waits then snapshots newest state",
+      "pass": true
+    },
+    {
+      "name": "released profile can reconnect with unique token",
+      "pass": true
+    },
+    {
+      "name": "released state cannot overwrite newer session",
+      "pass": true
+    },
+    {
+      "name": "stale lease cannot overwrite another session",
+      "pass": true
+    },
+    {
+      "name": "DataStore outage never loads defaults",
+      "pass": true
+    },
+    {
+      "name": "loaded waiting player publishes Waiting instead of Loading",
+      "pass": true
+    },
+    {
+      "name": "safe-area reset preserves normal loadout too",
+      "pass": true
+    },
+    {
+      "name": "real search handler opens selection without collecting",
+      "pass": true
+    },
+    {
+      "name": "take remote ignores forged values and uses server definition",
+      "pass": true
+    },
+    {
+      "name": "inventory success acknowledges matching token with confirmed snapshot",
+      "pass": true
+    },
+    {
+      "name": "throttled request cannot mutate inventory",
+      "pass": true
+    },
+    {
+      "name": "throttled inventory request returns an explicit rejection",
+      "pass": true
+    },
+    {
+      "name": "close remote is honored even immediately after taking",
+      "pass": true
+    },
+    {
+      "name": "drop remote removes only the owned instance",
+      "pass": true
+    },
+    {
+      "name": "drop success acknowledgement includes zero confirmed capacity usage",
+      "pass": true
+    },
+    {
+      "name": "stale drop returns failure reason and refreshed inventory",
+      "pass": true
+    },
+    {
+      "name": "malformed remote container cannot inject inventory",
+      "pass": true
+    },
+    {
+      "name": "late join cannot expand the chosen round population",
+      "pass": true
+    },
+    {
+      "name": "waiting late join participates next round with preserved queue priority",
+      "pass": true
+    },
+    {
+      "name": "actual death callback preserves equipped loadout during spectator respawn",
+      "pass": true
+    },
+    {
+      "name": "normal tools cannot be manually dropped",
+      "pass": true
+    },
+    {
+      "name": "actual death drop opens the same selection interface for another survivor",
+      "pass": true
+    },
+    {
+      "name": "actual death drop allows an individual selection",
+      "pass": true
+    },
+    {
+      "name": "disconnect detaches state and open loot session before final save yields",
+      "pass": true
+    },
+    {
+      "name": "disconnect blocks further rewards",
+      "pass": true
+    },
+    {
+      "name": "automatic next round deploys surviving session",
+      "pass": true
+    },
+    {
+      "name": "protected loadout is returned for next active deployment",
+      "pass": true
+    },
+    {
+      "name": "extraction save failure freezes gameplay and shop access",
+      "pass": true
+    },
+    {
+      "name": "round finishes early when all deployed players are done",
+      "pass": true
+    },
+    {
+      "name": "active neutral survivors can fight",
+      "pass": true
+    },
+    {
+      "name": "extracted players cannot be damaged",
+      "pass": true
+    },
+    {
+      "name": "extracted players cannot attack",
+      "pass": true
+    },
+    {
+      "name": "damage stops at exact round deadline",
+      "pass": true
+    },
+    {
+      "name": "stale fall report cannot kill extracted player",
+      "pass": true
+    },
+    {
+      "name": "nonfinite fall reports rejected",
+      "pass": true
+    },
+    {
+      "name": "Studio kill tracker avoids live DataStore access",
+      "pass": true
+    },
+    {
+      "name": "last death immediately completes battlefield and broadcasts zero timer",
+      "pass": true
+    },
+    {
+      "name": "last death records elimination once and round completion removes its bag",
+      "pass": true
+    },
+    {
+      "name": "repeated death and timer-loop wakeup cannot complete Results twice",
+      "pass": true
+    },
+    {
+      "name": "zero battlefield timer preserves Results pause then Intermission",
+      "pass": true
+    },
+    {
+      "name": "existing lifecycle starts next round and removes old death bags",
+      "pass": true
+    },
+    {
+      "name": "death leaves timer running while another participant is alive",
+      "pass": true
+    },
+    {
+      "name": "two deaths in same tick complete once and update every player",
+      "pass": true
+    },
+    {
+      "name": "successful extraction preserves round while another participant remains",
+      "pass": true
+    },
+    {
+      "name": "extracted player is excluded when final battlefield participant dies",
+      "pass": true
+    },
+    {
+      "name": "final extraction ends battlefield and retains reward exactly once",
+      "pass": true
+    },
+    {
+      "name": "final disconnect ends before yielding profile release and updates observers",
+      "pass": true
+    },
+    {
+      "name": "disconnect preserves countdown while another participant remains",
+      "pass": true
+    },
+    {
+      "name": "character removal ends battlefield without redeploying same-round player",
+      "pass": true
+    },
+    {
+      "name": "normal timer stays active until deadline with a living participant",
+      "pass": true
+    },
+    {
+      "name": "normal timer expiration pays survivor and completes once",
+      "pass": true
+    },
+    {
+      "name": "death after timer expiration cannot repeat rewards or transition",
+      "pass": true
+    },
+    {
+      "name": "death racing timer expiration completes once with no duplicated reward or orphan bag",
+      "pass": true
+    },
+    {
+      "name": "death racing timer expiration retains purchased supply protection",
+      "pass": true
+    },
+    {
+      "name": "fallback ignores stale Active status on a dead character and runs elimination",
+      "pass": true
+    },
+    {
+      "name": "no ready characters cannot start an empty active round",
+      "pass": true
+    },
+    {
+      "name": "first delayed deployment then death completes battlefield immediately",
+      "pass": true
+    },
+    {
+      "name": "autosave failure removes final participant and completes battlefield",
+      "pass": true
+    },
+    {
+      "name": "death empty backpack creates no empty world object",
+      "pass": true
+    },
+    {
+      "name": "protected-only death retains every record and creates no bag",
+      "pass": true
+    },
+    {
+      "name": "same-type unequipped instance drops while protected equipment records remain",
+      "pass": true
+    },
+    {
+      "name": "death preserves purchased persistent equipped armor and secured state",
+      "pass": true
+    },
+    {
+      "name": "repeated death cannot transfer a protected record or duplicate a bag",
+      "pass": true
+    },
+    {
+      "name": "death loot uses authoritative shared container metadata",
+      "pass": true
+    },
+    {
+      "name": "two death viewers inspect without an automatic grant",
+      "pass": true
+    },
+    {
+      "name": "concurrent death requests award selected instance to exactly one owner",
+      "pass": true
+    },
+    {
+      "name": "empty death bag closes every viewer and removes prompt state",
+      "pass": true
+    },
+    {
+      "name": "removed death bag rejects stale viewing and replay requests",
+      "pass": true
+    },
+    {
+      "name": "multiple eligible backpack contents move ownership once with original identities",
+      "pass": true
+    },
+    {
+      "name": "individual death selection leaves all unselected instances for other viewers",
+      "pass": true
+    },
+    {
+      "name": "death bag enforces server capacity without consuming selected item",
+      "pass": true
+    },
+    {
+      "name": "dead viewer cannot take or reopen a death container",
+      "pass": true
+    },
+    {
+      "name": "spectator or eliminated status blocks death looting with a living character",
+      "pass": true
+    },
+    {
+      "name": "distant death container request cannot transfer an item",
+      "pass": true
+    },
+    {
+      "name": "forged death container or item identity cannot transfer",
+      "pass": true
+    },
+    {
+      "name": "stale round death bag is rejected",
+      "pass": true
+    },
+    {
+      "name": "round end destroys partially looted drops and closes every viewer",
+      "pass": true
+    },
+    {
+      "name": "post-round requests cannot transfer removed death loot",
+      "pass": true
+    },
+    {
+      "name": "nonactive round never creates a death bag or clears inventory",
+      "pass": true
+    },
+    {
+      "name": "nonparticipant never generates a death drop",
+      "pass": true
+    },
+    {
+      "name": "failed safe placement preserves original owner and inventory record",
+      "pass": true
+    },
+    {
+      "name": "inaccessible geometry never consumes a death inventory",
+      "pass": true
+    },
+    {
+      "name": "external world removal closes viewers and invalidates inventory records",
+      "pass": true
+    },
+    {
+      "name": "death commit validates every record before any ownership mutation",
+      "pass": true
+    },
+    {
+      "name": "existing chest selection remains intact: M01",
+      "pass": true
+    },
+    {
+      "name": "existing chest selection remains intact: C03",
+      "pass": true
+    },
+    {
+      "name": "death placement rejects steep geometry with bounded casts and no orphan probe",
+      "pass": true
+    },
+    {
+      "name": "death placement rejects unsupported geometry with bounded casts and no orphan probe",
+      "pass": true
+    },
+    {
+      "name": "death placement rejects wall geometry with bounded casts and no orphan probe",
+      "pass": true
+    },
+    {
+      "name": "death placement rejects blocked geometry with bounded casts and no orphan probe",
+      "pass": true
+    },
+    {
+      "name": "death placement rejects error geometry with bounded casts and no orphan probe",
+      "pass": true
+    },
+    {
+      "name": "death placement tries nearby clear ground when center is blocked",
+      "pass": true
+    },
+    {
+      "name": "invalid death position falls back to validated last position",
+      "pass": true
+    },
+    {
+      "name": "broad school mesh bounds do not reject a clear collision volume",
+      "pass": true
+    },
+    {
+      "name": "departing viewer loses its session without destroying shared death contents",
+      "pass": true
+    },
+    {
+      "name": "remaining viewer can individually loot after another viewer departs",
+      "pass": true
+    },
+    {
+      "name": "first deployment starts at finding a chest",
+      "pass": true
+    },
+    {
+      "name": "opening a death drop cannot satisfy finding a chest",
+      "pass": true
+    },
+    {
+      "name": "opening an eligible chest advances to selecting items",
+      "pass": true
+    },
+    {
+      "name": "opening without collecting persists the collect stage across rounds",
+      "pass": true
+    },
+    {
+      "name": "invalid pickup cannot advance the tutorial",
+      "pass": true
+    },
+    {
+      "name": "successful normal pickup records actual item value and extraction stage",
+      "pass": true
+    },
+    {
+      "name": "death preserves learned milestones for a later round and session",
+      "pass": true
+    },
+    {
+      "name": "timeout and disconnect never complete an unfinished tutorial",
+      "pass": true
+    },
+    {
+      "name": "empty extraction explains outcome without completing tutorial",
+      "pass": true
+    },
+    {
+      "name": "server confirmed extraction with loot completes tutorial",
+      "pass": true
+    },
+    {
+      "name": "completed player is not forced to repeat tutorial",
+      "pass": true
+    },
+    {
+      "name": "replay exposes transient milestones without erasing completion",
+      "pass": true
+    },
+    {
+      "name": "closing replay preserves original earned completion",
+      "pass": true
+    },
+    {
+      "name": "experienced player skip persists independently of extraction",
+      "pass": true
+    },
+    {
+      "name": "completing review does not replace durable skip status",
+      "pass": true
+    },
+    {
+      "name": "client stage and reward claims cannot advance tutorial",
+      "pass": true
+    },
+    {
+      "name": "nonfinite reward counts cannot complete tutorial",
+      "pass": true
+    },
+    {
+      "name": "corrupt tutorial fields sanitize to a safe resumable stage",
+      "pass": true
+    },
+    {
+      "name": "snapshot mutations cannot alter server milestones",
+      "pass": true
+    },
+    {
+      "name": "real extraction can complete tutorial without trapping missed UI stages",
+      "pass": true
+    },
+    {
+      "name": "legacy profile migrates tutorial and objective fields in existing lease",
+      "pass": true
+    },
+    {
+      "name": "milestone save shares cash transaction and retains unrelated profile data",
+      "pass": true
+    },
+    {
+      "name": "saving mid replay persists earned completion and objective claims only",
+      "pass": true
+    },
+    {
+      "name": "reconnect restores tutorial completion using a fresh lease",
+      "pass": true
+    },
+    {
+      "name": "stale profile cannot overwrite newer tutorial or objective progress",
+      "pass": true
+    },
+    {
+      "name": "objectives begin as three distinct zero-progress milestones",
+      "pass": true
+    },
+    {
+      "name": "objectives cannot progress before server deployment",
+      "pass": true
+    },
+    {
+      "name": "search counts each normal chest once and excludes drops boss and invalid identifiers",
+      "pass": true
+    },
+    {
+      "name": "third distinct chest earns recognition once without creating Cash",
+      "pass": true
+    },
+    {
+      "name": "completed objective never grants duplicate rewards",
+      "pass": true
+    },
+    {
+      "name": "collect counts distinct server item IDs and cannot farm reloot bags",
+      "pass": true
+    },
+    {
+      "name": "three actual chest item collections earn milestone without extra loot",
+      "pass": true
+    },
+    {
+      "name": "empty extraction timer death and forged count cannot earn extraction milestone",
+      "pass": true
+    },
+    {
+      "name": "successful extraction with real scavenged loot earns one-time milestone",
+      "pass": true
+    },
+    {
+      "name": "reconnect restores completed milestones without another payout",
+      "pass": true
+    },
+    {
+      "name": "objective persistence accepts only known exact true completion flags",
+      "pass": true
+    },
+    {
+      "name": "clean persisted objective map is detached from live state",
+      "pass": true
+    },
+    {
+      "name": "new round resets partial counters while earned milestones survive",
+      "pass": true
+    },
+    {
+      "name": "earned objectives survive failed and subsequent rounds",
+      "pass": true
+    },
+    {
+      "name": "objective UI snapshots cannot mutate authoritative completion",
+      "pass": true
+    },
+    {
+      "name": "configured modest Cash commits with claim flag exactly once",
+      "pass": true
+    },
+    {
+      "name": "bonus overflow neither truncates Cash nor consumes one-time reward",
+      "pass": true
+    },
+    {
+      "name": "valid action retries a pending bonus after Cash space becomes available",
+      "pass": true
+    },
+    {
+      "name": "persisted configured reward claim prevents reconnect farming",
+      "pass": true
+    },
+    {
+      "name": "objective reward configuration rejects values beyond modest cap",
+      "pass": true
+    },
+    {
+      "name": "onboarding first round receives one private Find objective",
+      "pass": true
+    },
+    {
+      "name": "remote forged tutorial stages and reward claims cannot change progress or Cash",
+      "pass": true
+    },
+    {
+      "name": "validated chest open teaches selection without awarding loot",
+      "pass": true
+    },
+    {
+      "name": "reopening same chest does not farm optional search objective",
+      "pass": true
+    },
+    {
+      "name": "stale item cannot teach collection",
+      "pass": true
+    },
+    {
+      "name": "real pickup updates risk objective and exact collected value",
+      "pass": true
+    },
+    {
+      "name": "duplicate pickup cannot advance optional collection",
+      "pass": true
+    },
+    {
+      "name": "real distinct search and pickup hooks complete optional milestones once without inflation",
+      "pass": true
+    },
+    {
+      "name": "assigned extraction completes tutorial and optional loot extraction",
+      "pass": true
+    },
+    {
+      "name": "results match exact ledger Cash payout with no duplicate grant",
+      "pass": true
+    },
+    {
+      "name": "replaying extraction cannot duplicate payout or results",
+      "pass": true
+    },
+    {
+      "name": "results do not expose opponent extraction or spawn assignment",
+      "pass": true
+    },
+    {
+      "name": "returning completed player keeps concise completion state next round",
+      "pass": true
+    },
+    {
+      "name": "replay starts fresh guidance while preserving earned completion",
+      "pass": true
+    },
+    {
+      "name": "transient replay requests do not enqueue persistent profile writes",
+      "pass": true
+    },
+    {
+      "name": "skip review restores persisted completed guidance",
+      "pass": true
+    },
+    {
+      "name": "experienced player can skip without blocking normal participation",
+      "pass": true
+    },
+    {
+      "name": "death before first chest preserves first objective and existing spectator behavior",
+      "pass": true
+    },
+    {
+      "name": "round ending without pickup preserves learned Collect milestone",
+      "pass": true
+    },
+    {
+      "name": "empty extraction gives zero confirmed reward and keeps tutorial resumable",
+      "pass": true
+    },
+    {
+      "name": "late join receives waiting guidance without an extraction assignment",
+      "pass": true
+    },
+    {
+      "name": "disconnect releases tutorial in existing profile final save",
+      "pass": true
+    },
+    {
+      "name": "five one-time starter missions total exactly 7750 Cash",
+      "pass": true
+    },
+    {
+      "name": "mission amount tier boundary 100",
+      "pass": true
+    },
+    {
+      "name": "mission amount tier boundary 999",
+      "pass": true
+    },
+    {
+      "name": "mission amount tier boundary 1000",
+      "pass": true
+    },
+    {
+      "name": "mission amount tier boundary 4999",
+      "pass": true
+    },
+    {
+      "name": "mission amount tier boundary 5000",
+      "pass": true
+    },
+    {
+      "name": "mission amount tier boundary 19999",
+      "pass": true
+    },
+    {
+      "name": "mission amount tier boundary 20000",
+      "pass": true
+    },
+    {
+      "name": "mission amount tier boundary 99999",
+      "pass": true
+    },
+    {
+      "name": "mission amount tier boundary 100000",
+      "pass": true
+    },
+    {
+      "name": "mission amount tier boundary 1000000",
+      "pass": true
+    },
+    {
+      "name": "Fabled and out-of-range mission rewards remain unavailable",
+      "pass": true
+    },
+    {
+      "name": "claims before completion reject without Cash",
+      "pass": true
+    },
+    {
+      "name": "invented and malformed mission claims reject",
+      "pass": true
+    },
+    {
+      "name": "first validated search advances concurrent missions and completes discovery",
+      "pass": true
+    },
+    {
+      "name": "same chest event cannot count twice",
+      "pass": true
+    },
+    {
+      "name": "death bags boss caches and stale rounds do not count as chest searches",
+      "pass": true
+    },
+    {
+      "name": "three distinct validated searches complete treasure hunter",
+      "pass": true
+    },
+    {
+      "name": "mission completion alone pays nothing",
+      "pass": true
+    },
+    {
+      "name": "rapid repeated claims credit configured reward exactly once",
+      "pass": true
+    },
+    {
+      "name": "failed cancelled timer and unconfirmed extractions do not count",
+      "pass": true
+    },
+    {
+      "name": "nonfinite or malformed extraction values are rejected",
+      "pass": true
+    },
+    {
+      "name": "confirmed extraction with loot completes first payday",
+      "pass": true
+    },
+    {
+      "name": "one small extraction does not meet value threshold",
+      "pass": true
+    },
+    {
+      "name": "duplicate extraction event rejected",
+      "pass": true
+    },
+    {
+      "name": "smaller extractions never accumulate toward single extraction threshold",
+      "pass": true
+    },
+    {
+      "name": "three successful extractions including empty run complete explorer",
+      "pass": true
+    },
+    {
+      "name": "exact 5000 server loot value completes careful scavenger",
+      "pass": true
+    },
+    {
+      "name": "cash overflow retains eligible reward unclaimed",
+      "pass": true
+    },
+    {
+      "name": "all five starter rewards pay exactly 7750 once",
+      "pass": true
+    },
+    {
+      "name": "older and malformed mission records normalize safely",
+      "pass": true
+    },
+    {
+      "name": "unknown mission receipts survive registry changes without becoming claimable",
+      "pass": true
+    },
+    {
+      "name": "mission progress claims and tracker preference restore without reset",
+      "pass": true
+    },
+    {
+      "name": "real leased profile reconnect restores reward and claim atomically",
+      "pass": true
+    },
+    {
+      "name": "mission serialization preserves tutorial inventory objective and unknown fields",
+      "pass": true
+    },
+    {
+      "name": "rejoined claimed mission cannot pay again",
+      "pass": true
+    },
+    {
+      "name": "commit then lost response retries one snapshot without duplicate reward",
+      "pass": true
+    },
+    {
+      "name": "failed writes cannot persist just cash or just a claim flag",
+      "pass": true
+    },
+    {
+      "name": "reconnect after failed writes retries exactly one durable reward",
+      "pass": true
+    },
+    {
+      "name": "ambiguous committed claim reconnects paid and rejects duplicate payout",
+      "pass": true
+    },
+    {
+      "name": "canonical chest hook advances tutorial and both missions once",
+      "pass": true
+    },
+    {
+      "name": "tutorial replay and chest reopen cannot farm mission progress",
+      "pass": true
+    },
+    {
+      "name": "claim locks before save and hides unconfirmed claimed status",
+      "pass": true
+    },
+    {
+      "name": "simultaneous claim requests cannot double credit",
+      "pass": true
+    },
+    {
+      "name": "successful claim acknowledged after persistence and publishes Cash",
+      "pass": true
+    },
+    {
+      "name": "remote reward data ignored and duplicate ID cannot pay again",
+      "pass": true
+    },
+    {
+      "name": "real successful extraction uses actual ledger value for missions",
+      "pass": true
+    },
+    {
+      "name": "repeated secure cannot duplicate mission extraction count",
+      "pass": true
+    },
+    {
+      "name": "failed claim save freezes session without acknowledging payout",
+      "pass": true
+    },
+    {
+      "name": "failed session cannot retry another mission payout",
+      "pass": true
+    },
+    {
+      "name": "deployment defaults are exactly 5/20/50/25 with independent five percent interior chance",
+      "pass": true
+    },
+    {
+      "name": "seeded weighted count 1 is within one percent of 0.05",
+      "pass": true
+    },
+    {
+      "name": "seeded weighted count 2 is within one percent of 0.2",
+      "pass": true
+    },
+    {
+      "name": "seeded weighted count 3 is within one percent of 0.5",
+      "pass": true
+    },
+    {
+      "name": "seeded weighted count 4 is within one percent of 0.25",
+      "pass": true
+    },
+    {
+      "name": "three players most common then four then two then one",
+      "pass": true
+    },
+    {
+      "name": "weighted interval 0 selects 1",
+      "pass": true
+    },
+    {
+      "name": "weighted interval 0.0499 selects 1",
+      "pass": true
+    },
+    {
+      "name": "weighted interval 0.05 selects 2",
+      "pass": true
+    },
+    {
+      "name": "weighted interval 0.2499 selects 2",
+      "pass": true
+    },
+    {
+      "name": "weighted interval 0.25 selects 3",
+      "pass": true
+    },
+    {
+      "name": "weighted interval 0.7499 selects 3",
+      "pass": true
+    },
+    {
+      "name": "weighted interval 0.75 selects 4",
+      "pass": true
+    },
+    {
+      "name": "weighted interval 0.9999 selects 4",
+      "pass": true
+    },
+    {
+      "name": "zero eligible or zero spawn capacity produces zero deployments",
+      "pass": true
+    },
+    {
+      "name": "one eligible player normalizes to one playable participant",
+      "pass": true
+    },
+    {
+      "name": "two-player feasibility normalizes one weight to twenty percent",
+      "pass": true
+    },
+    {
+      "name": "three-player feasibility normalizes to seventy-five total weight",
+      "pass": true
+    },
+    {
+      "name": "round capacity and spawn capacity cap the count",
+      "pass": true
+    },
+    {
+      "name": "disabled absent invalid weights fail closed without invented participants",
+      "pass": true
+    },
+    {
+      "name": "random pairs include same-side opposite-side west-only and east-only deployment",
+      "pass": true
+    },
+    {
+      "name": "1-player allocation occupies exactly distinct exterior locations",
+      "pass": true
+    },
+    {
+      "name": "2-player allocation occupies exactly distinct exterior locations",
+      "pass": true
+    },
+    {
+      "name": "3-player allocation occupies exactly distinct exterior locations",
+      "pass": true
+    },
+    {
+      "name": "4-player allocation occupies exactly distinct exterior locations",
+      "pass": true
+    },
+    {
+      "name": "insufficient locations and overlapping starts cannot double-assign",
+      "pass": true
+    },
+    {
+      "name": "spawn expansion does not rely on four position indices",
+      "pass": true
+    },
+    {
+      "name": "interior replaces one exterior without increasing 1-player count",
+      "pass": true
+    },
+    {
+      "name": "interior replaces one exterior without increasing 2-player count",
+      "pass": true
+    },
+    {
+      "name": "interior replaces one exterior without increasing 3-player count",
+      "pass": true
+    },
+    {
+      "name": "interior replaces one exterior without increasing 4-player count",
+      "pass": true
+    },
+    {
+      "name": "interior threshold activates below five percent",
+      "pass": true
+    },
+    {
+      "name": "interior threshold stays exterior at five percent",
+      "pass": true
+    },
+    {
+      "name": "no valid interior keeps exterior assignments even with activation",
+      "pass": true
+    },
+    {
+      "name": "interior probability remains five percent independently for count 1",
+      "pass": true
+    },
+    {
+      "name": "interior probability remains five percent independently for count 2",
+      "pass": true
+    },
+    {
+      "name": "interior probability remains five percent independently for count 3",
+      "pass": true
+    },
+    {
+      "name": "interior probability remains five percent independently for count 4",
+      "pass": true
+    },
+    {
+      "name": "west-north has only opposite-region extraction",
+      "pass": true
+    },
+    {
+      "name": "west-south has only opposite-region extraction",
+      "pass": true
+    },
+    {
+      "name": "east-north has only opposite-region extraction",
+      "pass": true
+    },
+    {
+      "name": "east-south has only opposite-region extraction",
+      "pass": true
+    },
+    {
+      "name": "interior can use either distant exterior extraction",
+      "pass": true
+    },
+    {
+      "name": "interior cannot immediately extract nearby or at another interior exit",
+      "pass": true
+    },
+    {
+      "name": "balanced random extraction allocation never differs by more than one",
+      "pass": true
+    },
+    {
+      "name": "oldest participation priority prevents starvation with more players than capacity",
+      "pass": true
+    },
+    {
+      "name": "random tie-breaking never bypasses a longer-waiting player",
+      "pass": true
+    },
+    {
+      "name": "authored interior passes configured logical floor clearance loot and route checks",
+      "pass": true
+    },
+    {
+      "name": "missing supporting floor excludes deployment",
+      "pass": true
+    },
+    {
+      "name": "occupied or obstructed character volume excludes deployment",
+      "pass": true
+    },
+    {
+      "name": "merged mesh bounds do not reject a clear exact spawn volume",
+      "pass": true
+    },
+    {
+      "name": "spawn clearance query failure rejects candidate and removes temporary probe",
+      "pass": true
+    },
+    {
+      "name": "inaccessible school candidate is excluded",
+      "pass": true
+    },
+    {
+      "name": "interior cannot start beside valuable loot",
+      "pass": true
+    },
+    {
+      "name": "disabled start is unavailable",
+      "pass": true
+    },
+    {
+      "name": "server round deploys exactly configured 1 participants",
+      "pass": true
+    },
+    {
+      "name": "round 1 sends only own exit and no spawn allocations or participant count",
+      "pass": true
+    },
+    {
+      "name": "one surviving participant never ends the round early 1",
+      "pass": true
+    },
+    {
+      "name": "unassigned exit rejects extraction even with valid proximity",
+      "pass": true
+    },
+    {
+      "name": "nil malformed and invented exit requests are rejected",
+      "pass": true
+    },
+    {
+      "name": "assigned exit still rejects distant participants",
+      "pass": true
+    },
+    {
+      "name": "stale prior-round extraction assignment cannot authorize a new round",
+      "pass": true
+    },
+    {
+      "name": "client cannot choose a destination through the extraction remote",
+      "pass": true
+    },
+    {
+      "name": "solo round extracts and pays once without opponents",
+      "pass": true
+    },
+    {
+      "name": "round completion clears all private assignment channel and marker state",
+      "pass": true
+    },
+    {
+      "name": "server round deploys exactly configured 2 participants",
+      "pass": true
+    },
+    {
+      "name": "round 2 sends only own exit and no spawn allocations or participant count",
+      "pass": true
+    },
+    {
+      "name": "one surviving participant never ends the round early 2",
+      "pass": true
+    },
+    {
+      "name": "assignment invalidation cancels an in-flight extraction 2",
+      "pass": true
+    },
+    {
+      "name": "server round deploys exactly configured 3 participants",
+      "pass": true
+    },
+    {
+      "name": "round 3 sends only own exit and no spawn allocations or participant count",
+      "pass": true
+    },
+    {
+      "name": "one surviving participant never ends the round early 3",
+      "pass": true
+    },
+    {
+      "name": "assignment invalidation cancels an in-flight extraction 3",
+      "pass": true
+    },
+    {
+      "name": "server round deploys exactly configured 4 participants",
+      "pass": true
+    },
+    {
+      "name": "round 4 sends only own exit and no spawn allocations or participant count",
+      "pass": true
+    },
+    {
+      "name": "one surviving participant never ends the round early 4",
+      "pass": true
+    },
+    {
+      "name": "assignment invalidation cancels an in-flight extraction 4",
+      "pass": true
+    },
+    {
+      "name": "zero eligible players never enter Active or consume a round id",
+      "pass": true
+    },
+    {
+      "name": "more waiting players cannot exceed configured round capacity",
+      "pass": true
+    },
+    {
+      "name": "no valid available starts prevents an active round",
+      "pass": true
+    },
+    {
+      "name": "concurrent round start is rejected while pathfinding yields",
+      "pass": true
+    },
+    {
+      "name": "departure during yielding planning refreshes eligibility safely",
+      "pass": true
+    },
+    {
+      "name": "departure during deployment leaves no active phantom participant",
+      "pass": true
+    },
+    {
+      "name": "departure removes private extraction immediately and preserves surviving round",
+      "pass": true
+    },
+    {
+      "name": "both maps categorically reject spawn markers and public exit markers",
+      "pass": true
+    },
+    {
+      "name": "replicated configuration contains no spawn or exit coordinate lists",
+      "pass": true
+    },
+    {
+      "name": "legacy starts are absent from the replicated map",
+      "pass": true
+    },
+    {
+      "name": "public extraction geometry has no shared activation prompt beacon light or label",
+      "pass": true
+    },
+    {
+      "name": "server registry does not register spawn or extraction folders",
+      "pass": true
+    },
+    {
+      "name": "round HUD contains no spawn names or fixed participant count",
+      "pass": true
+    },
+    {
+      "name": "actual registry publishes no private starts or extraction destinations",
+      "pass": true
+    },
+    {
+      "name": "old public spawn tags cannot bypass registry privacy",
+      "pass": true
+    },
+    {
+      "name": "ordinary tagged landmarks still use existing map registry",
+      "pass": true
+    },
+    {
+      "name": "changing a public landmark to a private extraction removes its proxy",
+      "pass": true
+    },
+    {
+      "name": "own assignment creates exactly one private map marker and beacon",
+      "pass": true
+    },
+    {
+      "name": "personal extraction prompt sends no destination or other players data",
+      "pass": true
+    },
+    {
+      "name": "new assignment removes obsolete local extraction marker",
+      "pass": true
+    },
+    {
+      "name": "stale prior-round assignment cannot replace current marker",
+      "pass": true
+    },
+    {
+      "name": "round results remove map marker local prompt and world effects",
+      "pass": true
+    },
+    {
+      "name": "spectator never renders another players destination",
+      "pass": true
+    },
+    {
+      "name": "elimination removes marker immediately before next network snapshot",
+      "pass": true
+    },
+    {
+      "name": "character removal removes personal extraction presentation",
+      "pass": true
+    },
+    {
+      "name": "disabling or delaying the map registry never blocks the physical extraction UI",
+      "pass": true
+    },
+    {
+      "name": "late map registry receives the current personal assignment",
+      "pass": true
+    },
+    {
+      "name": "Scavenger catalog uses central differentiated weapon prices",
+      "pass": true
+    },
+    {
+      "name": "Scavenger shop describes actual MP5 multi-ray damage and fire rate",
+      "pass": true
+    },
+    {
+      "name": "Classic balance and forged display cannot fund Scavenger purchase",
+      "pass": true
+    },
+    {
+      "name": "shop insufficient cash returns correlated failure and authoritative balance",
+      "pass": true
+    },
+    {
+      "name": "malformed unknown and starting-weapon purchases cannot debit cash",
+      "pass": true
+    },
+    {
+      "name": "loading failed-save and closing states cannot purchase",
+      "pass": true
+    },
+    {
+      "name": "shop success includes ownership even at exact zero balance",
+      "pass": true
+    },
+    {
+      "name": "duplicate purchase returns owned failure and retained ownership",
+      "pass": true
+    },
+    {
+      "name": "exact-balance purchase reaches zero once and schedules persistence",
+      "pass": true
+    },
+    {
+      "name": "loaded ownership restores weapon once on respawn",
+      "pass": true
+    },
+    {
+      "name": "Scavenger kills award neither economy currency",
+      "pass": true
+    },
+    {
+      "name": "MP5 rejects a balance one below its price",
+      "pass": true
+    },
+    {
+      "name": "MP5 charges its own price and Sniper enforces high-tier price",
+      "pass": true
+    },
+    {
+      "name": "Sniper exact-balance purchase charges 150000 Cash only",
+      "pass": true
+    },
+    {
+      "name": "healed and discarded items earn nothing while carried copper pays 900",
+      "pass": true
+    },
+    {
+      "name": "automatic payout cannot be resold or repeated",
+      "pass": true
+    },
+    {
+      "name": "balance overflow retains legacy stash and cannot wrap negative",
+      "pass": true
+    },
+    {
+      "name": "extraction at cash limit preserves unpaid loot in stash",
+      "pass": true
+    },
+    {
+      "name": "v1 migration adds zero cash while preserving legacy coins stash and unknown fields",
+      "pass": true
+    },
+    {
+      "name": "migration save preserves original coins and ignores both display attributes",
+      "pass": true
+    },
+    {
+      "name": "reconnect restores independent cash and purchased ownership under new lease",
+      "pass": true
+    },
+    {
+      "name": "reconnected profile ownership is delivered once without charging again",
+      "pass": true
+    },
+    {
+      "name": "corrupt new balance fails closed without resetting stored data",
+      "pass": true
+    },
+    {
+      "name": "stale session cannot overwrite cash or ownership after reconnect",
+      "pass": true
+    },
+    {
+      "name": "Classic catalog and starting balance remain unchanged",
+      "pass": true
+    },
+    {
+      "name": "Classic catalog retains original stats presentation",
+      "pass": true
+    },
+    {
+      "name": "Classic purchase deducts original 75 Coins once and never Scavenger Cash",
+      "pass": true
+    },
+    {
+      "name": "Classic kill reward remains 25 Coins only",
+      "pass": true
+    },
+    {
+      "name": "Classic round resets preserve original behavior and independent cash",
+      "pass": true
+    },
+    {
+      "name": "buy/sell spread is strictly positive: ammo_ak",
+      "pass": true
+    },
+    {
+      "name": "buy/sell spread is strictly positive: bandage",
+      "pass": true
+    },
+    {
+      "name": "buy/sell spread is strictly positive: ammo_mp5",
+      "pass": true
+    },
+    {
+      "name": "buy/sell spread is strictly positive: medkit",
+      "pass": true
+    },
+    {
+      "name": "buy/sell spread is strictly positive: ammo_deagle",
+      "pass": true
+    },
+    {
+      "name": "buy/sell spread is strictly positive: ammo_sniper",
+      "pass": true
+    },
+    {
+      "name": "one medical purchase debits real Cash and occupies one existing backpack slot",
+      "pass": true
+    },
+    {
+      "name": "same transaction replay returns original result without another grant or debit",
+      "pass": true
+    },
+    {
+      "name": "multi-buy grants physical medical items and deducts server prices",
+      "pass": true
+    },
+    {
+      "name": "invalid quantity cannot mutate Cash or inventory: 0",
+      "pass": true
+    },
+    {
+      "name": "invalid quantity cannot mutate Cash or inventory: -1",
+      "pass": true
+    },
+    {
+      "name": "invalid quantity cannot mutate Cash or inventory: 0.5",
+      "pass": true
+    },
+    {
+      "name": "invalid quantity cannot mutate Cash or inventory: inf",
+      "pass": true
+    },
+    {
+      "name": "invalid quantity cannot mutate Cash or inventory: nan",
+      "pass": true
+    },
+    {
+      "name": "invalid quantity cannot mutate Cash or inventory: 2147483648",
+      "pass": true
+    },
+    {
+      "name": "invalid quantity cannot mutate Cash or inventory: 2",
+      "pass": true
+    },
+    {
+      "name": "invalid quantity cannot mutate Cash or inventory: table: 0x0000023db130e3f0",
+      "pass": true
+    },
+    {
+      "name": "invalid quantity cannot mutate Cash or inventory: 25",
+      "pass": true
+    },
+    {
+      "name": "unknown item rejected",
+      "pass": true
+    },
+    {
+      "name": "existing salvage cannot be purchased",
+      "pass": true
+    },
+    {
+      "name": "insufficient funds leaves all items unchanged",
+      "pass": true
+    },
+    {
+      "name": "nearly full backpack rejects bundle quantity without a partial grant or charge",
+      "pass": true
+    },
+    {
+      "name": "last slot can hold exactly one purchased ammo pack",
+      "pass": true
+    },
+    {
+      "name": "completely full backpack never charges or grants",
+      "pass": true
+    },
+    {
+      "name": "Buy Max respects actual backpack capacity",
+      "pass": true
+    },
+    {
+      "name": "starter ammo is finite and new weapons use the saved loaded amount",
+      "pass": true
+    },
+    {
+      "name": "reload transfers seven real rounds and preserves remaining pack space",
+      "pass": true
+    },
+    {
+      "name": "partially used ammo pack retains its actual rounds and one slot",
+      "pass": true
+    },
+    {
+      "name": "consuming last rounds in partial pack frees one slot without double-counting loaded rounds",
+      "pass": true
+    },
+    {
+      "name": "purchases with loaded ammo still consume backpack space",
+      "pass": true
+    },
+    {
+      "name": "weapon compatibility never lets Deagle consume AK ammunition",
+      "pass": true
+    },
+    {
+      "name": "empty reserve cannot refill a weapon for free",
+      "pass": true
+    },
+    {
+      "name": "single supply sale removes a physical item frees space and credits Cash",
+      "pass": true
+    },
+    {
+      "name": "overselling cannot grant Cash or remove the owned remainder",
+      "pass": true
+    },
+    {
+      "name": "Buy then Sell loop strictly loses currency",
+      "pass": true
+    },
+    {
+      "name": "selective stash sale preserves original salvage prices",
+      "pass": true
+    },
+    {
+      "name": "partial pack sale pays only remaining rounds never full-pack price",
+      "pass": true
+    },
+    {
+      "name": "rapid distinct transactions are throttled without mutating inventory",
+      "pass": true
+    },
+    {
+      "name": "foreign session token rejected",
+      "pass": true
+    },
+    {
+      "name": "older sequence remains rejected after many later transactions",
+      "pass": true
+    },
+    {
+      "name": "purchased medical item uses existing healing and frees a physical slot",
+      "pass": true
+    },
+    {
+      "name": "extraction retains purchased supply without automatically reselling it",
+      "pass": true
+    },
+    {
+      "name": "two players can purchase independently without shared balances or inventory",
+      "pass": true
+    },
+    {
+      "name": "save-failed state blocks marketplace",
+      "pass": true
+    },
+    {
+      "name": "sale overflow retains the physical item",
+      "pass": true
+    },
+    {
+      "name": "profile saves Cash partial packs and loaded ammo together",
+      "pass": true
+    },
+    {
+      "name": "profile reconnect restores exact purchased quantity partial rounds and loaded ammo",
+      "pass": true
+    },
+    {
+      "name": "repeated tool initialization restores only saved loaded rounds",
+      "pass": true
+    },
+    {
+      "name": "purchased supply never creates a death bag and retains original ownership",
+      "pass": true
+    },
+    {
+      "name": "same-type purchased pack remains protected while ordinary ammo drops",
+      "pass": true
+    },
+    {
+      "name": "selected recovery preserves partial rounds and consumes actual remaining capacity",
+      "pass": true
+    },
+    {
+      "name": "partial reserve can load less than a magazine and frees only the emptied pack",
+      "pass": true
+    },
+    {
+      "name": "partial scavenged ammunition keeps ordinary death eligibility after reloading",
+      "pass": true
+    },
+    {
+      "name": "configured ammo reloads only its supported weapon: AK-47",
+      "pass": true
+    },
+    {
+      "name": "configured ammo reloads only its supported weapon: MP5",
+      "pass": true
+    },
+    {
+      "name": "configured ammo reloads only its supported weapon: Deagle",
+      "pass": true
+    },
+    {
+      "name": "configured ammo reloads only its supported weapon: Sniper",
+      "pass": true
+    },
+    {
+      "name": "server uses current configured backpack limit",
+      "pass": true
+    },
+    {
+      "name": "capacity configuration cannot be bypassed",
+      "pass": true
+    },
+    {
+      "name": "capacity increase is reflected immediately by purchase and snapshot",
+      "pass": true
+    },
+    {
+      "name": "Fabled uses requested rarity identity",
+      "pass": true
+    },
+    {
+      "name": "Fabled normalizes capitalization and whitespace",
+      "pass": true
+    },
+    {
+      "name": "Fabled backgrounds keep names prices descriptions and ownership readable in every state",
+      "pass": true
+    },
+    {
+      "name": "Common uses requested rarity identity",
+      "pass": true
+    },
+    {
+      "name": "Common normalizes capitalization and whitespace",
+      "pass": true
+    },
+    {
+      "name": "Common backgrounds keep names prices descriptions and ownership readable in every state",
+      "pass": true
+    },
+    {
+      "name": "Epic uses requested rarity identity",
+      "pass": true
+    },
+    {
+      "name": "Epic normalizes capitalization and whitespace",
+      "pass": true
+    },
+    {
+      "name": "Epic backgrounds keep names prices descriptions and ownership readable in every state",
+      "pass": true
+    },
+    {
+      "name": "Mythic uses requested rarity identity",
+      "pass": true
+    },
+    {
+      "name": "Mythic normalizes capitalization and whitespace",
+      "pass": true
+    },
+    {
+      "name": "Mythic backgrounds keep names prices descriptions and ownership readable in every state",
+      "pass": true
+    },
+    {
+      "name": "Uncommon uses requested rarity identity",
+      "pass": true
+    },
+    {
+      "name": "Uncommon normalizes capitalization and whitespace",
+      "pass": true
+    },
+    {
+      "name": "Uncommon backgrounds keep names prices descriptions and ownership readable in every state",
+      "pass": true
+    },
+    {
+      "name": "Rare uses requested rarity identity",
+      "pass": true
+    },
+    {
+      "name": "Rare normalizes capitalization and whitespace",
+      "pass": true
+    },
+    {
+      "name": "Rare backgrounds keep names prices descriptions and ownership readable in every state",
+      "pass": true
+    },
+    {
+      "name": "invalid rarity safely falls back: ",
+      "pass": true
+    },
+    {
+      "name": "invalid rarity safely falls back: unknown",
+      "pass": true
+    },
+    {
+      "name": "invalid rarity safely falls back: Legendary",
+      "pass": true
+    },
+    {
+      "name": "invalid rarity safely falls back: false",
+      "pass": true
+    },
+    {
+      "name": "invalid rarity safely falls back: 42",
+      "pass": true
+    },
+    {
+      "name": "invalid rarity safely falls back: table: 0x0000023db0efb170",
+      "pass": true
+    },
+    {
+      "name": "missing rarity safely falls back without assigning a tier",
+      "pass": true
+    },
+    {
+      "name": "production catalog contains only the original 13 items and no Fabled assignments",
+      "pass": true
+    },
+    {
+      "name": "inventory opens with a visible loading state before first snapshot",
+      "pass": true
+    },
+    {
+      "name": "client active countdown runs while battlefield is occupied",
+      "pass": true
+    },
+    {
+      "name": "client Results update clears previous battlefield countdown",
+      "pass": true
+    },
+    {
+      "name": "client next phase receives its own Intermission countdown",
+      "pass": true
+    },
+    {
+      "name": "client empty backpack opens with capacity and empty-state guidance",
+      "pass": true
+    },
+    {
+      "name": "inventory releases first-person mouse while open",
+      "pass": true
+    },
+    {
+      "name": "inventory hides summary to avoid overlapping panels",
+      "pass": true
+    },
+    {
+      "name": "closing inventory restores prior mouse and icon state",
+      "pass": true
+    },
+    {
+      "name": "chest snapshot opens manual loot interface with carried total",
+      "pass": true
+    },
+    {
+      "name": "chest shows revised cash sell value and HUD shows independent balance",
+      "pass": true
+    },
+    {
+      "name": "full backpack disables client Take and sends no request",
+      "pass": true
+    },
+    {
+      "name": "player can switch from chest to backpack with individual drop buttons",
+      "pass": true
+    },
+    {
+      "name": "client drop sends selected instance ID and correlation token",
+      "pass": true
+    },
+    {
+      "name": "pending inventory request blocks repeated and other item clicks",
+      "pass": true
+    },
+    {
+      "name": "drop snapshot updates capacity and total while backpack stays open",
+      "pass": true
+    },
+    {
+      "name": "unrelated inventory snapshot cannot release pending request",
+      "pass": true
+    },
+    {
+      "name": "matching inventory acknowledgement releases controls and shows success",
+      "pass": true
+    },
+    {
+      "name": "returning to chest sends Take after a slot is freed",
+      "pass": true
+    },
+    {
+      "name": "client shared-container update removes taken rows and shows empty state",
+      "pass": true
+    },
+    {
+      "name": "client rejected action shows readable failure without optimistic inventory mutation",
+      "pass": true
+    },
+    {
+      "name": "invalidated container session closes chest interface",
+      "pass": true
+    },
+    {
+      "name": "player loot opens the same inventory panel and item controls",
+      "pass": true
+    },
+    {
+      "name": "player loot selection submits only selected server instance using chest Take remote",
+      "pass": true
+    },
+    {
+      "name": "player loot partial snapshot retains unselected item and existing feedback",
+      "pass": true
+    },
+    {
+      "name": "empty or removed player container safely closes the shared loot interface",
+      "pass": true
+    },
+    {
+      "name": "medical chest reuses the same inventory panel after player looting",
+      "pass": true
+    },
+    {
+      "name": "shared container close behavior retains CloseLoot request and mouse restoration",
+      "pass": true
+    },
+    {
+      "name": "inactive client state disables drop requests",
+      "pass": true
+    },
+    {
+      "name": "panel respects Roblox top-bar inset instead of overflowing the screen",
+      "pass": true
+    },
+    {
+      "name": "portrait phone panel fits safe viewport without shrinking item text",
+      "pass": true
+    },
+    {
+      "name": "short landscape panel retains scrolling item area and full-size actions",
+      "pass": true
+    },
+    {
+      "name": "short landscape notices sit beside the summary without overlap",
+      "pass": true
+    },
+    {
+      "name": "compact layout still displays carried value and capacity",
+      "pass": true
+    },
+    {
+      "name": "inventory timeout clears pending state and requests authoritative refresh",
+      "pass": true
+    },
+    {
+      "name": "late acknowledgement cannot overwrite timeout feedback",
+      "pass": true
+    },
+    {
+      "name": "Escape closes inventory",
+      "pass": true
+    },
+    {
+      "name": "phase transition clears inventory pending feedback",
+      "pass": true
+    },
+    {
+      "name": "opening another modal closes inventory and its chest session",
+      "pass": true
+    },
+    {
+      "name": "extraction begins with visible empty progress bar",
+      "pass": true
+    },
+    {
+      "name": "extraction progress uses server time and existing six-second duration",
+      "pass": true
+    },
+    {
+      "name": "open inventory retains visible extraction progress and carried value",
+      "pass": true
+    },
+    {
+      "name": "extraction progress resets on cancellation or Active",
+      "pass": true
+    },
+    {
+      "name": "extraction progress resets on cancellation or Eliminated",
+      "pass": true
+    },
+    {
+      "name": "extraction progress resets on cancellation or Extracted",
+      "pass": true
+    },
+    {
+      "name": "extraction progress resets on cancellation or Survived",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: ammo_ak",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: copper",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: ammo_mp5",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: medkit",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: ammo_deagle",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: ammo_sniper",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: camera",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: chain",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: bandage",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: gem",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: watch",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: trophy",
+      "pass": true
+    },
+    {
+      "name": "item has centralized presentation fields: medal",
+      "pass": true
+    },
+    {
+      "name": "all catalog items show shared metadata placeholder quantity and existing prices in carried and stash rows",
+      "pass": true
+    },
+    {
+      "name": "all catalog chest rows use the same metadata and preserve Take controls",
+      "pass": true
+    },
+    {
+      "name": "unknown metadata retains snapshot name price action and generic description",
+      "pass": true
+    },
+    {
+      "name": "unknown stash metadata keeps quantity and honest unavailable price without crashing",
+      "pass": true
+    },
+    {
+      "name": "unknown item row uses neutral gray fallback",
+      "pass": true
+    },
+    {
+      "name": "Common fixture colors backpack and secured inspection rows",
+      "pass": true
+    },
+    {
+      "name": "Common fixture colors Treasure Chest without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "Common fixture colors Fallen Player's Backpack without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "Uncommon fixture colors backpack and secured inspection rows",
+      "pass": true
+    },
+    {
+      "name": "Uncommon fixture colors Treasure Chest without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "Uncommon fixture colors Fallen Player's Backpack without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "Rare fixture colors backpack and secured inspection rows",
+      "pass": true
+    },
+    {
+      "name": "Rare fixture colors Treasure Chest without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "Rare fixture colors Fallen Player's Backpack without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "Epic fixture colors backpack and secured inspection rows",
+      "pass": true
+    },
+    {
+      "name": "Epic fixture colors Treasure Chest without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "Epic fixture colors Fallen Player's Backpack without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "Mythic fixture colors backpack and secured inspection rows",
+      "pass": true
+    },
+    {
+      "name": "Mythic fixture colors Treasure Chest without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "Mythic fixture colors Fallen Player's Backpack without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "FABLED fixture colors backpack and secured inspection rows",
+      "pass": true
+    },
+    {
+      "name": "FABLED fixture colors Treasure Chest without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "FABLED fixture colors Fallen Player's Backpack without changing artwork or Take",
+      "pass": true
+    },
+    {
+      "name": "disabled item row preserves readable artwork and visibly dims border",
+      "pass": true
+    },
+    {
+      "name": "empty inventory keeps original transparent empty-state appearance",
+      "pass": true
+    },
+    {
+      "name": "partial or malformed presentation metadata uses snapshot name description and placeholder",
+      "pass": true
+    },
+    {
+      "name": "long description requests measured full height beyond the original parent bounds",
+      "pass": true
+    },
+    {
+      "name": "valid per-item image keeps placeholder while remaining drawable for loading",
+      "pass": true
+    },
+    {
+      "name": "loaded artwork replaces the placeholder without obscuring transparent art",
+      "pass": true
+    },
+    {
+      "name": "failed or unloaded artwork restores the consistent placeholder",
+      "pass": true
+    },
+    {
+      "name": "optional rarity renders only from centralized metadata",
+      "pass": true
+    },
+    {
+      "name": "long item text has growing wrapped rows with reachable controls at 1280x662",
+      "pass": true
+    },
+    {
+      "name": "long item text has growing wrapped rows with reachable controls at 320x510",
+      "pass": true
+    },
+    {
+      "name": "long item text has growing wrapped rows with reachable controls at 568x262",
+      "pass": true
+    },
+    {
+      "name": "invalid image reference falls back: rbxassetid://0",
+      "pass": true
+    },
+    {
+      "name": "invalid image reference falls back: rbxassetid://ASSET_ID",
+      "pass": true
+    },
+    {
+      "name": "invalid image reference falls back: https://example.invalid/icon.png",
+      "pass": true
+    },
+    {
+      "name": "invalid image reference falls back:  ",
+      "pass": true
+    },
+    {
+      "name": "decorated stash sends existing server-authoritative Sell with no item price or quantity",
+      "pass": true
+    },
+    {
+      "name": "sale acknowledgement still clears stash and disables empty selling",
+      "pass": true
+    },
+    {
+      "name": "market opens from touch button and reserves modal state",
+      "pass": true
+    },
+    {
+      "name": "market shows actual balance and available backpack space",
+      "pass": true
+    },
+    {
+      "name": "Common fixture colors marketplace purchase card",
+      "pass": true
+    },
+    {
+      "name": "Common selection retains rarity tint with white outline",
+      "pass": true
+    },
+    {
+      "name": "Common hover and pressed backgrounds stay distinct",
+      "pass": true
+    },
+    {
+      "name": "Common pointer exit restores selected state",
+      "pass": true
+    },
+    {
+      "name": "Common gamepad focus restores selection without changing transactions",
+      "pass": true
+    },
+    {
+      "name": "Common fixture colors carried and stash selling cards",
+      "pass": true
+    },
+    {
+      "name": "Uncommon fixture colors marketplace purchase card",
+      "pass": true
+    },
+    {
+      "name": "Uncommon selection retains rarity tint with white outline",
+      "pass": true
+    },
+    {
+      "name": "Uncommon hover and pressed backgrounds stay distinct",
+      "pass": true
+    },
+    {
+      "name": "Uncommon pointer exit restores selected state",
+      "pass": true
+    },
+    {
+      "name": "Uncommon gamepad focus restores selection without changing transactions",
+      "pass": true
+    },
+    {
+      "name": "Uncommon fixture colors carried and stash selling cards",
+      "pass": true
+    },
+    {
+      "name": "Rare fixture colors marketplace purchase card",
+      "pass": true
+    },
+    {
+      "name": "Rare selection retains rarity tint with white outline",
+      "pass": true
+    },
+    {
+      "name": "Rare hover and pressed backgrounds stay distinct",
+      "pass": true
+    },
+    {
+      "name": "Rare pointer exit restores selected state",
+      "pass": true
+    },
+    {
+      "name": "Rare gamepad focus restores selection without changing transactions",
+      "pass": true
+    },
+    {
+      "name": "Rare fixture colors carried and stash selling cards",
+      "pass": true
+    },
+    {
+      "name": "Epic fixture colors marketplace purchase card",
+      "pass": true
+    },
+    {
+      "name": "Epic selection retains rarity tint with white outline",
+      "pass": true
+    },
+    {
+      "name": "Epic hover and pressed backgrounds stay distinct",
+      "pass": true
+    },
+    {
+      "name": "Epic pointer exit restores selected state",
+      "pass": true
+    },
+    {
+      "name": "Epic gamepad focus restores selection without changing transactions",
+      "pass": true
+    },
+    {
+      "name": "Epic fixture colors carried and stash selling cards",
+      "pass": true
+    },
+    {
+      "name": "Mythic fixture colors marketplace purchase card",
+      "pass": true
+    },
+    {
+      "name": "Mythic selection retains rarity tint with white outline",
+      "pass": true
+    },
+    {
+      "name": "Mythic hover and pressed backgrounds stay distinct",
+      "pass": true
+    },
+    {
+      "name": "Mythic pointer exit restores selected state",
+      "pass": true
+    },
+    {
+      "name": "Mythic gamepad focus restores selection without changing transactions",
+      "pass": true
+    },
+    {
+      "name": "Mythic fixture colors carried and stash selling cards",
+      "pass": true
+    },
+    {
+      "name": "Fabled fixture colors marketplace purchase card",
+      "pass": true
+    },
+    {
+      "name": "Fabled selection retains rarity tint with white outline",
+      "pass": true
+    },
+    {
+      "name": "Fabled hover and pressed backgrounds stay distinct",
+      "pass": true
+    },
+    {
+      "name": "Fabled pointer exit restores selected state",
+      "pass": true
+    },
+    {
+      "name": "Fabled gamepad focus restores selection without changing transactions",
+      "pass": true
+    },
+    {
+      "name": "Fabled fixture colors carried and stash selling cards",
+      "pass": true
+    },
+    {
+      "name": "Buy tab only lists supported purchasable supplies",
+      "pass": true
+    },
+    {
+      "name": "market preserves placeholder while existing item artwork is unavailable",
+      "pass": true
+    },
+    {
+      "name": "market displays loaded artwork with existing placeholder fallback",
+      "pass": true
+    },
+    {
+      "name": "quantity selection previews full server catalog total",
+      "pass": true
+    },
+    {
+      "name": "over-capacity purchase is disabled and clearly explained",
+      "pass": true
+    },
+    {
+      "name": "Buy Max sends bounded quantity without client prices",
+      "pass": true
+    },
+    {
+      "name": "pending marketplace transaction cannot double-submit",
+      "pass": true
+    },
+    {
+      "name": "delayed response retry reuses the same transaction identity",
+      "pass": true
+    },
+    {
+      "name": "market shows correlated server feedback and releases pending request",
+      "pass": true
+    },
+    {
+      "name": "large purchase requires concrete total confirmation before sending",
+      "pass": true
+    },
+    {
+      "name": "confirmation sends exactly one selected large purchase",
+      "pass": true
+    },
+    {
+      "name": "server purchase rejection remains visible without pretending success",
+      "pass": true
+    },
+    {
+      "name": "Sell tab preserves stash selection and carried supply ownership",
+      "pass": true
+    },
+    {
+      "name": "partial ammo sale preview uses remaining-round payout",
+      "pass": true
+    },
+    {
+      "name": "Sell All selects owned quantity and preserves existing salvage price",
+      "pass": true
+    },
+    {
+      "name": "category filtering removes other item categories",
+      "pass": true
+    },
+    {
+      "name": "market layout fits safe desktop/phone viewport 1280x662",
+      "pass": true
+    },
+    {
+      "name": "market layout fits safe desktop/phone viewport 320x510",
+      "pass": true
+    },
+    {
+      "name": "market layout fits safe desktop/phone viewport 568x262",
+      "pass": true
+    },
+    {
+      "name": "closing marketplace restores HUD and modal state",
+      "pass": true
+    },
+    {
+      "name": "Scavenger shop and persistent counter label correct currency",
+      "pass": true
+    },
+    {
+      "name": "weapon shop cannot overlap marketplace modal",
+      "pass": true
+    },
+    {
+      "name": "weapon shop preserves existing field map modal guard",
+      "pass": true
+    },
+    {
+      "name": "shop toggle hides while inventory modal is open",
+      "pass": true
+    },
+    {
+      "name": "shop toggle returns above summary as a full-size touch control",
+      "pass": true
+    },
+    {
+      "name": "Scavenger affordable weapon has a full-size enabled Buy button",
+      "pass": true
+    },
+    {
+      "name": "shop pending purchase blocks repeated clicks",
+      "pass": true
+    },
+    {
+      "name": "unrelated cash updates do not release pending purchase",
+      "pass": true
+    },
+    {
+      "name": "shop failure restores controls and reports server reason",
+      "pass": true
+    },
+    {
+      "name": "unaffordable weapon says Need Cash and cannot request purchase",
+      "pass": true
+    },
+    {
+      "name": "shop matching success displays permanent ownership and result",
+      "pass": true
+    },
+    {
+      "name": "already-owned weapon sends no duplicate purchase",
+      "pass": true
+    },
+    {
+      "name": "shop timeout releases controls and requests cash ownership refresh",
+      "pass": true
+    },
+    {
+      "name": "shop waits for authoritative profile readiness",
+      "pass": true
+    },
+    {
+      "name": "shop fits safe viewport 1280x662",
+      "pass": true
+    },
+    {
+      "name": "shop fits safe viewport 320x510",
+      "pass": true
+    },
+    {
+      "name": "shop fits safe viewport 568x262",
+      "pass": true
+    },
+    {
+      "name": "Scavenger shop shows ownership after balance debit",
+      "pass": true
+    },
+    {
+      "name": "empty shop catalog retains clear empty-state feedback",
+      "pass": true
+    },
+    {
+      "name": "spectator entry closes existing shop and inventory modal owners",
+      "pass": true
+    },
+    {
+      "name": "spectator cannot reopen shop backpack or send client purchases",
+      "pass": true
+    },
+    {
+      "name": "Classic shop keeps original coin labels",
+      "pass": true
+    },
+    {
+      "name": "Classic shop keeps original panel sizing and typography",
+      "pass": true
+    },
+    {
+      "name": "Classic purchase UI keeps original remote arguments and click behavior",
+      "pass": true
+    },
+    {
+      "name": "portrait boss bar reserves space above existing summary and notice",
+      "pass": true
+    },
+    {
+      "name": "short landscape keeps existing controls on screen beside boss bar",
+      "pass": true
+    },
+    {
+      "name": "boss UI exit restores existing landscape notice position",
+      "pass": true
+    },
+    {
+      "name": "spectator server hides every character part and disables collision touch and query",
+      "pass": true
+    },
+    {
+      "name": "spectator server suppresses physical movement nameplates tools audio and effects",
+      "pass": true
+    },
+    {
+      "name": "repeated authoritative spectator refresh does not duplicate body listeners",
+      "pass": true
+    },
+    {
+      "name": "late spectator accessories are invisible and noninteractive",
+      "pass": true
+    },
+    {
+      "name": "spectator exit restores original part visibility and individual collision settings",
+      "pass": true
+    },
+    {
+      "name": "spectator exit restores movement nameplates tools effects and sound",
+      "pass": true
+    },
+    {
+      "name": "spectator body exit disconnects descendant listener",
+      "pass": true
+    },
+    {
+      "name": "character replacement restores and disconnects the previous spectator body",
+      "pass": true
+    },
+    {
+      "name": "spectator departure cleanup is idempotent and releases replacement listeners",
+      "pass": true
+    },
+    {
+      "name": "Scavenger death enters spectator and removes target eligibility immediately",
+      "pass": true
+    },
+    {
+      "name": "Scavenger spectator streaming focus follows server-validated living participant",
+      "pass": true
+    },
+    {
+      "name": "active players and arbitrary spectator targets cannot change streaming focus",
+      "pass": true
+    },
+    {
+      "name": "dead spectator never respawns during active round and retained body is inert",
+      "pass": true
+    },
+    {
+      "name": "unexpected external spectator respawn remains contained and cannot rejoin",
+      "pass": true
+    },
+    {
+      "name": "spectator server rejects loot pickups healing extraction and inventory requests",
+      "pass": true
+    },
+    {
+      "name": "spectator direct purchase and sale cannot change cash or weapon ownership",
+      "pass": true
+    },
+    {
+      "name": "spectator forged shop remote returns failure without debit ownership or delivery",
+      "pass": true
+    },
+    {
+      "name": "spectator forged inventory remotes cannot collect or reward",
+      "pass": true
+    },
+    {
+      "name": "server recontains a spectator moved onto battlefield",
+      "pass": true
+    },
+    {
+      "name": "extraction pays legitimate reward once and enters protected spectator",
+      "pass": true
+    },
+    {
+      "name": "spectator cannot secure again or receive timer reward during active round",
+      "pass": true
+    },
+    {
+      "name": "join during full Scavenger round spectates with existing Waiting queue status",
+      "pass": true
+    },
+    {
+      "name": "spectator cannot fill a vacated consumed start in same round",
+      "pass": true
+    },
+    {
+      "name": "spectator departure leaves surviving round intact",
+      "pass": true
+    },
+    {
+      "name": "last Scavenger death ends round and clears all spectator flags",
+      "pass": true
+    },
+    {
+      "name": "Scavenger round cleanup clears spectator streaming focus",
+      "pass": true
+    },
+    {
+      "name": "spectating preserved earned extraction Cash and owned weapons",
+      "pass": true
+    },
+    {
+      "name": "next Scavenger round clears spectator lock and deploys waiting players",
+      "pass": true
+    },
+    {
+      "name": "Scavenger late-cutoff join spectates even with unconsumed starts",
+      "pass": true
+    },
+    {
+      "name": "round end unlocks safe spectator body and leaves economy intact",
+      "pass": true
+    },
+    {
+      "name": "death before deployment callback completes enters spectator without active respawn",
+      "pass": true
+    },
+    {
+      "name": "deployment death spectator lock clears at round end",
+      "pass": true
+    },
+    {
+      "name": "Classic deploys chosen teams at round start with authoritative eligibility",
+      "pass": true
+    },
+    {
+      "name": "Classic death follows once without respawn during active round",
+      "pass": true
+    },
+    {
+      "name": "Classic unexpected external respawn stays invisible and eliminated",
+      "pass": true
+    },
+    {
+      "name": "Classic legitimate kill still awards original score and 25 Coins",
+      "pass": true
+    },
+    {
+      "name": "Classic spectator cannot buy or select a team to reenter combat",
+      "pass": true
+    },
+    {
+      "name": "Classic spectator cannot deal or receive Blaster damage",
+      "pass": true
+    },
+    {
+      "name": "spectator cannot shoot or reload even with equipped weapon and forged remote arguments",
+      "pass": true
+    },
+    {
+      "name": "Classic validates spectator streaming target against manager participation",
+      "pass": true
+    },
+    {
+      "name": "Classic spectator ignores forged fall damage reports",
+      "pass": true
+    },
+    {
+      "name": "Classic preserves existing first team pick join-in-progress rule",
+      "pass": true
+    },
+    {
+      "name": "Classic spectator departure does not end surviving round",
+      "pass": true
+    },
+    {
+      "name": "final Classic death ends round without spectator count blocking",
+      "pass": true
+    },
+    {
+      "name": "next Classic round returns normal deployment and unanchors character",
+      "pass": true
+    },
+    {
+      "name": "final Classic participant disconnect also ends round",
+      "pass": true
+    },
+    {
+      "name": "normal player camera controls and HUD untouched by spectator initialization",
+      "pass": true
+    },
+    {
+      "name": "spectator defaults to detached Free-Roam with exact indicator and no target name",
+      "pass": true
+    },
+    {
+      "name": "spectator hides gameplay HUD disables movement prompts backpack and normalizes FOV",
+      "pass": true
+    },
+    {
+      "name": "free streaming requests are local bounded and do not repeat every frame",
+      "pass": true
+    },
+    {
+      "name": "watch button enters head-based first person and displays Watching DisplayName immediately",
+      "pass": true
+    },
+    {
+      "name": "perspective hides target head and accessories locally to prevent clipping",
+      "pass": true
+    },
+    {
+      "name": "Next immediately updates Watching name and restores previous target visibility",
+      "pass": true
+    },
+    {
+      "name": "perspective missing head uses root fallback and sends only selected target UserId",
+      "pass": true
+    },
+    {
+      "name": "Previous wraps to server-eligible participant",
+      "pass": true
+    },
+    {
+      "name": "controller next target is functional",
+      "pass": true
+    },
+    {
+      "name": "controller previous target is functional",
+      "pass": true
+    },
+    {
+      "name": "keyboard arrow cycles living target",
+      "pass": true
+    },
+    {
+      "name": "chat and processed keyboard input cannot change spectator target or mode",
+      "pass": true
+    },
+    {
+      "name": "empty DisplayName falls back to Roblox username",
+      "pass": true
+    },
+    {
+      "name": "target elimination or extraction updates label synchronously",
+      "pass": true
+    },
+    {
+      "name": "no living targets returns to free flight and clears watched name",
+      "pass": true
+    },
+    {
+      "name": "controller mode action enters player perspective",
+      "pass": true
+    },
+    {
+      "name": "departing target name clears before Player leaves hierarchy",
+      "pass": true
+    },
+    {
+      "name": "new target availability does not forcibly switch free mode",
+      "pass": true
+    },
+    {
+      "name": "eligible streamed-out player keeps selection and displays loading without stale camera target",
+      "pass": true
+    },
+    {
+      "name": "unexpected local respawn and delayed first-person event cannot steal spectator camera",
+      "pass": true
+    },
+    {
+      "name": "return to free clears name and preserves last perspective camera position",
+      "pass": true
+    },
+    {
+      "name": "return free clears server streaming focus with nil target only",
+      "pass": true
+    },
+    {
+      "name": "replacement camera inherits current spectator frame and neutral FOV",
+      "pass": true
+    },
+    {
+      "name": "short landscape uses compact unobstructed spectator HUD",
+      "pass": true
+    },
+    {
+      "name": "portrait uses responsive width and readable target text bounds",
+      "pass": true
+    },
+    {
+      "name": "duplicate spectator flag creates no duplicate render session",
+      "pass": true
+    },
+    {
+      "name": "round exit restores own camera FOV mouse controls prompts and prior HUD states",
+      "pass": true
+    },
+    {
+      "name": "round exit clears flight render controller target and input listeners",
+      "pass": true
+    },
+    {
+      "name": "rapid enter exit cancels deferred initialization",
+      "pass": true
+    },
+    {
+      "name": "Classic reuses shared spectator and existing round timer",
+      "pass": true
+    },
+    {
+      "name": "exit between characters detaches stale perspective camera to local neutral subject",
+      "pass": true
+    },
+    {
+      "name": "normal respawn after exit restores own new humanoid",
+      "pass": true
+    },
+    {
+      "name": "next deployment restores first person despite reversed replication ordering",
+      "pass": true
+    },
+    {
+      "name": "free flight moves W on the expected detached world axis",
+      "pass": true
+    },
+    {
+      "name": "free flight moves S on the expected detached world axis",
+      "pass": true
+    },
+    {
+      "name": "free flight moves A on the expected detached world axis",
+      "pass": true
+    },
+    {
+      "name": "free flight moves D on the expected detached world axis",
+      "pass": true
+    },
+    {
+      "name": "free flight moves Space on the expected detached world axis",
+      "pass": true
+    },
+    {
+      "name": "free flight moves LeftControl on the expected detached world axis",
+      "pass": true
+    },
+    {
+      "name": "free flight ignores processed gameplay keys",
+      "pass": true
+    },
+    {
+      "name": "free flight does not move while chat is focused",
+      "pass": true
+    },
+    {
+      "name": "free flight smooth velocity decays after key release",
+      "pass": true
+    },
+    {
+      "name": "free flight Shift boosts bounded movement speed",
+      "pass": true
+    },
+    {
+      "name": "free flight increase speed stops at 160",
+      "pass": true
+    },
+    {
+      "name": "free flight decrease speed stops at eight",
+      "pass": true
+    },
+    {
+      "name": "free flight RMB captures cursor for look",
+      "pass": true
+    },
+    {
+      "name": "free flight mouse look changes yaw and pitch",
+      "pass": true
+    },
+    {
+      "name": "free flight releases cursor so HUD buttons remain usable",
+      "pass": true
+    },
+    {
+      "name": "free flight focus loss clears held movement and velocity",
+      "pass": true
+    },
+    {
+      "name": "free flight gamepad deadzone prevents drift",
+      "pass": true
+    },
+    {
+      "name": "free flight CAS gamepad movement and look survive processed UIS events",
+      "pass": true
+    },
+    {
+      "name": "free flight controller buttons ascend and descend",
+      "pass": true
+    },
+    {
+      "name": "free flight claims controller axes before default GUI navigation",
+      "pass": true
+    },
+    {
+      "name": "free flight cancelled controller action stops held movement",
+      "pass": true
+    },
+    {
+      "name": "free flight rejects nonfinite and negative render deltas",
+      "pass": true
+    },
+    {
+      "name": "free flight clamps long render pauses to a safe step",
+      "pass": true
+    },
+    {
+      "name": "free flight creates explicit mobile movement speed and vertical controls",
+      "pass": true
+    },
+    {
+      "name": "free flight mobile held button moves and global release clears it",
+      "pass": true
+    },
+    {
+      "name": "free flight mobile speed controls update the same bounded speed",
+      "pass": true
+    },
+    {
+      "name": "free flight world touch drag changes look",
+      "pass": true
+    },
+    {
+      "name": "free flight mobile pads remain visible above compact landscape HUD",
+      "pass": true
+    },
+    {
+      "name": "free flight exit disconnects every input handler and destroys touch UI",
+      "pass": true
+    },
+    {
+      "name": "free flight reentry seeds camera position without stale input",
+      "pass": true
+    },
+    {
+      "name": "free flight destroy is safe after repeated stop",
+      "pass": true
+    },
+    {
+      "name": "boss has exactly triple previous damage without a single hit killing full ordinary health",
+      "pass": true
+    },
+    {
+      "name": "heavy rifle retains meaningful warning and healing windows",
+      "pass": true
+    },
+    {
+      "name": "boss solo health is derived base and scaling caps at four players",
+      "pass": true
+    },
+    {
+      "name": "phase boundary enters at exactly forty percent and never reverses",
+      "pass": true
+    },
+    {
+      "name": "health ratios clamp over-heal negative and invalid maximum",
+      "pass": true
+    },
+    {
+      "name": "eligibility requires meaningful contribution active state proximity and freshness",
+      "pass": true
+    },
+    {
+      "name": "active round spawns one server owned full-health Humanoid",
+      "pass": true
+    },
+    {
+      "name": "boss identifies its heavy rifle loadout for server inspection",
+      "pass": true
+    },
+    {
+      "name": "detection locks solo scaling and starts reaction telegraph without duplication",
+      "pass": true
+    },
+    {
+      "name": "reaction window prevents immediate shots",
+      "pass": true
+    },
+    {
+      "name": "boss begins visible aiming before rifle damage",
+      "pass": true
+    },
+    {
+      "name": "server fires one rifle ray and consumes one round",
+      "pass": true
+    },
+    {
+      "name": "NPC rifle applies forty-eight damage through Humanoid TakeDamage",
+      "pass": true
+    },
+    {
+      "name": "normal burst corrects aim to last observed position after a shot",
+      "pass": true
+    },
+    {
+      "name": "next normal round retains delayed aim instead of tracking instantly",
+      "pass": true
+    },
+    {
+      "name": "cover cancels firing rather than shooting through walls",
+      "pass": true
+    },
+    {
+      "name": "existing combat hook applies validated server damage and records exact contribution",
+      "pass": true
+    },
+    {
+      "name": "boss rejects arbitrary humanoid nonfinite and negative damage",
+      "pass": true
+    },
+    {
+      "name": "territory blocks distant damage even through server hook",
+      "pass": true
+    },
+    {
+      "name": "save failed participant cannot damage boss",
+      "pass": true
+    },
+    {
+      "name": "phase two starts exactly once with a recovery warning and modest speed increase",
+      "pass": true
+    },
+    {
+      "name": "repeated threshold damage does not restart phase transition",
+      "pass": true
+    },
+    {
+      "name": "healing updates health without reversing phase",
+      "pass": true
+    },
+    {
+      "name": "phase two exposes a distinct marked volley warning",
+      "pass": true
+    },
+    {
+      "name": "telegraphed volley locks its aim instead of perfectly tracking movement",
+      "pass": true
+    },
+    {
+      "name": "empty magazine enforces full server reload without shots",
+      "pass": true
+    },
+    {
+      "name": "reload refills magazine only after configured duration",
+      "pass": true
+    },
+    {
+      "name": "late contributor does not inflate locked boss maximum",
+      "pass": true
+    },
+    {
+      "name": "personal boss reward contains six existing items via current loot tables",
+      "pass": true
+    },
+    {
+      "name": "same defeat token cannot create a second reward",
+      "pass": true
+    },
+    {
+      "name": "other contributor cannot steal owner reward cache",
+      "pass": true
+    },
+    {
+      "name": "full backpack preserves entire boss cache",
+      "pass": true
+    },
+    {
+      "name": "partial boss cache collection respects inventory capacity",
+      "pass": true
+    },
+    {
+      "name": "remaining boss cache transfers once and replay fails",
+      "pass": true
+    },
+    {
+      "name": "lethal contribution is recorded before synchronous death awards every eligible player",
+      "pass": true
+    },
+    {
+      "name": "duplicate death notifications cannot duplicate reward grants",
+      "pass": true
+    },
+    {
+      "name": "respawn cannot precede configured cooldown",
+      "pass": true
+    },
+    {
+      "name": "occupied spawn delays respawn instead of spawning on player",
+      "pass": true
+    },
+    {
+      "name": "respawn resets phase health magazine target contributions and model identity",
+      "pass": true
+    },
+    {
+      "name": "two nearby active players scale new encounter once",
+      "pass": true
+    },
+    {
+      "name": "leaving territory removes target promptly",
+      "pass": true
+    },
+    {
+      "name": "combat timeout starts protected return to spawn",
+      "pass": true
+    },
+    {
+      "name": "arrival resets attempt and phase before next fight",
+      "pass": true
+    },
+    {
+      "name": "failed navigation is throttled rather than recomputed every tick",
+      "pass": true
+    },
+    {
+      "name": "stalled unreachable target is temporarily rejected without an infinite chase",
+      "pass": true
+    },
+    {
+      "name": "round cleanup discards pending asynchronous path and destroys encounter",
+      "pass": true
+    },
+    {
+      "name": "boss UI starts hidden and subscribes exactly once",
+      "pass": true
+    },
+    {
+      "name": "boss bar renders name numeric HP percentage and server warning",
+      "pass": true
+    },
+    {
+      "name": "boss health fill matches authoritative ratio",
+      "pass": true
+    },
+    {
+      "name": "same encounter health changes use a tween",
+      "pass": true
+    },
+    {
+      "name": "healing cancels old tween and animates the new ratio",
+      "pass": true
+    },
+    {
+      "name": "display clamps overheal to maximum",
+      "pass": true
+    },
+    {
+      "name": "phase two has distinct visual and text feedback",
+      "pass": true
+    },
+    {
+      "name": "boss bar fits desktop mobile safe viewport 1280x662",
+      "pass": true
+    },
+    {
+      "name": "boss bar fits desktop mobile safe viewport 800x550",
+      "pass": true
+    },
+    {
+      "name": "boss bar fits desktop mobile safe viewport 320x510",
+      "pass": true
+    },
+    {
+      "name": "boss bar fits desktop mobile safe viewport 568x262",
+      "pass": true
+    },
+    {
+      "name": "server encounter end hides bar and releases mobile layout space",
+      "pass": true
+    },
+    {
+      "name": "inventory modal retains readable header without boss overlay",
+      "pass": true
+    },
+    {
+      "name": "boss overlay returns from inventory on next authoritative update",
+      "pass": true
+    },
+    {
+      "name": "mission modal hides boss overlay without covering mission controls",
+      "pass": true
+    },
+    {
+      "name": "boss overlay returns after missions close on authoritative update",
+      "pass": true
+    },
+    {
+      "name": "respawn creates fresh encounter fill without old damage animation",
+      "pass": true
+    },
+    {
+      "name": "player death immediately hides boss UI",
+      "pass": true
+    },
+    {
+      "name": "spectator entry immediately hides boss UI",
+      "pass": true
+    },
+    {
+      "name": "negative zero and invalid HP never display an invalid bar",
+      "pass": true
+    },
+    {
+      "name": "zero maximum health hides safely",
+      "pass": true
+    },
+    {
+      "name": "nonfinite maximum health hides safely",
+      "pass": true
+    },
+    {
+      "name": "stale network snapshots time out and release UI",
+      "pass": true
+    },
+    {
+      "name": "round end clears UI without waiting for next snapshot",
+      "pass": true
+    },
+    {
+      "name": "reinitialization destroys previous overlay and disconnects old remote listener",
+      "pass": true
+    },
+    {
+      "name": "overlay destruction disconnects all owned listeners and clears reserved space",
+      "pass": true
+    },
+    {
+      "name": "onboarding welcomes a first deployed player with mission and first action",
+      "pass": true
+    },
+    {
+      "name": "keyboard tutorial teaches the actual proximity prompt key",
+      "pass": true
+    },
+    {
+      "name": "gamepad tutorial describes controller prompt input",
+      "pass": true
+    },
+    {
+      "name": "touch tutorial describes on-screen prompt input",
+      "pass": true
+    },
+    {
+      "name": "chest open advances only to collect instructions",
+      "pass": true
+    },
+    {
+      "name": "collected server item value has visible completion feedback",
+      "pass": true
+    },
+    {
+      "name": "extract stage explains risk actual payable value and school choice",
+      "pass": true
+    },
+    {
+      "name": "lost or consumed loot gives actionable recovery and excludes bought supplies",
+      "pass": true
+    },
+    {
+      "name": "inventory hides onboarding panel and help access",
+      "pass": true
+    },
+    {
+      "name": "world map hides objective instead of obstructing map",
+      "pass": true
+    },
+    {
+      "name": "help keyboard access releases first-person cursor and presents scrollable basics",
+      "pass": true
+    },
+    {
+      "name": "help explains marketplace purpose and actual map binding",
+      "pass": true
+    },
+    {
+      "name": "skip sends only preference control and restores cursor",
+      "pass": true
+    },
+    {
+      "name": "completed tutorial returns concise reminder and valid button text",
+      "pass": true
+    },
+    {
+      "name": "experienced player can request server replay from help",
+      "pass": true
+    },
+    {
+      "name": "gamepad help shortcut selects a usable modal control",
+      "pass": true
+    },
+    {
+      "name": "gamepad back closes help and restores shooting controls",
+      "pass": true
+    },
+    {
+      "name": "zero Cash optional milestone has visible completion recognition",
+      "pass": true
+    },
+    {
+      "name": "skipped snapshot renders a string and disables duplicate skip",
+      "pass": true
+    },
+    {
+      "name": "death feedback preserves tutorial and explains lost unsecured loot",
+      "pass": true
+    },
+    {
+      "name": "extraction renders server receipt without invented bonus",
+      "pass": true
+    },
+    {
+      "name": "results preserve spectator restriction and never force market access",
+      "pass": true
+    },
+    {
+      "name": "safe results release locked first-person cursor for their actions",
+      "pass": true
+    },
+    {
+      "name": "results market path uses existing callback once safe",
+      "pass": true
+    },
+    {
+      "name": "market transition dismisses already reviewed receipt",
+      "pass": true
+    },
+    {
+      "name": "dismissing results restores previous first-person cursor state",
+      "pass": true
+    },
+    {
+      "name": "empty extraction displays honest zero reward",
+      "pass": true
+    },
+    {
+      "name": "cash-limit receipt explains retained stash instead of invented earnings",
+      "pass": true
+    },
+    {
+      "name": "new active deployment clears previous results",
+      "pass": true
+    },
+    {
+      "name": "objective authored bounds fit safe viewport 1280x662",
+      "pass": true
+    },
+    {
+      "name": "objective authored bounds fit safe viewport 800x550",
+      "pass": true
+    },
+    {
+      "name": "objective authored bounds fit safe viewport 320x510",
+      "pass": true
+    },
+    {
+      "name": "objective authored bounds fit safe viewport 568x262",
+      "pass": true
+    },
+    {
+      "name": "objective authored bounds fit safe viewport 480x320",
+      "pass": true
+    },
+    {
+      "name": "market hides onboarding and releases reserved map space",
+      "pass": true
+    },
+    {
+      "name": "onboarding destruction disconnects frame and input callbacks",
+      "pass": true
+    },
+    {
+      "name": "mission tracker yields to active onboarding",
+      "pass": true
+    },
+    {
+      "name": "completed onboarding enables optional mission tracker",
+      "pass": true
+    },
+    {
+      "name": "tracker detail clears its minimize control",
+      "pass": true
+    },
+    {
+      "name": "tutorial replay takes priority over mission tracker",
+      "pass": true
+    },
+    {
+      "name": "mission navigation opens scrollable panel releases cursor and blocks firing",
+      "pass": true
+    },
+    {
+      "name": "mission UI includes authoritative rarity description reward and progress",
+      "pass": true
+    },
+    {
+      "name": "validated mission completion enables Claim Reward with notification",
+      "pass": true
+    },
+    {
+      "name": "client coalesces rapid claim clicks and submits only mode and mission ID",
+      "pass": true
+    },
+    {
+      "name": "confirmed claimed state disables duplicate button",
+      "pass": true
+    },
+    {
+      "name": "track action submits stable mission preference",
+      "pass": true
+    },
+    {
+      "name": "tracker hide action submits explicit preference",
+      "pass": true
+    },
+    {
+      "name": "mission close restores cursor and hidden tracker preference",
+      "pass": true
+    },
+    {
+      "name": "mission panel and scroll fit safe viewport 1280x662",
+      "pass": true
+    },
+    {
+      "name": "visible mission tracker fits viewport 1280x662",
+      "pass": true
+    },
+    {
+      "name": "mission tracker clears bottom navigation 1280x662",
+      "pass": true
+    },
+    {
+      "name": "mission panel and scroll fit safe viewport 800x550",
+      "pass": true
+    },
+    {
+      "name": "visible mission tracker fits viewport 800x550",
+      "pass": true
+    },
+    {
+      "name": "mission tracker clears bottom navigation 800x550",
+      "pass": true
+    },
+    {
+      "name": "mission panel and scroll fit safe viewport 320x510",
+      "pass": true
+    },
+    {
+      "name": "visible mission tracker fits viewport 320x510",
+      "pass": true
+    },
+    {
+      "name": "mission tracker clears bottom navigation 320x510",
+      "pass": true
+    },
+    {
+      "name": "mission panel and scroll fit safe viewport 750x323",
+      "pass": true
+    },
+    {
+      "name": "visible mission tracker fits viewport 750x323",
+      "pass": true
+    },
+    {
+      "name": "mission tracker clears bottom navigation 750x323",
+      "pass": true
+    },
+    {
+      "name": "mission panel and scroll fit safe viewport 568x262",
+      "pass": true
+    },
+    {
+      "name": "visible mission tracker fits viewport 568x262",
+      "pass": true
+    },
+    {
+      "name": "mission tracker clears bottom navigation 568x262",
+      "pass": true
+    },
+    {
+      "name": "mission panel and scroll fit safe viewport 480x320",
+      "pass": true
+    },
+    {
+      "name": "visible mission tracker fits viewport 480x320",
+      "pass": true
+    },
+    {
+      "name": "mission tracker clears bottom navigation 480x320",
+      "pass": true
+    },
+    {
+      "name": "short phone boss encounter takes priority over optional mission tracker",
+      "pass": true
+    },
+    {
+      "name": "mission tracker resumes after short phone boss warning ends",
+      "pass": true
+    },
+    {
+      "name": "inventory hides mission tracker and prevents mission modal overlap",
+      "pass": true
+    },
+    {
+      "name": "Help instructions hide mission tracker",
+      "pass": true
+    },
+    {
+      "name": "gamepad back closes Missions and restores controls",
+      "pass": true
+    },
+    {
+      "name": "mission UI cleanup disconnects frame and input listeners",
+      "pass": true
+    },
+    {
+      "name": "ambient default is six with all three neutral behavior types",
+      "pass": true
+    },
+    {
+      "name": "ambient hard population cap is eight and area count",
+      "pass": true
+    },
+    {
+      "name": "negative population disables spawning",
+      "pass": true
+    },
+    {
+      "name": "invalid population fails closed",
+      "pass": true
+    },
+    {
+      "name": "ambient area rejects another floor and neighboring rooms",
+      "pass": true
+    },
+    {
+      "name": "route segments cannot cross chest clearance even with safe endpoints",
+      "pass": true
+    },
+    {
+      "name": "zero-length exclusion checks work",
+      "pass": true
+    },
+    {
+      "name": "path validation rejects missing oversize and outside-area routes",
+      "pass": true
+    },
+    {
+      "name": "two active players are eligible for curiosity",
+      "pass": true
+    },
+    {
+      "name": "spectators are ignored by curiosity",
+      "pass": true
+    },
+    {
+      "name": "dead players are ignored by curiosity",
+      "pass": true
+    },
+    {
+      "name": "extracted players are ignored by curiosity",
+      "pass": true
+    },
+    {
+      "name": "ground clearance accepts supported open school floor",
+      "pass": true
+    },
+    {
+      "name": "real navmesh floor waypoints normalize to root height",
+      "pass": true
+    },
+    {
+      "name": "paths on a different floor are rejected before normalization",
+      "pass": true
+    },
+    {
+      "name": "ground clearance rejects missing floors",
+      "pass": true
+    },
+    {
+      "name": "ground clearance rejects steep floors",
+      "pass": true
+    },
+    {
+      "name": "ground clearance rejects furniture edges and uneven support",
+      "pass": true
+    },
+    {
+      "name": "exact collision probe rejects walls and furniture",
+      "pass": true
+    },
+    {
+      "name": "ground clearance rejects protected interactions",
+      "pass": true
+    },
+    {
+      "name": "ground clearance does not spawn on players",
+      "pass": true
+    },
+    {
+      "name": "temporary collision probes are always cleaned up",
+      "pass": true
+    },
+    {
+      "name": "ambient population stays absent outside active rounds",
+      "pass": true
+    },
+    {
+      "name": "ambient spawn is staggered instead of a startup burst",
+      "pass": true
+    },
+    {
+      "name": "configured wanderer idle and curious models spawn",
+      "pass": true
+    },
+    {
+      "name": "ambient rig is server owned marked and protected",
+      "pass": true
+    },
+    {
+      "name": "ambient rig cannot occlude default interaction rays or fire touch damage",
+      "pass": true
+    },
+    {
+      "name": "neutral rig has no weapon reward loot or interaction objects",
+      "pass": true
+    },
+    {
+      "name": "each of two players has pass-through constraints",
+      "pass": true
+    },
+    {
+      "name": "new player accessories also pass through NPC",
+      "pass": true
+    },
+    {
+      "name": "removed accessories release constraints without waiting for respawn",
+      "pass": true
+    },
+    {
+      "name": "rebinding a player cleans previous constraints and connections",
+      "pass": true
+    },
+    {
+      "name": "idle visitor remains near home and occasionally gestures",
+      "pass": true
+    },
+    {
+      "name": "wanderer uses Roblox paths without jumping or climbing",
+      "pass": true
+    },
+    {
+      "name": "global path budget prevents same-tick requests across NPCs",
+      "pass": true
+    },
+    {
+      "name": "path follower issues bounded humanoid movement",
+      "pass": true
+    },
+    {
+      "name": "completed wander path pauses and disconnects blocked event",
+      "pass": true
+    },
+    {
+      "name": "curiosity chooses nearby active player with a nine-stud stopping gap",
+      "pass": true
+    },
+    {
+      "name": "curious visitors do not seek players through walls",
+      "pass": true
+    },
+    {
+      "name": "curious approach is brief with a fixed cooldown",
+      "pass": true
+    },
+    {
+      "name": "curious visitor returns home after approach deadline",
+      "pass": true
+    },
+    {
+      "name": "return completes and resumes normal pauses",
+      "pass": true
+    },
+    {
+      "name": "NPC yields when a player enters its immediate route",
+      "pass": true
+    },
+    {
+      "name": "obstacles behind current waypoint do not restart path",
+      "pass": true
+    },
+    {
+      "name": "forward obstruction stops route with retry backoff",
+      "pass": true
+    },
+    {
+      "name": "discarded paths destroy their blocked listeners",
+      "pass": true
+    },
+    {
+      "name": "stalled visitor stops instead of walking into obstacle forever",
+      "pass": true
+    },
+    {
+      "name": "repeated navigation failures remove NPC and delay respawn",
+      "pass": true
+    },
+    {
+      "name": "removed NPC releases player and humanoid callbacks",
+      "pass": true
+    },
+    {
+      "name": "invalid spawn fails closed without inserting a model",
+      "pass": true
+    },
+    {
+      "name": "yielding path timeout stops movement without starting concurrent solvers",
+      "pass": true
+    },
+    {
+      "name": "late solver completion cannot attach a timed-out path",
+      "pass": true
+    },
+    {
+      "name": "failed solver is handled without immediate infinite retries",
+      "pass": true
+    },
+    {
+      "name": "round cleanup removes all models and cancels pending path jobs",
+      "pass": true
+    },
+    {
+      "name": "late callbacks cannot resurrect removed NPCs",
+      "pass": true
+    },
+    {
+      "name": "next round can repopulate cleanly",
+      "pass": true
+    },
+    {
+      "name": "NPC displaced outside its territory is safely removed",
+      "pass": true
+    },
+    {
+      "name": "population zero disables every spawn slot",
+      "pass": true
+    },
+    {
+      "name": "ambient shutdown is idempotent and destroys folder",
+      "pass": true
+    },
+    {
+      "name": "combat rejects ambient model even when humanoid tag is absent",
+      "pass": true
+    },
+    {
+      "name": "combat rejects ambient humanoid even when model tag is absent",
+      "pass": true
+    },
+    {
+      "name": "ordinary hostile humanoid eligibility is preserved",
+      "pass": true
+    },
+    {
+      "name": "ambient damage protection also holds in Classic",
+      "pass": true
+    },
+    {
+      "name": "forged ambient elimination cannot farm global leaderboard points",
+      "pass": true
+    },
+    {
+      "name": "ordinary elimination still awards one global point",
+      "pass": true
+    },
+    {
+      "name": "ambient elimination cannot increment Scavenger kill counters",
+      "pass": true
+    },
+    {
+      "name": "ordinary elimination still reaches existing Scavenger counter",
+      "pass": true
+    },
+    {
+      "name": "forged ambient elimination cannot farm Classic coin rewards",
+      "pass": true
+    },
+    {
+      "name": "ordinary Classic elimination still awards existing 25 Coins",
+      "pass": true
+    }
+  ],
+  "source_sha256": {
+    "Scavenger\\AmbientConfig.luau": "430a1290485528cd1f51f78ebb5d411f47f64cd8e64a66b7b8a032e641495ecf",
+    "Scavenger\\AmbientPolicy.luau": "6ebfff0f0ab334f531b825027a5ed03713cb4c6d6a35af294a40d9ba2c837956",
+    "Scavenger\\AmbientRig.luau": "80ec5333e144967f94c2b5a44e991c76d690663e3d917ee9ffe355412177bbff",
+    "Scavenger\\AmbientService.luau": "e8be1fde89feb6963d0983a2a39457d5d382a34bb79d6f9a6566fb521cdb43e6",
+    "Scavenger\\AmbientWorld.luau": "7d5816d61b81defde12a034c96d8c107cd6ff53542c7d58be257d4f27800b099",
+    "Scavenger\\Bootstrap.server.luau": "0fa8403089a3545c54ae3a878c5d815286558b9ee891ec65bb912aa6544e88a4",
+    "Scavenger\\BossGameplayQA.server.luau": "b5b78bd083b22396874a82ed6b2fed5c696c93091c664456a3da9bffb73ebbb9",
+    "Scavenger\\BossHUD.luau": "09c32350d390ae7bb97ff8b66eed03929deae752e3785142dfe58fc91c01f6e0",
+    "Scavenger\\BossLethalityQA.server.luau": "47d30a13750d63860da661ce65e6d7cabab63be31cee70b2db9c002a705bb0dc",
+    "Scavenger\\BossPolicy.luau": "9737659c9f907c509ed7f66b73070db4ec81dd07a86094e037c3a74b65d5e703",
+    "Scavenger\\BossRig.luau": "184c8bed26bb82856b2c3a36daf0429e02dc08c23d311d81318376f0bb967afd",
+    "Scavenger\\BossService.luau": "ec93ae1bd191bc5e13d56fd5e237371d6cad8d871ab828c4a915a746af43dcde",
+    "Scavenger\\BuildMap.luau": "2b054264326b35410e378bb240b6765b7490f57afc8b377d3f36ca1c05d4f00e",
+    "Scavenger\\Client.client.luau": "08477d327c862d60c0555eb43e4e2735a5fb695a9738335d2e4a3bc35ee3cf69",
+    "Scavenger\\Config.luau": "93aa6d1a2e8bf26f0e898cd961f234bcd2687e591e2772dd9edba714976c7a5b",
+    "Scavenger\\Deployment.luau": "09eadecd66869ddd660398879babb42cbe116cefb5a27a1e29e56a1961300013",
+    "Scavenger\\DeploymentConfig.luau": "6cfddd6dac288d12b95a48711c67884c4f327950be44cbd5aadafc12b08461ef",
+    "Scavenger\\DeploymentQA.server.luau": "3a39e7d5be55af496d60c40f22a452f43dd2a930a2353f17e16b5a63a1929d0a",
+    "Scavenger\\DeploymentWorld.luau": "4ca85032b06d743ad07727325de8f4a724de247446f934bca30706c79b6e7907",
+    "Scavenger\\DropWorld.luau": "d4c0744d3cd65e87869a5e3f35d00623a4c12054be3c748719d4c24a1147662f",
+    "Scavenger\\ExtractionPresentation.luau": "39fc6bfac9fa69c58b2a5853c948e8a937e648d27e3521e1851fa3f71cd0dc63",
+    "Scavenger\\GameplayQA.server.luau": "9dfa7c49e2c53a6cf7372b423cd9e60ce1eb856bea791ee4385624af6d24dc9a",
+    "Scavenger\\integrations\\ReplicatedStorage.Blaster.Scripts.BlasterController.luau": "ee5b27a96e4d077b10a961934e6c52643be5b9fd343269a292ae64e2ad249e0e",
+    "Scavenger\\integrations\\ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid.luau": "91fc05df045df7be40d094904c97aa9d945a1fb72e0c569cd6cbe6ba49146dd4",
+    "Scavenger\\integrations\\ServerScriptService.Blaster.Scripts.Blaster.luau": "7b3411fd8b7b5dcf55d27bc71fb635e4abf9e3acc5cfdf2491ec4eb4a3137dad",
+    "Scavenger\\integrations\\ServerScriptService.Blaster.Scripts.Blaster.validateReload.luau": "a4556239b75e4d45768ffa6ed2c72e3777c8d05dba8926a785b5cbe689a1a8d2",
+    "Scavenger\\integrations\\ServerScriptService.Blaster.Scripts.Blaster.validateShot.luau": "f1d501e0b8bcf82e10f878ff137ef705adb76f14a5c06303fe263623d21c9580",
+    "Scavenger\\integrations\\ServerScriptService.FallDmg.luau": "f736bb07070c65b9ffd07d6f173b62261627b11af5a256ddaf925ec9cad5ee44",
+    "Scavenger\\integrations\\ServerScriptService.Scavenger.MapRegistry.luau": "400c8af2eca9a462edce1dbad34603e6c07bae0c5e54d07b8627fcb8c030d554",
+    "Scavenger\\integrations\\ServerScriptService.Shop.ShopServer.luau": "548347ad10095eedec03278e9a26a98f72d825b12087de874604e4f741a5fa7f",
+    "Scavenger\\integrations\\ServerScriptService.SubPlaceKillTracker.luau": "a9bf52c3144ea4b6979695fdf3fb8de2da23cab5a7e7bdf6d47daaa76f252447",
+    "Scavenger\\integrations\\ServerScriptService.TDM.TDMServer.luau": "9a59354276f537d1ecc020a2bbaf41bb5808c856a40f8d4bab08cf9c97292818",
+    "Scavenger\\integrations\\StarterGui.StatBoard.StatBoardClient.luau": "898f48147bd3a9da4ebb60815ad3c03661101ae20fa208889795c70b0d635db8",
+    "Scavenger\\integrations\\StarterGui.TDMScoreboard.TDMScoreboardClient.luau": "15d08d35ba5f4bad41617ab2baf8cd05b024a30bc93301788aa4915a95323ac1",
+    "Scavenger\\integrations\\StarterPlayer.StarterPlayerScripts.FirstPersonCameraClient.luau": "213eb9bdad13bd6fa25e70e88962141b129ff9601f16012fef17a8c3687a9bdf",
+    "Scavenger\\integrations\\StarterPlayer.StarterPlayerScripts.inv mobile.luau": "40aea3fa4fd7f84ce12ec084edeef95747c045c414311171228f3fbe69ea0592",
+    "Scavenger\\integrations\\StarterPlayer.StarterPlayerScripts.LocalScript.luau": "18a62d73742fa727fc1dee273090cbbab72123cf699d8aba23ba787c40f4eae4",
+    "Scavenger\\integrations\\StarterPlayer.StarterPlayerScripts.MapClient.luau": "8992d9062ccbda7c6e2ce800065094b04bd7937ee6a46eb0fd40ec679d46a537",
+    "Scavenger\\integrations\\StarterPlayer.StarterPlayerScripts.ShopClient.luau": "cf585e4117a99ccb8e0163899760c3fadd6084e9fb30bb3a78ef6b5bd8edf8ad",
+    "Scavenger\\Ledger.luau": "bd081a9c34c46a90398ab786a56b3309d8902e206e9461b3e659e8803001b974",
+    "Scavenger\\MapConfig.luau": "4eb83bda1a3d3bb0169de9c7bcc30fa5bcb28255e8f03925a20675b2dfd6d9c0",
+    "Scavenger\\MapCoordinates.luau": "ac25b8cc7e73b3deb5a71d77065a8946b8f1b1c14cc0474687eb50e1e648e911",
+    "Scavenger\\MarketplaceUI.luau": "b7451cc62165e43517bb17a99ae5b11bd45073d4c5239d7f4bce653d05021aa6",
+    "Scavenger\\MissionConfig.luau": "99924dd27ccc14ff9439f25bdc76cd00f366b874717bd226f117dd06d745779b",
+    "Scavenger\\Missions.luau": "f74e5008ae178d55cf7e4fdbece7ac2b8907ea68c90ff19e6a758ec313ebd640",
+    "Scavenger\\MissionUI.luau": "4018bad02e2c6c53e3c462b03722339d2eb6a6f402e9cf51bce98bcd73b8f9a2",
+    "Scavenger\\ObjectiveConfig.luau": "87cd78e607c00e2947ed858f606af779b9292a8dc85b84a25f73f6d7032a6e04",
+    "Scavenger\\Objectives.luau": "a84f7266882a590047389028161e777d11f62a54d498df30e120b80b519ed4cb",
+    "Scavenger\\OnboardingUI.luau": "a5f5ff72aeb1e6d6e8b63b7acb8305c6e97dce975ec1005ff0a3d4f8a0723dc2",
+    "Scavenger\\Profiles.luau": "abcbf2afd49e13ebcdb901723fd0fb5e4e6d24e36b08e69972df4408c9ac7ea3",
+    "Scavenger\\RarityPresentation.luau": "e96dcd1ed22a232029f62619071ae9b544a29e53c4cccd5ae16a5e39d2fde8b8",
+    "Scavenger\\Service.luau": "96f26cd98452f309f89abade77ad1af05add815ebbf18f14a96b49ac44ff861b",
+    "Scavenger\\SpectatorBody.luau": "d844e2030720466e362db0e648a2ebf53296af0445017aa232c02b894100f820",
+    "Scavenger\\SpectatorFlight.luau": "48213ec3e26e2658d1b2a7a466d5102d8df250866d0a6b778301c3dc5efee486",
+    "Scavenger\\tests\\ambient_runtime.luau": "1d5313d279c6eab14b45bdc8e91cf53a88be0a4dd93b157829bc0dd9548bf3eb",
+    "Scavenger\\tests\\boss_hud_runtime.luau": "cae00ccc51cc25c12546ac9afc4536bcc9b60173bdd9b9c1a520330df8bf5273",
+    "Scavenger\\tests\\boss_runtime.luau": "2cb5fae856fa84c92a52ab43bb2dbf007c0dee1ada7fd6555a3ea5bed11c4667",
+    "Scavenger\\tests\\client_runtime.luau": "0ab4b2e8f7b5e9d91358dfe599e089da93e23906631229218df4c7e5cfe73ec0",
+    "Scavenger\\tests\\death_drop_runtime.luau": "75aade3a981ae3b24a28c3921f33ba2bef682a0884539d72e2d0fb9f6bc12a56",
+    "Scavenger\\tests\\deployment_runtime.luau": "ec78839409e6f81d281e82a4c98e5d27420b3818c12835f4a8442eef674f5810",
+    "Scavenger\\tests\\economy_runtime.luau": "e7f72f92ed21a8fd2a6db068497b15c99e7a1c5cd9ea307123d7c729cdbbb969",
+    "Scavenger\\tests\\flight_runtime.luau": "d5cbfc97889333526e91e39aee8410735a4ca94df5d6c8b9ef3944d870ff5704",
+    "Scavenger\\tests\\marketplace_runtime.luau": "2e28f2608e404dbd95dae4b972c6a46098c4a4be355a6cd649f7b1bded4f91d4",
+    "Scavenger\\tests\\mission_ui_runtime.luau": "87bb9929cc081dc8b816ae2abb1852404b499ba193e8b4e4371cd3825c60c4b8",
+    "Scavenger\\tests\\missions_runtime.luau": "e2603b77486bfeb34fe63d62d0e636a0b239b59fe066c92531ff5bc8461805c1",
+    "Scavenger\\tests\\objectives_runtime.luau": "3c5026570705d33e871c58b9dcf4ae8240ad28f28efab91f5c1b3ed6ec7b6b30",
+    "Scavenger\\tests\\onboarding_runtime.luau": "ab2ea3605ac217c81916b3a7841b62598a28020ef16275936354c82f4cd4e596",
+    "Scavenger\\tests\\onboarding_ui_runtime.luau": "0bc83eeeb5733314f850616a56f0b94ed89334da59ba3a7896a8987e305ff497",
+    "Scavenger\\tests\\rarity_runtime.luau": "f79002be7687a15b4efd61003d6678526ac4ef8777d99defc72d30e3e6de833c",
+    "Scavenger\\tests\\runtime.luau": "66c8b602f7b913477bdad3963032304830f39cfc97e33a43cea2344ccb455011",
+    "Scavenger\\tests\\spectator_body_runtime.luau": "e8d92dd4ecc6963a6b6b50044a528539638230fcc0a36454cd8daf5262f0a197",
+    "Scavenger\\tests\\spectator_camera_runtime.luau": "98d8dac852b5d7cfb9ae23fd05bb4593f59e7d424b9fed1570dddebf1e5992f7",
+    "Scavenger\\tests\\spectator_runtime.luau": "11cf437fa0fc12fb8e1d29b08c6e9cba882d7a6e5a92d248653dfe0f2804c1b2",
+    "Scavenger\\tests\\tutorial_runtime.luau": "805d2d947e1d9c4aa9c71495ae8d6526aafd591cd3f4ad4cef65b5fcbbb56bb6",
+    "Scavenger\\Tutorial.luau": "cca3a9fc3541ac8ee1478d114f820ec2ab45529a08f37697cfacf2a278f0bbf1"
+  },
+  "studio_executed": false,
+  "live_datastores_executed": false,
+  "limitations": [
+    "No real physics, replication, rendering, asset loading, or networking.",
+    "Historical qa-results.json is from the pre-handoff Studio session."
+  ]
+}

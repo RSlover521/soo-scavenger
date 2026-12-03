@@ -3,7 +3,7 @@
 do
 	local guiClasses={Frame=true,TextLabel=true,TextButton=true,ImageLabel=true,ScrollingFrame=true}
 	local originalIsA=methods.IsA
-	function methods:IsA(class) return (class=='GuiObject' and guiClasses[self.ClassName]) or originalIsA(self,class) end
+	function methods:IsA(class) return (class=='GuiObject' and guiClasses[self.ClassName]) or (class=='GuiButton' and self.ClassName=='TextButton') or originalIsA(self,class) end
 	function methods:GetPropertyChangedSignal(name) self.signals[name]=self.signals[name] or signal();return self.signals[name] end
 	function methods:FireServer(...)
 		self.Requests=self.Requests or {};table.insert(self.Requests,{...})
@@ -16,6 +16,7 @@ do
 	local udim2={new=dimension,fromOffset=function(x,y)return dimension(0,x,0,y)end,fromScale=function(x,y)return dimension(x,0,y,0)end}
 	local function clientObject(class)
 		local obj=object(class);obj.Activated=signal();obj.MouseButton1Click=signal();obj.Visible=true;obj.Enabled=true
+		for _,event in ipairs({'MouseEnter','MouseLeave','MouseButton1Down','MouseButton1Up','SelectionGained','SelectionLost'}) do obj[event]=signal() end
 		obj.AbsoluteSize={X=0,Y=0}
 		if class=='ScreenGui' then obj.AbsoluteSize={X=1280,Y=662} end
 		if class=='ScrollingFrame' then obj.CanvasPosition={X=0,Y=0} end
@@ -24,6 +25,7 @@ do
 		return obj
 	end
 	local enums=env.Enum
+	enums.ApplyStrokeMode={Border='Border'}
 	enums.Font={GothamMedium='Medium',GothamBold='Bold'};enums.TextXAlignment={Left='Left',Center='Center'}
 	enums.AutomaticSize={Y='Y'};enums.SortOrder={LayoutOrder='LayoutOrder'}
 	enums.TextYAlignment={Top='Top'};enums.ScaleType={Fit='Fit'}
@@ -41,9 +43,12 @@ do
 	object('ModuleScript','BossHUD',net);moduleValues.BossHUD={Start=function() end}
 	object('ModuleScript','MarketplaceUI',net);moduleValues.MarketplaceUI={Start=function() end}
 	object('ModuleScript','OnboardingUI',net);moduleValues.OnboardingUI={Start=function()return {Apply=function()end,Destroy=function()end}end}
+	object('ModuleScript','MissionUI',net);moduleValues.MissionUI={Start=function()return {Apply=function()end,Destroy=function()end}end}
 	object('ModuleScript','ExtractionPresentation',net);moduleValues.ExtractionPresentation={Start=function()return {Apply=function()end,Destroy=function()end}end}
 	loadSource('Client.client.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
 	local hud=uiPlayer.PlayerGui.ScavengerHUD;local bag=hud.Inventory;local scroll=bag.Items
+	local rarity=moduleValues.RarityPresentation
+	local function sameColor(a,b)return a and b and math.abs(a.R-b.R)<1e-6 and math.abs(a.G-b.G)<1e-6 and math.abs(a.B-b.B)<1e-6 end
 	local function uiData(overrides)
 		local d={Phase='Active',Round=1,Deadline=now+60,Status='Active',Unsecured={},Secured={},Backpack={},
 			UnsecuredValue=0,SecuredValue=0,ScavengerCash=50000,Count=0,Capacity=2,CanDrop=true,Container=false,SessionOnly=true}
@@ -63,6 +68,7 @@ do
 	bag.Close.Activated:Fire()
 	show(uiData());hud.Summary.OpenBag.Activated:Fire();Run.RenderStepped:Fire()
 	check('client active countdown runs while battlefield is occupied',hud.Summary.Timer.Text=='Round · 1:00')
+	check('client warns of global gas as extraction deadline approaches',hud.Summary.Hint.Text=='TOXIC GAS · finish extraction before 00:00' and hasText('Finish extraction before 00:00 to earn '..C.Economy.CurrencyName..'. Toxic gas eliminates anyone left.'))
 	show(uiData({Phase='Results',Deadline=0,Status='Eliminated',CanDrop=false}));Run.RenderStepped:Fire()
 	check('client Results update clears previous battlefield countdown',hud.Summary.Timer.Text=='ROUND ENDED')
 	show(uiData({Phase='Intermission',Deadline=now+15,Status='Waiting',CanDrop=false}));Run.RenderStepped:Fire()
@@ -147,6 +153,8 @@ do
 	check('extraction progress uses server time and existing six-second duration',hud.Summary.ExtractionProgress.Fill.Size.X.Scale==0.5 and string.find(hud.Summary.Hint.Text,'3s',1,true))
 	hud.Summary.OpenBag.Activated:Fire();Run.RenderStepped:Fire()
 	check('open inventory retains visible extraction progress and carried value',bag.ExtractionProgress.Visible and bag.ExtractionProgress.Fill.Size.X.Scale==0.5 and string.find(bag.Feedback.Text,'EXTRACTING:',1,true))
+	show(uiData({Deadline=now,ExtractUntil=now+3}));Run.RenderStepped:Fire()
+	check('client hides extraction progress at zero while awaiting server decision',not hud.Summary.ExtractionProgress.Visible and not bag.ExtractionProgress.Visible and hud.Summary.Timer.Text=='Round · 0:00')
 	bag.Close.Activated:Fire()
 	for _,status in ipairs({'Active','Eliminated','Extracted','Survived'}) do
 		local resetData=uiData({Status=status,Phase=status=='Survived' and 'Results' or 'Active'})
@@ -186,6 +194,27 @@ do
 	rows={};for _,child in ipairs(scroll:GetChildren()) do if child.Name=='Item' then table.insert(rows,child) end end
 	check('unknown metadata retains snapshot name price action and generic description',rows[1].Content.Header.Details:FindFirstChild('Name').Text=='Recovered Part' and rows[1].Content.Header.Details.Value.Text=='77 Cash sell value' and rows[1].Content.Description.Text=='Recovered salvage. Someone might find a use for it.' and rows[1].Action.Text=='Drop')
 	check('unknown stash metadata keeps quantity and honest unavailable price without crashing',rows[2].Content.Header.Details:FindFirstChild('Name').Text=='unlisted ×3' and rows[2].Content.Header.Details.Value.Text=='Sell value unavailable')
+	check('unknown item row uses neutral gray fallback',sameColor(rows[1].BackgroundColor3,rarity.GetStyle(nil).Background))
+	do
+		local original=C.Items.copper.Rarity
+		for _,tier in ipairs({'Common','Uncommon','Rare','Epic','Mythic','FABLED'}) do
+			C.Items.copper.Rarity=tier
+			show(uiData({Backpack={carried[1]},Secured={{Id='copper',Count=1}}}))
+			local decorated={};for _,child in ipairs(scroll:GetChildren()) do if child.Name=='Item' then table.insert(decorated,child) end end
+			check(tier..' fixture colors backpack and secured inspection rows',#decorated==2 and sameColor(decorated[1].BackgroundColor3,rarity.GetStyle(tier).Background) and sameColor(decorated[2].BackgroundColor3,rarity.GetStyle(tier).Background) and sameColor(decorated[1].RarityBorder.Color,rarity.GetColor(tier)))
+			for _,kind in ipairs({'Treasure Chest',"Fallen Player's Backpack"}) do
+				show(uiData({Container={Id='rarity:fixture',Name=kind,Items={carried[1]}},OpenLoot=true}))
+				check(tier..' fixture colors '..kind..' without changing artwork or Take',sameColor(scroll.Item.BackgroundColor3,rarity.GetStyle(tier).Background) and scroll.Item.Content.Header.Icon.Artwork.Image==C.Items.copper.Image and scroll.Item.Action.Text=='Take' and scroll.Item.Action.Active)
+				bag.BackpackTab.Activated:Fire()
+			end
+		end
+		show(uiData({Backpack={carried[1]},CanDrop=false}))
+		check('disabled item row preserves readable artwork and visibly dims border',not scroll.Item.Action.Active and scroll.Item.RarityBorder.Transparency==0.55 and sameColor(scroll.Item.BackgroundColor3,rarity.GetStyle('Fabled',{Disabled=true}).Background) and scroll.Item.Content.Header.Icon.Artwork.Image==C.Items.copper.Image)
+		C.Items.copper.Rarity=original
+		show(uiData())
+		local unchanged=true;for _,child in ipairs(scroll:GetChildren()) do if child:IsA('GuiObject') then unchanged=unchanged and child.BackgroundTransparency==1 and not child:FindFirstChild('RarityBorder') end end
+		check('empty inventory keeps original transparent empty-state appearance',unchanged and not scroll:FindFirstChild('Item'))
+	end
 	local savedName,savedDescription,savedImage,savedRarity=C.Items.copper.Name,C.Items.copper.Description,C.Items.copper.Image,C.Items.copper.Rarity
 	C.Items.copper.Name=' ';C.Items.copper.Description=false;C.Items.copper.Image=42
 	show(uiData({Backpack={carried[1]}}))
@@ -246,6 +275,25 @@ do
 	check('market opens from touch button and reserves modal state',marketWindow.Visible and uiPlayer.PlayerGui:GetAttribute('ScavengerMarketOpen') and not hud.Enabled)
 	check('market shows actual balance and available backpack space',marketWindow.Summary.Text=='50000 Cash  ·  Backpack 0 / 2  ·  2 free')
 	local marketRows=marketWindow.Items
+	do
+		local originalBandage,originalCopper=C.Items.bandage.Rarity,C.Items.copper.Rarity
+		for _,tier in ipairs({'Common','Uncommon','Rare','Epic','Mythic','Fabled'}) do
+			C.Items.bandage.Rarity=tier;C.Items.copper.Rarity=tier;marketShow()
+			check(tier..' fixture colors marketplace purchase card',sameColor(marketRows.Item_bandage_Backpack.BackgroundColor3,rarity.GetStyle(tier).Background))
+			marketRows.Item_bandage_Backpack.Activated:Fire()
+			local card=marketRows.Item_bandage_Backpack;local selectedBackground=card.BackgroundColor3
+			check(tier..' selection retains rarity tint with white outline',sameColor(selectedBackground,rarity.GetStyle(tier,{Selected=true}).Background) and card.RarityBorder.Thickness==2 and card.RarityBorder.Color.R>0.95 and not card.AutoButtonColor)
+			card.MouseEnter:Fire();local hovered=card.BackgroundColor3;card.MouseButton1Down:Fire();local pressed=card.BackgroundColor3;card.MouseButton1Up:Fire()
+			check(tier..' hover and pressed backgrounds stay distinct',not sameColor(hovered,selectedBackground) and not sameColor(pressed,hovered) and sameColor(card.BackgroundColor3,hovered))
+			card.MouseLeave:Fire();check(tier..' pointer exit restores selected state',sameColor(card.BackgroundColor3,selectedBackground))
+			card.SelectionGained:Fire();card.SelectionLost:Fire()
+			check(tier..' gamepad focus restores selection without changing transactions',sameColor(card.BackgroundColor3,selectedBackground) and card.RarityBorder.Thickness==2)
+			marketWindow.SellTab.Activated:Fire()
+			check(tier..' fixture colors carried and stash selling cards',sameColor(marketRows.Item_bandage_Backpack.BackgroundColor3,rarity.GetStyle(tier).Background) and sameColor(marketRows.Item_copper_Stash.BackgroundColor3,rarity.GetStyle(tier).Background))
+			marketWindow.BuyTab.Activated:Fire()
+		end
+		C.Items.bandage.Rarity=originalBandage;C.Items.copper.Rarity=originalCopper;marketShow()
+	end
 	check('Buy tab only lists supported purchasable supplies',marketRows:FindFirstChild('Item_bandage_Backpack') and marketRows:FindFirstChild('Item_ammo_deagle_Backpack') and not marketRows:FindFirstChild('Item_copper_Backpack'))
 	local marketIcon=marketRows.Item_ammo_deagle_Backpack.Icon
 	check('market preserves placeholder while existing item artwork is unavailable',marketIcon.Image==C.ItemPresentation.PlaceholderImage and marketIcon.ImageTransparency==0 and marketIcon.Artwork.Image==C.Items.ammo_deagle.Image)

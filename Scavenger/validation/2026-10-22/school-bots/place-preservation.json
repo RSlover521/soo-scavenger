@@ -1,0 +1,38 @@
+{
+  "before_sha256": "2dab6a12fe46b39ceeb91d23a187c33c3403433d5af210805fb6a0a518d3e5a7",
+  "after_sha256": "40deee6e362e3d968287b16c1891631100aec8deb4d996aa3605164b754d6e48",
+  "before_instances": 1817,
+  "after_instances": 1817,
+  "renamed_obsolete_modules": {
+    "ServerScriptService.Scavenger.AmbientConfig": "ServerScriptService.Scavenger.SchoolBotConfig",
+    "ServerScriptService.Scavenger.AmbientPolicy": "ServerScriptService.Scavenger.SchoolBotPolicy",
+    "ServerScriptService.Scavenger.AmbientWorld": "ServerScriptService.Scavenger.SchoolBotWorld",
+    "ServerScriptService.Scavenger.AmbientRig": "ServerScriptService.Scavenger.SchoolBotRig",
+    "ServerScriptService.Scavenger.AmbientService": "ServerScriptService.Scavenger.SchoolBotService"
+  },
+  "changed_sources": [
+    "ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid",
+    "ServerScriptService.Blaster.Scripts.Blaster",
+    "ServerScriptService.Scavenger.Bootstrap",
+    "ServerScriptService.Scavenger.SchoolBotConfig",
+    "ServerScriptService.Scavenger.SchoolBotPolicy",
+    "ServerScriptService.Scavenger.SchoolBotRig",
+    "ServerScriptService.Scavenger.SchoolBotService",
+    "ServerScriptService.Scavenger.SchoolBotWorld",
+    "ServerScriptService.Scavenger.Service",
+    "ServerScriptService.Shop.ShopServer",
+    "ServerScriptService.SubPlaceKillTracker",
+    "ServerScriptService.TDM.TDMServer"
+  ],
+  "changed_chunks": [
+    "ModuleScript.Name",
+    "ModuleScript.Source",
+    "Script.Source"
+  ],
+  "all_geometry_chunks_byte_identical": true,
+  "all_instance_identities_parents_and_other_properties_preserved": true,
+  "all_unrelated_sources_byte_identical": true,
+  "old_ambient_modules_absent": true,
+  "mapped_sources_match": 50,
+  "engine_reopen_verified": false
+}

@@ -129,7 +129,7 @@ object('Folder','TDM',RS);object('RemoteEvent','LeaveRoom',RS.TDM)
 object('Folder','Shop',SSS);object('BindableEvent','RoundPhase',SSS.Shop)
 object('Folder','Blaster',SSS);object('Folder','Events',SSS.Blaster);object('BindableEvent','Eliminated',SSS.Blaster.Events)
 local modules=object('Folder','Scavenger',SSS)
-for _,name in ipairs({'Service','Ledger','Profiles','Deployment','DeploymentConfig','DeploymentWorld','DropWorld','SpectatorBody','Tutorial','Objectives','ObjectiveConfig'}) do object('ModuleScript',name,modules) end
+for _,name in ipairs({'Service','Ledger','Profiles','Deployment','DeploymentConfig','DeploymentWorld','DropWorld','SpectatorBody','Tutorial','Objectives','ObjectiveConfig','Missions','MissionConfig'}) do object('ModuleScript',name,modules) end
 local Run={IsStudio=function() return true end}
 local services={Players=Players,ReplicatedStorage=RS,ServerScriptService=SSS,ServerStorage=SS,RunService=Run,DataStoreService={}}
 services.PathfindingService={CreatePath=function()
@@ -156,6 +156,8 @@ env.require=function(module) return assert(moduleValues[module.Name],module.Name
 moduleValues.Tutorial=loadSource('Tutorial.luau')
 moduleValues.ObjectiveConfig=loadSource('ObjectiveConfig.luau')
 moduleValues.Objectives=loadSource('Objectives.luau',{script=modules.Objectives})
+moduleValues.MissionConfig=loadSource('MissionConfig.luau')
+moduleValues.Missions=loadSource('Missions.luau',{script=modules.Missions})
 local Locations=loadSource('DeploymentConfig.luau');moduleValues.DeploymentConfig=Locations
 local Deployment=loadSource('Deployment.luau');moduleValues.Deployment=Deployment
 local World=loadSource('DeploymentWorld.luau');moduleValues.DeploymentWorld=World
@@ -322,7 +324,7 @@ check('extracted spectator cannot sell during the active round',not S.Sell(p) an
 local prior=S.States[q].ScavengerCash
 setBag(S.States[q],{gem=1});S.EndRound();local worth=S.States[q].ScavengerCash;S.EndRound()
 check('safe-area legacy sale after round credits only Scavenger Cash once',S.Sell(p) and state.ScavengerCash==49600 and p:GetAttribute('Coins')==0 and not S.Sell(p))
-check('timer pays living survivors exactly once',worth-prior==24000 and S.States[q].ScavengerCash==worth and L.Count(S.States[q].Secured)==0)
+check('ending a round never pays remaining scavengers',worth==prior and S.States[q].ScavengerCash==worth and S.States[q].Status=='Eliminated' and L.Count(S.States[q].Unsecured)==0)
 check('waiting player receives priority next round',S.StartRound() and S.States[waiting].Status=='Active')
 check('old round container and item IDs cannot replay after refill',not S.TakeItem(p,fullLoot.Id,remaining))
 S.EndRound()
@@ -524,16 +526,16 @@ do
 	advance(expiry-now-0.1)
 	check('normal timer stays active until deadline with a living participant',S.Phase=='Active' and ends==0 and S.States[survivor].Status=='Active')
 	advance(0.4)
-	check('normal timer expiration pays survivor and completes once',zeroTimer(survivor) and ends==1 and S.States[survivor].Status=='Survived' and S.States[survivor].ScavengerCash==48000)
+	check('normal timer expiration eliminates without rewards and completes once',zeroTimer(survivor) and ends==1 and S.States[survivor].Status=='Eliminated' and S.States[survivor].ScavengerCash==0 and L.Count(S.States[survivor].Unsecured)==0)
 	survivor.Character.Humanoid.Health=0;S.EndRound()
-	check('death after timer expiration cannot repeat rewards or transition',ends==1 and S.States[survivor].ScavengerCash==48000)
+	check('death after timer expiration cannot repeat rewards or transition',ends==1 and S.States[survivor].ScavengerCash==0 and survivor:GetAttribute('Deaths')==1)
 	local racing=fixture(1);setBag(S.States[racing],{gem=1})
 	L.AddPurchased(S.States[racing],'bandage',1,C.CarryLimit)
 	task.delay(S.Deadline-now,function()racing.Character.Humanoid.Health=0 end)
 	advance(S.Deadline-now+0.4);S.EndRound()
 	local securedGem=S.States[racing].ScavengerCash/C.Items.gem.Value
 	local droppedGem=map.Drops:FindFirstChild('ScavengedLoot_'..racing.UserId) and 1 or 0
-	check('death racing timer expiration completes once with no duplicated reward or orphan bag',ends==1 and zeroTimer(racing) and securedGem<=1 and droppedGem==0 and S.States[racing].Unsecured.gem==nil)
+	check('death racing timer expiration completes once with no duplicated reward or orphan bag',ends==1 and zeroTimer(racing) and securedGem==0 and droppedGem==0 and racing:GetAttribute('Deaths')==1 and S.States[racing].Unsecured.gem==nil)
 	check('death racing timer expiration retains purchased supply protection',S.States[racing].Unsecured.bandage==1 and #L.PersistentItems(S.States[racing])==1)
 	local stale=fixture(1)
 	stale.Character.Humanoid.Died=signal();stale.Character.Humanoid.Health=0

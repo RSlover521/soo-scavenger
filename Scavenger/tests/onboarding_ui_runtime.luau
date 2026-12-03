@@ -49,6 +49,7 @@ do
 	input.InputBegan:Fire({KeyCode='F1'},false);Run.RenderStepped:Fire()
 	check('help keyboard access releases first-person cursor and presents scrollable basics',review.Visible and input.MouseBehavior=='Default' and input.MouseIconEnabled and review.Instructions.CanvasSize.Y.Offset>0 and fireBlocked)
 	check('help explains marketplace purpose and actual map binding',review.Instructions.Basics.Text:find('ammunition and medical supplies',1,true)~=nil and review.Instructions.Basics.Text:find('Press M',1,true)~=nil)
+	check('help explains mandatory completed extraction and global timeout',review.Instructions.Basics.Text:find('Extraction is mandatory: you have 10 minutes',1,true)~=nil and review.Instructions.Basics.Text:find('countdown must finish before 00:00',1,true)~=nil and review.Instructions.Basics.Text:find('buildings, underground rooms and extraction points',1,true)~=nil)
 	review.Skip.Activated:Fire()
 	check('skip sends only preference control and restores cursor',requests[#requests]=='Skip' and not review.Visible and input.MouseBehavior=='LockCenter' and not input.MouseIconEnabled and not fireBlocked)
 	send('Complete',{Tutorial={Stage='Complete',Revision=4,Completed=true}})
@@ -66,6 +67,8 @@ do
 	check('skipped snapshot renders a string and disables duplicate skip',review.Skip.Text=='Tutorial skipped' and not review.Skip.Active)
 	send('Extract',{Status='Eliminated'})
 	check('death feedback preserves tutorial and explains lost unsecured loot',panel.Detail.Text:find('unsecured loot was dropped',1,true)~=nil and panel.Detail.Text:find('resumes next round',1,true)~=nil)
+	send('Extract',{Phase='Results',Status='Eliminated',Tutorial={Stage='Extract',Outcome='timeout'}})
+	check('timeout feedback takes precedence over ordinary death without success receipt',panel.Detail.Text:find('Toxic gas',1,true)~=nil and panel.Detail.Text:find('Extraction failed',1,true)~=nil and not results.Visible)
 	local receipt={Id='1:extract',Reason='extract',LootValue=1900,CashEarned=1900,LootCount=2,ItemsRetained=1,ObjectiveCash=0}
 	me:SetAttribute('SOOSpectating',true);send('Complete',{Status='Extracted',Results=receipt})
 	check('extraction renders server receipt without invented bonus',results.Visible and results.Title.Text=='EXTRACTION SUCCESSFUL' and results.Rewards.Text:find('Cash earned: 1900',1,true)~=nil and results.Rewards.Text:find('Purchased items retained: 1',1,true)~=nil and results.Rewards.Text:find('Objective reward',1,true)==nil)

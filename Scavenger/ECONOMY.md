@@ -76,7 +76,7 @@ Adding one upstairs chest to the seven-item route gives a risky ten-item haul
 averaging 46,905: 2 / 2 / 4 runs. High-value loot is intentionally a major reward
 for risking the upper school instead of repeating the perimeter route.
 
-For the ordinary 15,810 route, an assumed 60% extraction/survival rate gives
+For the ordinary 15,810 route, an assumed 60% successful extraction rate gives
 9,486 cash per attempted run, or approximately 5.3 / 6.9 / 15.8 attempts for the
 three weapons. If every attempt lasts the full round plus pauses, those estimates
 are about 55 / 71 / 165 minutes. Earlier extraction and earlier elimination reduce
@@ -99,11 +99,12 @@ cash sink; adding content or sinks is future design work, not invented here.
 
 ## Reward, purchase and persistence behavior
 
-- Successful extraction **or existing timer survival** immediately awards cash
-  for only the carried counts, using server Config values. Timer survival remains
-  a successful reward exit, preserving the existing game rule. Loot is detached
-  once and is not also deposited into sellable stash. Death leaves recoverable
-  unsecured loot for survivors and awards no cash. Disconnect forfeits carried loot.
+- Successful extraction completed before the server's 600-second deadline awards
+  Cash for only carried scavenged loot, using server Config values. Loot is detached
+  once and is not also deposited into sellable stash. Timeout eliminates all
+  remaining scavengers through the existing death-eligible inventory rules and
+  awards no Cash. Ordinary death leaves recoverable unsecured loot for survivors;
+  round cleanup removes remaining bags. Disconnect forfeits carried loot.
 - Existing secured stash remains safe and can be sold at the safe area at the new
   values. There is no second sale for automatically paid loot. The safe-area sign,
   HUD, chest/backpack rows, compact totals, shop prices and balance counters say

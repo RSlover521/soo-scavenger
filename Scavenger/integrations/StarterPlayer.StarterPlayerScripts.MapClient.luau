@@ -84,7 +84,7 @@ local you=label(canvas,"Player","▲",UDim2.new(),UDim2.fromOffset(24,24),green)
 you.TextStrokeColor3=bg;you.TextStrokeTransparency=0
 local tip=label(canvas,"Tooltip","",UDim2.fromOffset(8,28),UDim2.new(1,-16,0,26),text);tip.BackgroundColor3=bg;tip.BackgroundTransparency=0.12;tip.Visible=false;tip.ZIndex=7
 local function blocked()
-	return not gui.Enabled or player:GetAttribute("SOOSpectating")==true or pg:GetAttribute("ScavengerInventoryOpen")==true or pg:GetAttribute("ScavengerHelpOpen")==true or GS.MenuIsOpen
+	return not gui.Enabled or player:GetAttribute("SOOSpectating")==true or pg:GetAttribute("ScavengerMissionsOpen")==true or pg:GetAttribute("ScavengerInventoryOpen")==true or pg:GetAttribute("ScavengerHelpOpen")==true or GS.MenuIsOpen
 end
 local function playingRoot()
 	local ch=player.Character;local root=ch and ch:FindFirstChild("HumanoidRootPart");local h=ch and ch:FindFirstChildOfClass("Humanoid")

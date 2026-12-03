@@ -71,12 +71,12 @@ local ok,err=xpcall(function()
 	check("Containers reset for manual selection next round",S.Loot(p,c) and not c:GetAttribute("Looted") and L.Count(s.Unsecured)==0)
 	-- Isolated timer fixture; actual selection is exercised before running this harness.
 	s.Unsecured={copper=1};s.BackpackItems=L.Instances(s.Unsecured)
-	local carry=L.Value(s.Unsecured)
+	S.Deadline=workspace:GetServerTimeNow()
 	S.EndRound()
-	check("Timer survival pays remaining loot",s.Status=="Survived" and L.Count(s.Unsecured)==0 and s.ScavengerCash==originalCash+expected+carry)
-	S.EndRound();check("Round-end replay is idempotent",s.ScavengerCash==originalCash+expected+carry)
+	check("Toxic gas eliminates and forfeits remaining loot",s.Status=="Eliminated" and L.Count(s.Unsecured)==0 and s.ScavengerCash==originalCash+expected)
+	S.EndRound();check("Round-end replay is idempotent",s.ScavengerCash==originalCash+expected)
 	task.wait(0.6)
-	check("Shop currency survives delayed round-end callbacks",s.ScavengerCash==originalCash+expected+carry and p:GetAttribute("Coins")==classicCoins)
+	check("Shop currency survives delayed round-end callbacks",s.ScavengerCash==originalCash+expected and p:GetAttribute("Coins")==classicCoins)
 	-- Pure two-inventory ownership test complements the single connected client.
 	local a={Unsecured={gem=2},Secured={watch=1}};local b={Unsecured={},Secured={},BackpackItems={}}
 	a.BackpackItems=L.Instances(a.Unsecured);local shared=L.DeathItems(a)

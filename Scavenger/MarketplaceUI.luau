@@ -5,6 +5,7 @@ function M.Start()
 	local UIS=game:GetService("UserInputService");local Run=game:GetService("RunService")
 	local player=Players.LocalPlayer;local pg=player:WaitForChild("PlayerGui");local net=RS.Scavenger
 	local C=require(net.Config);local data,selected,pending,confirmation;local icons={}
+	local rarityPresentation=require(net:WaitForChild("RarityPresentation"))
 	local mode="Buy";local category="All";local quantity=1;local sequence=0;local feedback="Choose a supply. Each pack or medical item uses one slot."
 	local green=Color3.fromRGB(124,231,175);local amber=Color3.fromRGB(255,196,94);local white=Color3.fromRGB(236,240,224)
 	local gui=Instance.new("ScreenGui");gui.Name="ScavengerMarketplace";gui.ResetOnSpawn=false;gui.DisplayOrder=25;gui.Parent=pg
@@ -64,6 +65,7 @@ function M.Start()
 	setVisible=function(visible)
 		if visible and not gui.Enabled then return end
 		if visible and pg:GetAttribute("ScavengerMapOpen") then return end
+		if visible and pg:GetAttribute("ScavengerMissionsOpen") then return end
 		if visible and player:GetAttribute("SOOSpectating") then return end
 		if window.Visible==visible then return end
 		window.Visible=visible;pg:SetAttribute("ScavengerMarketOpen",visible)
@@ -81,6 +83,7 @@ function M.Start()
 	local toggle=button(gui,"MarketToggle",UDim2.new(0,12,1,-56),UDim2.fromOffset(148,44),"Market [N]",function()setVisible(not window.Visible)end)
 	local function resize()
 		local v=gui.AbsoluteSize;if v.X<=0 or v.Y<=0 then return end
+		toggle.Size=UDim2.fromOffset(v.X<400 and 100 or 148,44)
 		local compact=v.Y<440
 		window.Size=UDim2.fromOffset(math.min(600,v.X-16),math.min(620,v.Y-12))
 		title.Visible=not compact;summary.Position=UDim2.fromOffset(12,compact and 2 or 40);summary.Size=UDim2.new(1,compact and -72 or -24,0,compact and 44 or 42)
@@ -110,7 +113,8 @@ function M.Start()
 					local chosen=selected and selected.Key==key
 					if chosen then refreshed={Key=key,Entry=entry,Source=source} end
 					local card=button(list,"Item_"..entry.Id.."_"..source,UDim2.new(),UDim2.new(1,-8,0,172),"",function()if not pending then selected={Key=key,Entry=entry,Source=source};quantity=1;confirmation=nil;feedback="Selected "..def.Name..". Review quantity and total.";render()end end)
-					card.LayoutOrder=count;card.BackgroundColor3=chosen and Color3.fromRGB(49,77,64) or Color3.fromRGB(29,42,45)
+					card.LayoutOrder=count;card.Active=not pending
+					rarityPresentation.Apply(card,def.Rarity,{Selected=not not chosen,Disabled=pending~=nil})
 					local icon=Instance.new("ImageLabel");icon.Name="Icon";icon.Position=UDim2.fromOffset(8,8);icon.Size=UDim2.fromOffset(44,44);icon.BackgroundTransparency=1;icon.ScaleType=Enum.ScaleType.Fit;icon.Image=C.ItemPresentation.PlaceholderImage;icon.Parent=card
 					if type(def.Image)=="string" and def.Image:match("^rbxassetid://[1-9]%d*$") then
 						local art=Instance.new("ImageLabel");art.Name="Artwork";art.Size=UDim2.fromScale(1,1);art.BackgroundTransparency=1;art.ScaleType=Enum.ScaleType.Fit;art.Image=def.Image;art.Parent=icon
@@ -155,7 +159,7 @@ function M.Start()
 	gui:GetPropertyChangedSignal("Enabled"):Connect(function()if not gui.Enabled then setVisible(false) end end)
 	Run.RenderStepped:Connect(function()
 		for _,entry in ipairs(icons) do entry.Icon.ImageTransparency=entry.Artwork.IsLoaded and 1 or 0 end
-		toggle.Visible=not window.Visible and not player:GetAttribute("SOOSpectating") and not pg:GetAttribute("ScavengerInventoryOpen")
+		toggle.Visible=not window.Visible and not player:GetAttribute("SOOSpectating") and not pg:GetAttribute("ScavengerInventoryOpen") and not pg:GetAttribute("ScavengerMissionsOpen")
 		if window.Visible then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
 		if pending and not pending.TimedOut and os.clock()-pending.At>=6 then pending.TimedOut=true;render() end
 		if confirmation and confirmation.Until<os.clock() then confirmation=nil;feedback="Confirmation expired. Review the total before purchasing.";render() end

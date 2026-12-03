@@ -279,8 +279,9 @@ if SCAVENGER then
 	toggleButton.BackgroundTransparency=0;toggleButton.BackgroundColor3=ACCENT_COLOR;toggleButton.Font=Enum.Font.GothamBold;toggleButton.TextScaled=false;toggleButton.TextSize=14;toggleButton.TextStrokeTransparency=1;toggleCorner.CornerRadius=UDim.new(0,6)
 	-- Cash is already visible in the Scavenger summary and in the shop header.
 	coinsCounter.Visible=false
-	local function inventoryVisibility() toggleButton.Visible=not player.PlayerGui:GetAttribute("ScavengerInventoryOpen") end
+	local function inventoryVisibility() toggleButton.Visible=not player.PlayerGui:GetAttribute("ScavengerInventoryOpen") and not player.PlayerGui:GetAttribute("ScavengerMissionsOpen") end
 	inventoryVisibility();player.PlayerGui:GetAttributeChangedSignal("ScavengerInventoryOpen"):Connect(inventoryVisibility)
+	player.PlayerGui:GetAttributeChangedSignal("ScavengerMissionsOpen"):Connect(inventoryVisibility)
 	local function resizeShop()
 		local view=screenGui.AbsoluteSize;if view.X<=0 or view.Y<=0 then return end
 		shopFrame.Size=UDim2.fromOffset(math.min(560,view.X-24),math.min(560,view.Y-12))
@@ -470,7 +471,7 @@ local mouseUnlockConnection = nil
 local hiddenGuis = {}
 
 local function setShopVisible(visible)
-	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (player.PlayerGui:GetAttribute("ScavengerMapOpen") or player.PlayerGui:GetAttribute("ScavengerMarketOpen")))) then return end
+	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (player.PlayerGui:GetAttribute("ScavengerMapOpen") or player.PlayerGui:GetAttribute("ScavengerMarketOpen") or player.PlayerGui:GetAttribute("ScavengerMissionsOpen")))) then return end
 	if SCAVENGER and shopFrame.Visible==visible then return end
 	shopFrame.Visible = visible
 	local playerGui = player:FindFirstChild("PlayerGui")

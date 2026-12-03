@@ -1,3 +1,11 @@
+## Mandatory extraction — 2026-10-26
+
+Extraction must finish before the server’s 600-second deadline. Global toxic gas
+eliminates every remaining scavenger at timeout; unsecured loot earns no Cash.
+Successful extractions and protected inventory remain safe. Earlier timer-survival
+payout descriptions are superseded. See [implementation, automated evidence and
+required Studio checks](validation/2026-10-26/mandatory-extraction/README.md).
+
 # First-time scavenging experience — 2026-10-21
 
 For the consolidated current cloud checkpoint and continuation commands, start

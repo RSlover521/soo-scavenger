@@ -220,6 +220,9 @@ def sources():
     files.update(deployment_files())
     files.update(spectator_files())
     files.update(onboarding_files())
+    files.update(rarity_files())
+    files.update(mission_files())
+    files.update(school_bot_files())
     result = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in files.items()}
     result.update({p.stem: p.read_text(encoding='utf-8') for p in (ROOT / 'Scavenger/integrations').glob('*.luau')})
     return result
@@ -252,6 +255,58 @@ def onboarding_files():
     return {'ServerScriptService.Scavenger.' + name: name + '.luau'
             for name in ('Tutorial', 'Objectives', 'ObjectiveConfig')} | {
                 'ReplicatedStorage.Scavenger.OnboardingUI': 'OnboardingUI.luau'}
+
+
+def rarity_files():
+    return {'ReplicatedStorage.Scavenger.RarityPresentation': 'RarityPresentation.luau'}
+
+
+def mission_files():
+    return {'ServerScriptService.Scavenger.' + name: name + '.luau'
+            for name in ('Missions', 'MissionConfig')} | {
+                'ReplicatedStorage.Scavenger.MissionUI': 'MissionUI.luau'}
+
+
+def school_bot_files():
+    return {'ServerScriptService.Scavenger.' + name: name + '.luau'
+            for name in ('SchoolBotConfig', 'SchoolBotPolicy', 'SchoolBotWorld', 'SchoolBotRig', 'SchoolBotService')}
+
+
+def migrate_school_bots(place):
+    """Reuse the five obsolete ambient ModuleScript identities; preserve all geometry.
+
+    Only exact server-module names are migrated. No unrelated instance is renamed,
+    removed or reparented. The normal source patch then replaces the old behavior.
+    """
+    renames = {'ServerScriptService.Scavenger.Ambient' + suffix:
+               'ServerScriptService.Scavenger.SchoolBot' + suffix
+               for suffix in ('Config', 'Policy', 'World', 'Rig', 'Service')}
+    by_path = {path: ref for ref, path in place.paths.items()}
+    changes = {}
+    for old, new in renames.items():
+        if old not in by_path:
+            continue
+        assert new not in by_path, f'Ambiguous NPC migration: {old} and {new}'
+        ref = by_path[old]
+        assert any(kind == 'ModuleScript' and ref in values for kind, values in place.classes.values())
+        changes[ref] = new.rsplit('.', 1)[1]
+    output = [place.header]
+    for kind, data, raw, reserved in place.chunks:
+        if kind == b'PROP':
+            cid, = struct.unpack_from('<I', data)
+            name, pos = string(data, 4)
+            if name == b'Name' and any(ref in changes for ref in place.classes[cid][1]):
+                assert data[pos] == 1
+                payload = data[:pos + 1] + b''.join(packed_string(changes.get(ref, place.names[ref]))
+                                                  for ref in place.classes[cid][1])
+                compressed = lz4.block.compress(payload, store_size=False)
+                raw = struct.pack('<4sIII', kind, len(compressed), len(payload), reserved) + compressed
+        output.append(raw)
+    result = b''.join(output)
+    check = Place(result)
+    assert check.parents == place.parents and check.sources == place.sources and check.header == place.header
+    assert all(check.names[ref] == changes.get(ref, name) for ref, name in place.names.items())
+    return result
 
 
 def private_starts(place):
@@ -289,8 +344,8 @@ if __name__ == '__main__':
     args = parser.parse_args()
     original = PLACE.read_bytes()
     place = Place(original)
-    additions = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in (boss_files() | deployment_files() | drop_files() | spectator_files() | onboarding_files()).items()}
-    with_modules = Place(Place(private_starts(place)).add_modules(additions))
+    additions = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in (boss_files() | deployment_files() | drop_files() | spectator_files() | onboarding_files() | rarity_files() | mission_files() | school_bot_files()).items()}
+    with_modules = Place(Place(private_starts(Place(migrate_school_bots(place)))).add_modules(additions))
     updated = with_modules.patch(sources())
     if args.write and updated != original:
         temporary = PLACE.with_suffix('.rbxl.tmp')
