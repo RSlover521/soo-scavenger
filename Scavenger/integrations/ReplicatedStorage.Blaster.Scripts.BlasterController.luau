@@ -75,7 +75,7 @@ end
 
 function BlasterController:canShoot(): boolean
 	local gui=player.PlayerGui
-	if gui:GetAttribute("ScavengerInventoryOpen") or gui:GetAttribute("ScavengerBoardOpen") or gui:GetAttribute("ScavengerWeaponShopOpen") then return false end
+	if gui:GetAttribute("ScavengerLobbyOpen") or gui:GetAttribute("ScavengerInventoryOpen") or gui:GetAttribute("ScavengerBoardOpen") or gui:GetAttribute("ScavengerWeaponShopOpen") then return false end
 	return not player.PlayerGui:GetAttribute("ScavengerMissionsOpen") and not player.PlayerGui:GetAttribute("ScavengerMapOpen") and not player.PlayerGui:GetAttribute("ScavengerMarketOpen") and not player.PlayerGui:GetAttribute("ScavengerHelpOpen") and self:isHumanoidAlive() and self.equipped and self.ammo > 0 and not self.reloading
 end
 

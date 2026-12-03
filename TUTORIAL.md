@@ -4,12 +4,12 @@
 
 ## Your first run
 
-1. **Prepare in the lobby.** You start with a free Deagle. Select **Join next round** when ready. Up to four scavengers deploy for a ten-minute round. While queued, you may spectate until a slot opens in a future round.
+1. **Prepare in the lobby.** You start with a free Deagle. Open **Deployment**, select **Join next round**, and confirm. Up to four scavengers deploy for a ten-minute round. While queued, you may spectate until a slot opens in a future round.
 2. **Search a chest.** Approach a loot container and hold **E** (or use the touch prompt / gamepad **X**). Select **Take** for each item you want; searching alone doesn't collect anything. Chests are shared, so another player may get there first.
 3. **Manage your backpack.** Press **V** to view your 24 slots, item values, and medical supplies. Bandages and first aid kits can heal you. The school offers more valuable loot and greater danger; combat is optional.
 4. **Find your exit.** Press **M** to open the map and follow your assigned **green extraction marker**. Your destination is private, so use your own marker.
 5. **Finish extraction before 00:00.** Extraction is mandatory. At your assigned exit, use **Begin extraction** and stay in range until the countdown finishes, within the 10-minute round deadline. Scavenged loot is automatically converted into Cash; the results show your actual earnings. Purchased supplies remain in your backpack.
-6. **Prepare for another run.** Between rounds, open **Market [N]** to buy ammunition and medical supplies or sell eligible items in the safe area. Use **B** for the weapon shop. Reloading uses matching backpack ammo packs. Select **Queued · Stay in lobby** to pause between runs. During a round, open the scoreboard with Tab or its touch button and select **Return to lobby**. Confirming an active departure forfeits your unsecured loot.
+6. **Prepare for another run.** In the lobby, open **Trade** to buy supplies, sell eligible items, or open the weapon shop. Reloading uses matching backpack ammo packs. Select **Leave queue** under **Deployment** to pause between runs. During a round, open the scoreboard with Tab or its touch button and select **Return to lobby**. Confirming an active departure forfeits your unsecured loot.
 
 ## What happens if you fail?
 
@@ -27,6 +27,7 @@ You have **10 minutes to complete extraction**. At 00:00, lethal toxic gas overt
 | Supply marketplace | **N** |
 | Weapon shop | **B** |
 | Help / review tutorial | **F1** |
+| Toggle lobby in the safe area | **F2** |
 
 Touch players can use the onscreen buttons and prompts. On a controller, use **X** to search, **Y** for the map, and **D-pad Up** for Help while playing. Help lets you skip or replay the guidance.
 

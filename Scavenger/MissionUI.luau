@@ -46,7 +46,7 @@ function M.Start(options)
 	local toast=frame(gui,"MissionNotice");toast.Visible=false;local toastText=label(toast,"Text",8,40,12,green)
 	local function tell(text)feedback.Text=text;toastText.Text=text;noticeUntil=os.clock()+4;noticeKind="Updated" end
 	local function blocked()
-		return not gui.Enabled or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or
+		return not gui.Enabled or pg:GetAttribute("ScavengerLobbyOpen") or pg:GetAttribute("ScavengerWeaponShopOpen") or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or
 			pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerHelpOpen") or pg:GetAttribute("ScavengerBoardOpen") or pg:GetAttribute("ScavengerResultsOpen")
 	end
 	setOpen=function(open)
@@ -119,6 +119,10 @@ function M.Start(options)
 		if pending and os.clock()-pending.At>8 then pending=nil;feedback.Text="Claim still awaiting confirmation. Reopen Missions to check before retrying." end
 	end
 	local controller={}
+	function controller.Open()
+		setOpen(true)
+		return panel.Visible
+	end
 	function controller.Apply(d)
 		local completed,changed,claimed=0,0,0
 		for _,entry in ipairs(d.Missions and d.Missions.Entries or {}) do

@@ -1,6 +1,6 @@
 # SOO supply marketplace
 
-Open **Market [N]**, use the touch Market button, or interact with the existing safe-area trader. M remains the field-map shortcut; B remains the weapon shop. Buy and Sell tabs include category filters, shared item artwork/descriptions, owned counts, quantities, totals, Cash, free backpack slots, Buy Max, Sell All (or Sell Max for more than 24), and server feedback. Purchases of 10,000 Cash or more require a second confirmation within five seconds.
+In the lobby, open **Trade** and choose **Browse supplies** or **Sell items**. You can also use **Market [N]**, the touch Market button, or the safe-area trader from the game view. **M** opens the field map and **B** opens the weapon shop. Buy and Sell include category filters, item artwork and descriptions, owned counts, quantity, totals, Cash, free backpack slots and server feedback. In short landscape, select **Search & sort** to open those controls. Every sale and any purchase of 10,000 Cash or more show an item, source, quantity and total for confirmation. Confirm within 12 seconds or review the quote again. See the [central lobby coverage matrix](LOBBY.md) for future player-commerce destinations.
 
 ## Catalog and balance
 

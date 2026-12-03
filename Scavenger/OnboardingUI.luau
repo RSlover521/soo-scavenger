@@ -76,7 +76,7 @@ function M.Start(options)
 		return "Approach a container and hold E when its search prompt appears.","Press M or select Map to find your destination."
 	end
 	local function blocked()
-		return not gui.Enabled or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen")
+		return not gui.Enabled or pg:GetAttribute("ScavengerLobbyOpen") or pg:GetAttribute("ScavengerWeaponShopOpen") or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen")
 	end
 	local function resize()
 		local v=gui.AbsoluteSize;if v.X<=0 or v.Y<=0 then return end
@@ -170,6 +170,11 @@ function M.Start(options)
 		end
 	end
 	local controller={}
+	function controller.Open()
+		if blocked() or player:GetAttribute("SOOSpectating") then return false end
+		setReview(true)
+		return reviewing
+	end
 	function controller.Apply(d)
 		local tutorial=d.Tutorial or {};local stage=tutorial.Stage
 		if previousStage and stage~=previousStage and (stage=="Collect" or stage=="Extract" or stage=="Complete") then

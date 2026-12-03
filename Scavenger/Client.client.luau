@@ -31,6 +31,25 @@ end
 local hud=panel("Summary",UDim2.fromOffset(12,12),UDim2.fromOffset(292,224))
 local missions=require(net:WaitForChild("MissionUI")).Start({Gui=gui,
 	Request=function(mode,id,hidden)net.Action:FireServer("Mission",mode,id,hidden)end})
+local market
+local function openExternal(attribute)
+	local pg=player.PlayerGui
+	pg:SetAttribute(attribute,(pg:GetAttribute(attribute) or 0)+1)
+end
+local lobby=require(net:WaitForChild("LobbyController")).Start({
+	Player=player, Items=C.Items, ShowDeferred=net:GetAttribute("LobbyShowDeferred")~=false,
+	HasMap=require(net:WaitForChild("MapConfig")).Enabled,
+	Request=function(...)net.Action:FireServer(...)end,
+	Open={
+		Buy=function()return market and market.Open("Buy") or false end,
+		Sell=function()return market and market.Open("Sell") or false end,
+		MissionLog=function()return missions.Open()end,
+		Tutorial=function()return onboarding.Open()end,
+		Map=function()openExternal("ScavengerMapRequested")end,
+		Settings=function()openExternal("ScavengerSettingsRequested")end,
+		Weapons=function()openExternal("ScavengerWeaponShopRequested")end,
+	},
+})
 local title=label(hud,"Title",UDim2.fromOffset(12,8),UDim2.new(1,-24,0,24),"SCAVENGER",green);title.Font=Enum.Font.GothamBold
 local timer=label(hud,"Timer",UDim2.fromOffset(12,34),UDim2.new(1,-24,0,24),"Connecting…")
 local carried=label(hud,"Carried",UDim2.fromOffset(12,61),UDim2.new(1,-24,0,21),"BACKPACK  0 / "..C.CarryLimit.." slots",amber)
@@ -88,6 +107,7 @@ end
 local function inventoryBlocked()
 	local pg=player.PlayerGui
 	return not gui.Enabled or player:GetAttribute("SOOSpectating") or pg:GetAttribute("ScavengerMapOpen")
+		or pg:GetAttribute("ScavengerLobbyOpen") or pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerWeaponShopOpen")
 		or pg:GetAttribute("ScavengerHelpOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen") or pg:GetAttribute("ScavengerResultsOpen")
 end
 local function toggle()
@@ -279,6 +299,7 @@ net.Update.OnClientEvent:Connect(function(d)
 	render(d,d.OpenLoot)
 	onboarding.Apply(d)
 	missions.Apply(d)
+	lobby.Apply(d)
 end)
 gui:GetPropertyChangedSignal("Enabled"):Connect(function()
 	if not gui.Enabled and bag.Visible then setVisible(false) end
@@ -340,6 +361,7 @@ net.Action:FireServer("Sync")
 gui.Destroying:Connect(extraction.Destroy)
 gui.Destroying:Connect(onboarding.Destroy)
 gui.Destroying:Connect(missions.Destroy)
+gui.Destroying:Connect(lobby.Destroy)
 task.delay(2,function()net.Action:FireServer("Sync")end)
 if C.Boss and C.Boss.Enabled then task.spawn(function() require(net:WaitForChild("BossHUD")).Start() end) end
-task.spawn(function()require(net:WaitForChild("MarketplaceUI")).Start()end)
+task.spawn(function()market=require(net:WaitForChild("MarketplaceUI")).Start()end)

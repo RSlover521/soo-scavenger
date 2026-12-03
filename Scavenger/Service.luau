@@ -87,13 +87,18 @@ function Service.Send(player,message,openLoot,actionResult)
 		s.OpenContainer=nil;container=nil
 	end
 	local loot=container and contents[container]
+	local ownedWeapons, knownWeapons = {}, {}
+	for name in pairs(C.Marketplace.StarterLoaded) do knownWeapons[name] = true end
+	for name in pairs(s.OwnedWeapons) do knownWeapons[name] = true end
+	for name in pairs(knownWeapons) do table.insert(ownedWeapons, name) end
+	table.sort(ownedWeapons)
 	player:SetAttribute("ScavengerUnsecuredValue",L.InventoryValue(s))
 	player:SetAttribute("ScavengerSecuredValue",L.Value(s.Secured))
 	update:FireClient(player,{Phase=Service.Phase,Round=Service.RoundId,Deadline=Service.Deadline,
 		Status=s.Status,Queued=s.Queued~=false,Unsecured=describe(s.Unsecured),Secured=describe(s.Secured),
 		UnsecuredValue=L.InventoryValue(s),SecuredValue=L.Value(s.Secured),
 		CarriedLootValue=L.Value(payableLoot(s)),
-		Count=L.Count(s.Unsecured),Capacity=C.CarryLimit,Backpack=L.DescribeInstances(inventory(s)),
+		Count=L.Count(s.Unsecured),Capacity=C.CarryLimit,Backpack=L.DescribeInstances(inventory(s)),OwnedWeapons=ownedWeapons,
 		Marketplace=Service.MarketSnapshot(player),
 		Tutorial=Tutorial.Snapshot(s),Objectives=Objectives.Snapshot(s),Results=s.Results or false,
 		Missions=Missions.Snapshot(s),

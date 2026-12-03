@@ -223,6 +223,7 @@ def sources():
     files.update(rarity_files())
     files.update(mission_files())
     files.update(school_bot_files())
+    files.update(lobby_files())
     result = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in files.items()}
     result.update({p.stem: p.read_text(encoding='utf-8') for p in (ROOT / 'Scavenger/integrations').glob('*.luau')})
     return result
@@ -270,6 +271,11 @@ def mission_files():
 def school_bot_files():
     return {'ServerScriptService.Scavenger.' + name: name + '.luau'
             for name in ('SchoolBotConfig', 'SchoolBotPolicy', 'SchoolBotWorld', 'SchoolBotRig', 'SchoolBotService')}
+
+
+def lobby_files():
+    return {'ReplicatedStorage.Scavenger.' + name: name + '.luau'
+            for name in ('LobbyController', 'LobbyRegistry', 'LobbyPages', 'LobbyUI', 'MarketPresentation')}
 
 
 def migrate_school_bots(place):
@@ -344,7 +350,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     original = PLACE.read_bytes()
     place = Place(original)
-    additions = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in (boss_files() | deployment_files() | drop_files() | spectator_files() | onboarding_files() | rarity_files() | mission_files() | school_bot_files()).items()}
+    additions = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in (boss_files() | deployment_files() | drop_files() | spectator_files() | onboarding_files() | rarity_files() | mission_files() | school_bot_files() | lobby_files()).items()}
     with_modules = Place(Place(private_starts(Place(migrate_school_bots(place)))).add_modules(additions))
     updated = with_modules.patch(sources())
     if args.write and updated != original:

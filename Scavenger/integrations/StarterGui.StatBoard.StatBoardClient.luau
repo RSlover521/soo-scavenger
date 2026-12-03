@@ -293,11 +293,12 @@ end
 -----------------------------------------
 local isVisible = false
 local mouseUnlockConnection = nil
+local tabBeforeLobbySettings
 
 local function showBoard()
 	if isVisible then return end
 	if SCAVENGER then
-		for _,attribute in ipairs({"ScavengerInventoryOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerHelpOpen","ScavengerMissionsOpen","ScavengerResultsOpen","ScavengerWeaponShopOpen"}) do
+		for _,attribute in ipairs({"ScavengerLobbyOpen","ScavengerInventoryOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerHelpOpen","ScavengerMissionsOpen","ScavengerResultsOpen","ScavengerWeaponShopOpen"}) do
 			if playerGui:GetAttribute(attribute) then return end
 		end
 		if not screenGui.Enabled then return end
@@ -317,6 +318,11 @@ local function hideBoard()
 	if not isVisible then return end
 	if SCAVENGER then playerGui:SetAttribute("ScavengerBoardOpen",false) end
 	isVisible = false
+	if tabBeforeLobbySettings then
+		switchTab(tabBeforeLobbySettings)
+		tabBeforeLobbySettings = nil
+		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(container) then GuiService.SelectedObject = nil end
+	end
 	container.Visible = false
 
 -- Permanently hide the TABtext ScreenGui the first time the StatBoard is opened
@@ -358,6 +364,10 @@ if SCAVENGER then script.Destroying:Connect(function() playerGui:SetAttribute("S
 -----------------------------------------
 -- Tab key: hold to show, release to hide (PC)
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if tabBeforeLobbySettings and (input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.Escape) then
+		hideBoard()
+		return
+	end
 	if input.KeyCode == Enum.KeyCode.Tab then
 		showBoard()
 	end
@@ -503,11 +513,21 @@ if SCAVENGER then
 	local confirmRound
 	local function resetLeave()
 		confirmUntil = 0
-		leaveButton.Text = "Return to lobby"
+		leaveButton.Text = tabBeforeLobbySettings and "Back to lobby" or "Return to lobby"
 	end
 	resetLeave()
 	container:GetPropertyChangedSignal("Visible"):Connect(resetLeave)
+	playerGui:GetAttributeChangedSignal("ScavengerSettingsRequested"):Connect(function()
+		if isVisible then return end
+		showBoard()
+		if not isVisible then return end
+		tabBeforeLobbySettings = activeTab
+		switchTab("Settings")
+		leaveButton.Text = "Back to lobby"
+		if UserInputService:GetLastInputType().Name:match("^Gamepad") then GuiService.SelectedObject = leaveButton end
+	end)
 	leaveButton.Activated:Connect(function()
+		if tabBeforeLobbySettings then hideBoard();return end
 		local id = round:GetAttribute("Round")
 		if player:GetAttribute("ScavengerStatus") == "Active" and (os.clock() >= confirmUntil or confirmRound ~= id) then
 			confirmRound = id
@@ -532,10 +552,15 @@ if settingsList then
 	-- Exposure Compensation toggle
 	local exposureRow = settingsList:FindFirstChild("ExposureCompRow")
 	if exposureRow then
+		if SCAVENGER then
+			local caption = exposureRow:FindFirstChildWhichIsA("TextLabel")
+			if caption then caption.Text = "EXPOSURE" end
+		end
 		local exposureBtn = exposureRow:FindFirstChild("ToggleButton")
 		if exposureBtn then
 			local exposureOn = false
-			exposureBtn.MouseButton1Click:Connect(function()
+			local toggleExposure = SCAVENGER and exposureBtn.Activated or exposureBtn.MouseButton1Click
+			toggleExposure:Connect(function()
 				exposureOn = not exposureOn
 				if exposureOn then
 					Lighting.ExposureCompensation = 1
@@ -554,7 +579,8 @@ if settingsList then
 
 	-- Render Fidelity cycle (FIXED: Property cannot be changed at runtime)
 	local fidelityRow = settingsList:FindFirstChild("RenderFidelityRow")
-	if fidelityRow then
+	if fidelityRow and SCAVENGER then fidelityRow.Visible = false end
+	if fidelityRow and not SCAVENGER then
 		local fidelityBtn = fidelityRow:FindFirstChild("ToggleButton")
 		if fidelityBtn then
 			local isPerformance = true
@@ -584,7 +610,8 @@ if settingsList then
 		local shadowsBtn = shadowsRow:FindFirstChild("ToggleButton")
 		if shadowsBtn then
 			local shadowsOn = true
-			shadowsBtn.MouseButton1Click:Connect(function()
+			local toggleShadows = SCAVENGER and shadowsBtn.Activated or shadowsBtn.MouseButton1Click
+			toggleShadows:Connect(function()
 				shadowsOn = not shadowsOn
 				if shadowsOn then
 					Lighting.GlobalShadows = true

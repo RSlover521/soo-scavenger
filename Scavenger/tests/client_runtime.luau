@@ -1,7 +1,7 @@
 -- Runs after runtime.luau in the same deterministic environment.
 -- Exercises actual client callbacks and authored sizes; does not render Roblox UI.
 do
-	local guiClasses={Frame=true,TextLabel=true,TextButton=true,ImageLabel=true,ScrollingFrame=true}
+	local guiClasses={Frame=true,TextLabel=true,TextButton=true,TextBox=true,ImageLabel=true,ScrollingFrame=true}
 	local originalIsA=methods.IsA
 	function methods:IsA(class) return (class=='GuiObject' and guiClasses[self.ClassName]) or (class=='GuiButton' and self.ClassName=='TextButton') or originalIsA(self,class) end
 	function methods:GetPropertyChangedSignal(name) self.signals[name]=self.signals[name] or signal();return self.signals[name] end
@@ -20,6 +20,7 @@ do
 		obj.AbsoluteSize={X=0,Y=0}
 		if class=='ScreenGui' then obj.AbsoluteSize={X=1280,Y=662} end
 		if class=='ScrollingFrame' then obj.CanvasPosition={X=0,Y=0} end
+		if class=='TextBox' then obj.ReleaseFocus=function()end end
 		if class=='ImageLabel' then obj.IsLoaded=false end
 		if class=='ImageLabel' then obj.ImageTransparency=0 end
 		return obj
@@ -30,9 +31,14 @@ do
 	enums.AutomaticSize={Y='Y'};enums.SortOrder={LayoutOrder='LayoutOrder'}
 	enums.TextYAlignment={Top='Top'};enums.ScaleType={Fit='Fit'}
 	enums.MouseBehavior={Default='Default',LockCenter='LockCenter'}
-	enums.KeyCode={V='V',J='J',Y='Y',Escape='Escape'}
+	enums.KeyCode={V='V',J='J',Y='Y',Escape='Escape',F2='F2',DPadLeft='DPadLeft',ButtonB='ButtonB'}
 	local input=object('UserInputService');input.InputBegan=signal();input.MouseBehavior='LockCenter';input.MouseIconEnabled=false
+	input.LastInputTypeChanged=signal()
+	local inputType='MouseMovement'
+	function input:GetLastInputType() return {Name=inputType} end
 	services.UserInputService=input;Run.RenderStepped=signal()
+	services.GuiService={ReducedMotionEnabled=true}
+	services.TweenService={}
 	services.TextService={GetTextSize=function(self,value,size,font,bounds)
 		return {X=bounds.X,Y=size*math.ceil(#value*size*0.5/bounds.X)}
 	end}
@@ -44,6 +50,8 @@ do
 	object('ModuleScript','MarketplaceUI',net);moduleValues.MarketplaceUI={Start=function() end}
 	object('ModuleScript','OnboardingUI',net);moduleValues.OnboardingUI={Start=function()return {Apply=function()end,Destroy=function()end}end}
 	object('ModuleScript','MissionUI',net);moduleValues.MissionUI={Start=function()return {Apply=function()end,Destroy=function()end}end}
+	object('ModuleScript','MapConfig',net);moduleValues.MapConfig={Enabled=true}
+	object('ModuleScript','LobbyController',net);moduleValues.LobbyController={Start=function()return {Apply=function()end,Destroy=function()end}end}
 	object('ModuleScript','ExtractionPresentation',net);moduleValues.ExtractionPresentation={Start=function()return {Apply=function()end,Destroy=function()end}end}
 	loadSource('Client.client.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
 	local hud=uiPlayer.PlayerGui.ScavengerHUD;local bag=hud.Inventory;local scroll=bag.Items
@@ -268,8 +276,15 @@ do
 	-- Execute the shared shop LocalScript in both modes, checking currency labels.
 	-- Exercise the actual marketplace module, including request identity and totals.
 	enums.KeyCode.N='N'
-	local marketModule=loadSource('MarketplaceUI.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
-	marketModule.Start()
+	local function uiEnvironment(module)
+		return {script=module,Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end,zero={X=0,Y=0}},Color3={fromRGB=env.Color3.fromRGB,new=function()return {0,0,0}end}}
+	end
+	for _,name in ipairs({'LobbyUI','MarketPresentation'}) do
+		local module=object('ModuleScript',name,net)
+		moduleValues[name]=loadSource(name..'.luau',uiEnvironment(module))
+	end
+	local marketModule=loadSource('MarketplaceUI.luau',uiEnvironment())
+	local marketController=marketModule.Start()
 	local marketGui=uiPlayer.PlayerGui.ScavengerMarketplace;local marketWindow=marketGui.Market
 	local marketEntries={
 		{Id='bandage',BuyPrice=750,SellPrice=300,Category='Medical',BuyMax=2,Owned=2,Stash=0,SaleTotals={300,600}},
@@ -343,14 +358,36 @@ do
 	check('partial ammo sale preview uses remaining-round payout',marketWindow.Transact.Text=='Sell 1\n120 Cash')
 	marketRows.Item_copper_Stash.Activated:Fire();marketWindow.Max.Activated:Fire()
 	check('Sell All selects owned quantity and preserves existing salvage price',marketWindow.Quantity.Text=='3' and marketWindow.Transact.Text=='Sell 3\n2700 Cash')
+	requests=#net.Action.Requests;marketWindow.Transact.Activated:Fire()
+	check('sale review names stash source and sends no transaction',#net.Action.Requests==requests and marketWindow.CancelQuote.Visible and marketWindow.Transact.Text=='Confirm 3\n2700 Cash' and string.find(marketWindow.Feedback.Text,'Stash',1,true))
+	marketWindow.CancelQuote.Activated:Fire()
+	check('canceling a quote preserves the selection and sends no transaction',#net.Action.Requests==requests and not marketWindow.CancelQuote.Visible and marketWindow.Transact.Text=='Sell 3\n2700 Cash')
+	marketWindow.Transact.Activated:Fire();marketEntries[4].SellPrice=1000;marketShow()
+	check('server snapshot invalidates a changed sale quote',not marketWindow.CancelQuote.Visible and marketWindow.Transact.Text=='Sell 3\n3000 Cash')
+	marketWindow.Transact.Activated:Fire();marketWindow.Transact.Activated:Fire()
+	local confirmed=net.Action.Requests[#net.Action.Requests][2]
+	check('confirmed sale uses exactly one existing server request with source and quantity',#net.Action.Requests==requests+1 and confirmed.Mode=='Sell' and confirmed.Source=='Stash' and confirmed.Quantity==3 and confirmed.Price==nil)
+	marketShow({ActionResult={Market={Sequence=confirmed.Sequence,Ok=true,Message='Sold 3.'}}})
 	marketWindow.Category.Activated:Fire()
 	check('category filtering removes other item categories',marketRows:FindFirstChild('Item_ammo_deagle_Backpack') and not marketRows:FindFirstChild('Item_copper_Stash'))
 	for _,view in ipairs({{X=1280,Y=662},{X=320,Y=510},{X=568,Y=262}}) do
 		marketGui.AbsoluteSize=view;marketGui:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 		check('market layout fits safe desktop/phone viewport '..view.X..'x'..view.Y,marketWindow.Size.X.Offset<=view.X-16 and marketWindow.Size.Y.Offset<=view.Y-12 and marketWindow.Size.Y.Offset+marketRows.Size.Y.Offset>=54 and marketWindow.Transact.Size.Y.Offset==44)
+		check('market reflows item cards for '..view.X..'x'..view.Y,marketRows.ItemLayout.FillDirectionMaxCells==(view.X>=800 and 2 or 1))
 	end
+	check('short market offers a compact entry to search and sort',marketWindow.SearchTools.Visible and not marketWindow.Search.Visible)
+	marketWindow.SearchTools.Activated:Fire()
+	check('short market can show search and sort without consuming the item list',marketWindow.Search.Visible and marketWindow.Sort.Visible and not marketWindow.Summary.Visible and marketWindow.Size.Y.Offset+marketRows.Size.Y.Offset>=54)
+	marketWindow.SearchTools.Activated:Fire()
 	marketWindow.Close.Activated:Fire()
 	check('closing marketplace restores HUD and modal state',not marketWindow.Visible and hud.Enabled and not uiPlayer.PlayerGui:GetAttribute('ScavengerMarketOpen'))
+	marketGui.AbsoluteSize={X=1280,Y=662};marketGui:GetPropertyChangedSignal('AbsoluteSize'):Fire()
+	check('lobby can open the NPC trader directly on its Sell tab',marketController.Open('Sell') and marketRows:FindFirstChild('Item_copper_Stash'))
+	marketWindow.Search.Text='cop';marketWindow.Search:GetPropertyChangedSignal('Text'):Fire()
+	check('trader search matches names and removes unrelated items',marketRows:FindFirstChild('Item_copper_Stash') and not marketRows:FindFirstChild('Item_bandage_Backpack'))
+	marketWindow.Search.Text='no result';marketWindow.Search:GetPropertyChangedSignal('Text'):Fire()
+	check('trader search explains an empty result',marketRows.Empty.Text=='No items match your search.')
+	marketWindow.Close.Activated:Fire()
 	enums.Font.Oswald='Oswald';enums.Font.SourceSans='SourceSans'
 	enums.TextXAlignment.Right='Right';enums.ZIndexBehavior={Sibling='Sibling'}
 	enums.ScaleType={Fit='Fit'};enums.HorizontalAlignment={Center='Center'}
@@ -432,5 +469,72 @@ do
 	check('short landscape keeps existing controls on screen beside boss bar',hud.Summary.Position.Y.Offset==12 and hud.Notice.Position.Y.Offset==122)
 	uiPlayer.PlayerGui:SetAttribute('ScavengerBossVisible',false)
 	check('boss UI exit restores existing landscape notice position',hud.Notice.Position.Y.Offset==12)
+	do
+		enums.ScreenInsets={CoreUISafeInsets='CoreUISafeInsets'}
+		enums.FillDirection={Horizontal='Horizontal',Vertical='Vertical'}
+		enums.ScrollingDirection={X='X',Y='Y'}
+		for _,name in ipairs({'LobbyRegistry','LobbyPages'}) do
+			moduleValues[name]=loadSource(name..'.luau',uiEnvironment(object('ModuleScript',name,net)))
+		end
+		local registry=moduleValues.LobbyRegistry
+		local lobbyModule=loadSource('LobbyController.luau',uiEnvironment(net.LobbyController))
+		local events,requestsSent={},{}
+		uiPlayer.DisplayName='Test Scavenger'
+		local lobby=lobbyModule.Start({
+			Player=uiPlayer, Items=C.Items, ShowDeferred=true, HasMap=true,
+			Open={Sell=function()uiPlayer.PlayerGui:SetAttribute('ScavengerMarketOpen',true);return true end},
+			Request=function(...)table.insert(requestsSent,{...})end,
+			Track=function(...)table.insert(events,{...})end,
+		})
+		local lobbyGui=uiPlayer.PlayerGui.ScavengerLobby
+		local root=lobbyGui.Lobby;local shell=root.Shell;local page=shell.Page.Content
+		check('lobby opens to Overview with loading state and unavailable Cash',root.Visible and page.PageHeader.Heading.Text=='Overview' and page.Connection and shell.Header.Cash.Text=='Cash loading')
+		now+=9;Run.RenderStepped:Fire()
+		check('lobby enables retry when the initial update is delayed',page.Connection.Heading.Text=='Connection delayed' and page.Connection.Refresh.Active)
+		page.Connection.Refresh.Activated:Fire()
+		check('lobby retry requests an authoritative snapshot',requestsSent[1][1]=='Sync')
+		local snapshot=uiData({Status='Waiting',Queued=false,OwnedWeapons={'Deagle'},ScavengerCash=1234,Missions={Entries={{Completed=true,Claimed=false}}}})
+		lobby.Apply(snapshot)
+		check('dashboard shows actual snapshot Cash, equipment and reward count',shell.Header.Cash.Text=='1234 Cash' and page.OverviewColumns.EquipmentColumn.Loadout.Description.Text=='Deagle' and string.find(page.OverviewColumns.ActivityColumn.MissionSummary.Description.Text,'1 reward',1,true))
+		local destinations=shell.Navigation.Destinations
+		for _,group in ipairs(registry.Groups) do
+			destinations[group[1]].Activated:Fire()
+			check('lobby can navigate to '..group[2],page.PageHeader.Heading.Text==group[2])
+		end
+		destinations.Commerce.Activated:Fire()
+		page.PlayerMarket.PlayerMarket.Activated:Fire()
+		check('deferred player marketplace has an inert destination distinct from the NPC shop',page.Availability.Heading.Text=='Deferred' and not page.Availability.Unavailable.Active and #requestsSent==1)
+		page.PageHeader.Back.Activated:Fire()
+		page.SupplyTrader.Sell.Activated:Fire()
+		check('lobby yields ownership to the existing NPC trader',not root.Visible and not uiPlayer.PlayerGui:GetAttribute('ScavengerLobbyOpen'))
+		uiPlayer.PlayerGui:SetAttribute('ScavengerMarketOpen',false)
+		now+=0.4;Run.RenderStepped:Fire()
+		check('closing the NPC trader returns to the originating page',root.Visible and page.SupplyTrader)
+		destinations.Deployment.Activated:Fire()
+		page.School.Queue.Activated:Fire()
+		check('deployment requires a confirmation and sends nothing on preview',root.DialogBackdrop.Visible and #requestsSent==1)
+		root.DialogBackdrop.Dialog.Confirmation.Cancel.Activated:Fire()
+		check('canceling deployment closes the dialog without sending',not root.DialogBackdrop.Visible and #requestsSent==1)
+		page.School.Queue.Activated:Fire()
+		root.DialogBackdrop.Dialog.Confirmation.Confirm.Activated:Fire()
+		check('confirmed deployment sends existing boolean queue request',#requestsSent==2 and requestsSent[2][1]=='Queue' and requestsSent[2][2]==true and not page.School.Queue.Active)
+		snapshot.Queued=true;lobby.Apply(snapshot)
+		check('queued snapshot updates both lobby feedback and deployment control',page.School.Queue.Text=='Leave queue' and shell.Notification.Visible)
+		local deployed=table.clone(snapshot);deployed.Status='Active';lobby.Apply(deployed)
+		check('lobby releases screen and controls for an active round',not root.Visible and not lobbyGui.OpenLobby.Visible and not uiPlayer.PlayerGui:GetAttribute('ScavengerLobbyOpen'))
+		snapshot.Status='Waiting';snapshot.Queued=false;lobby.Apply(snapshot)
+		check('returning from a round resets to Overview',root.Visible and page.PageHeader.Heading.Text=='Overview')
+		lobbyGui.AbsoluteSize={X=320,Y=510};lobbyGui:GetPropertyChangedSignal('AbsoluteSize'):Fire()
+		check('portrait keeps a persistent Pages button and a scrollable page',shell.Header.Pages.Visible and shell.Page.Visible and not shell.Navigation.Visible)
+		inputType='Gamepad1';input.LastInputTypeChanged:Fire()
+		check('controller focuses the compact Pages button',services.GuiService.SelectedObject==shell.Header.Pages)
+		shell.Header.Pages.Activated:Fire()
+		check('compact navigation shows the active group while leaving full-height scrolling space',shell.Navigation.Visible and not shell.Page.Visible and services.GuiService.SelectedObject==destinations.Dashboard)
+		destinations.Social.Activated:Fire()
+		check('compact navigation selects Social and restores page focus',shell.Page.Visible and page.PageHeader.Heading.Text=='Social' and services.GuiService.SelectedObject==shell.Header.Pages)
+		check('deferred flag only hides deferred routes',not registry.Visible('PlayerMarket',false) and registry.Visible('Party',false) and registry.Visible('Commerce',false))
+		check('analytics seam receives allowlisted route context with no user identifiers',events[1][1]=='profile_snapshot_delayed' and events[1][2]=='Dashboard' and #events[1]==2)
+		lobby.Destroy()
+	end
 	methods.IsA=originalIsA
 end

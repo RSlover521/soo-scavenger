@@ -258,6 +258,14 @@ local function defaultFeedback()
 	return "Scavenger weapons stay owned across rounds and rejoins."
 end
 
+local blockers={"ScavengerLobbyOpen","ScavengerInventoryOpen","ScavengerMissionsOpen","ScavengerHelpOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerBoardOpen","ScavengerResultsOpen"}
+local function shopBlocked()
+	for _,attribute in ipairs(blockers) do
+		if player.PlayerGui:GetAttribute(attribute) then return true end
+	end
+	return false
+end
+
 if SCAVENGER then
 	BG_COLOR=Color3.fromRGB(20,29,32);CARD_COLOR=Color3.fromRGB(29,42,45);ACCENT_COLOR=Color3.fromRGB(43,64,63)
 	TEXT_COLOR=Color3.fromRGB(236,240,224);PRICE_COLOR=Color3.fromRGB(255,196,94);OWNED_COLOR=Color3.fromRGB(124,231,175);CANT_AFFORD_COLOR=Color3.fromRGB(60,72,74)
@@ -279,12 +287,8 @@ if SCAVENGER then
 	toggleButton.BackgroundTransparency=0;toggleButton.BackgroundColor3=ACCENT_COLOR;toggleButton.Font=Enum.Font.GothamBold;toggleButton.TextScaled=false;toggleButton.TextSize=14;toggleButton.TextStrokeTransparency=1;toggleCorner.CornerRadius=UDim.new(0,6)
 	-- Cash is already visible in the Scavenger summary and in the shop header.
 	coinsCounter.Visible=false
-	local blockers={"ScavengerInventoryOpen","ScavengerMissionsOpen","ScavengerHelpOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerBoardOpen","ScavengerResultsOpen"}
 	local function updateToggle()
-		for _,attribute in ipairs(blockers) do
-			if player.PlayerGui:GetAttribute(attribute) then toggleButton.Visible=false;return end
-		end
-		toggleButton.Visible=true
+		toggleButton.Visible=not shopBlocked()
 	end
 	for _,attribute in ipairs(blockers) do player.PlayerGui:GetAttributeChangedSignal(attribute):Connect(updateToggle) end
 	updateToggle()
@@ -479,7 +483,7 @@ local mouseUnlockConnection = nil
 local hiddenGuis = {}
 
 local function setShopVisible(visible)
-	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (not toggleButton.Visible or not toggleGui.Enabled))) then return end
+	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (shopBlocked() or not toggleGui.Enabled))) then return end
 	if SCAVENGER and shopFrame.Visible==visible then return end
 	shopFrame.Visible = visible
 	local playerGui = player:FindFirstChild("PlayerGui")
@@ -565,6 +569,9 @@ updateShopRemote.OnClientEvent:Connect(function(coins, owned,result)
 end)
 
 if SCAVENGER then
+	player.PlayerGui:GetAttributeChangedSignal("ScavengerWeaponShopRequested"):Connect(function()
+		setShopVisible(true)
+	end)
 	player:GetAttributeChangedSignal("ScavengerDataReady"):Connect(function()
 		updateBuyButtons();if not pendingPurchase and os.clock()>=feedbackUntil then shopFeedback.Text=defaultFeedback() end
 	end)
@@ -591,6 +598,10 @@ end)
 
 -- B key to toggle shop
 UserInputService.InputBegan:Connect(function(input, processed)
+	if SCAVENGER and shopFrame.Visible and (input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.Escape) then
+		setShopVisible(false)
+		return
+	end
 	if processed then return end
 	if input.KeyCode == Enum.KeyCode.B then
 		setShopVisible(not shopFrame.Visible)
