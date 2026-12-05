@@ -7,9 +7,10 @@ local LocalPlayer = Players.LocalPlayer
 local UIS = game:GetService("UserInputService")
 
 -- 🛠️ QUICK CONFIGURATION
+local UI = RS:GetAttribute("GameMode") == "Scavenger" and require(RS:WaitForChild("Scavenger"):WaitForChild("UI"))
 local MAX_SLOTS = 4 -- How many visible item slots you want on the mobile screen
-local ACTIVE_COLOR = Color3.fromRGB(138, 138, 138)  -- Blue highlight when holding an item
-local INACTIVE_COLOR = Color3.fromRGB(35, 35, 35) -- Dark gray background for empty/stored slots
+local ACTIVE_COLOR = UI and UI.Color.Selected or Color3.fromRGB(138, 138, 138)  -- Blue highlight when holding an item
+local INACTIVE_COLOR = UI and UI.Color.Surface or Color3.fromRGB(35, 35, 35) -- Dark gray background for empty/stored slots
 
 -- This table survives death and remembers exactly which slot each item name belongs to!
 local savedSlotLayout = {}
@@ -83,9 +84,10 @@ for i = 1, MAX_SLOTS do
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 0) -- 10% rounded corners based on scale (change to 0,0 if you want perfectly sharp boxes)
 	corner.Parent = button
+	if UI then UI.type(button,"mono",13);corner.CornerRadius=UDim.new(0,UI.Radius.Sharp);UI.focus(button) end
 
 	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.fromRGB(255, 255, 255)
+	stroke.Color = UI and UI.Color.Line or Color3.fromRGB(255, 255, 255)
 	stroke.Transparency = 0.8
 	stroke.Thickness = 1.5
 	stroke.Parent = button

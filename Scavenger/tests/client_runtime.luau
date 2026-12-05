@@ -15,8 +15,9 @@ do
 	dimensionMeta.__add=function(a,b)return dimension(a.X.Scale+b.X.Scale,a.X.Offset+b.X.Offset,a.Y.Scale+b.Y.Scale,a.Y.Offset+b.Y.Offset) end
 	local udim2={new=dimension,fromOffset=function(x,y)return dimension(0,x,0,y)end,fromScale=function(x,y)return dimension(x,0,y,0)end}
 	local function clientObject(class)
-		local obj=object(class);obj.Activated=signal();obj.MouseButton1Click=signal();obj.Visible=true;obj.Enabled=true
-		for _,event in ipairs({'MouseEnter','MouseLeave','MouseButton1Down','MouseButton1Up','SelectionGained','SelectionLost'}) do obj[event]=signal() end
+		local obj=object(class);obj.Activated=signal();obj.MouseButton1Click=signal();obj.Active=true
+		for _,name in ipairs({"MouseEnter","MouseLeave","SelectionGained","SelectionLost","InputBegan","MouseButton1Down","MouseButton1Up"}) do obj[name]=signal() end
+		obj.Visible=true;obj.Enabled=true
 		obj.AbsoluteSize={X=0,Y=0}
 		if class=='ScreenGui' then obj.AbsoluteSize={X=1280,Y=662} end
 		if class=='ScrollingFrame' then obj.CanvasPosition={X=0,Y=0} end
@@ -27,23 +28,38 @@ do
 	local enums=env.Enum
 	enums.ApplyStrokeMode={Border='Border'}
 	enums.Font={GothamMedium='Medium',GothamBold='Bold'};enums.TextXAlignment={Left='Left',Center='Center'}
-	enums.AutomaticSize={Y='Y'};enums.SortOrder={LayoutOrder='LayoutOrder'}
+	enums.AutomaticSize={Y='Y',None='None'};enums.ApplyStrokeMode={Border='Border'};enums.TextTruncate={AtEnd='AtEnd'};enums.SortOrder={LayoutOrder='LayoutOrder'}
 	enums.TextYAlignment={Top='Top'};enums.ScaleType={Fit='Fit'}
 	enums.MouseBehavior={Default='Default',LockCenter='LockCenter'}
-	enums.KeyCode={V='V',J='J',Y='Y',Escape='Escape'}
+	enums.KeyCode={V='V',J='J',Y='Y',Escape='Escape',ButtonB='ButtonB',DPadLeft='DPadLeft'}
 	local input=object('UserInputService');input.InputBegan=signal();input.MouseBehavior='LockCenter';input.MouseIconEnabled=false
+	function input:GetLastInputType() return self.LastInput or "Keyboard" end
 	services.UserInputService=input;Run.RenderStepped=signal()
+	services.GuiService={ReducedMotionEnabled=true}
+	env.UDim2=udim2
+	env.UDim={new=function(s,o)return {Scale=s,Offset=o}end}
+	env.TweenInfo={new=function()return {}end}
+	env.Enum.EasingStyle={Quad="Quad"};env.Enum.EasingDirection={Out="Out"}
+	local clientEnvironment={Instance={new=clientObject},UDim2=udim2,UDim=env.UDim,Vector2={new=function(x,y)return {X=x,Y=y}end}}
+	object('ModuleScript','UI',net)
+	moduleValues.UI=loadSource('UI.luau',clientEnvironment)
+	object('ModuleScript','StagingUI',net)
+	moduleValues.StagingUI=loadSource('StagingUI.luau',{
+		script={Parent=net}, Vector2=clientEnvironment.Vector2, NumberSequence={new=function(value)return value end},
+		NumberSequenceKeypoint={new=function(...)return {...}end},CFrame={lookAt=function()return cf()end},
+	})
+	object('ModuleScript','WorldUI',net);moduleValues.WorldUI={start=function() end}
 	services.TextService={GetTextSize=function(self,value,size,font,bounds)
 		return {X=bounds.X,Y=size*math.ceil(#value*size*0.5/bounds.X)}
 	end}
 	workspace.CurrentCamera=object('Camera');workspace.CurrentCamera.ViewportSize={X=1280,Y=720}
-	local uiPlayer=player();Players.LocalPlayer=uiPlayer;object('PlayerGui','PlayerGui',uiPlayer)
+	local uiPlayer=player();uiPlayer.DisplayName='Test operator';Players.LocalPlayer=uiPlayer;object('PlayerGui','PlayerGui',uiPlayer)
 	net.Update.OnClientEvent=signal();net.Action.Requests={}
 	-- Existing inventory tests isolate the separately exercised boss overlay.
 	object('ModuleScript','BossHUD',net);moduleValues.BossHUD={Start=function() end}
 	object('ModuleScript','MarketplaceUI',net);moduleValues.MarketplaceUI={Start=function() end}
-	object('ModuleScript','OnboardingUI',net);moduleValues.OnboardingUI={Start=function()return {Apply=function()end,Destroy=function()end}end}
-	object('ModuleScript','MissionUI',net);moduleValues.MissionUI={Start=function()return {Apply=function()end,Destroy=function()end}end}
+	object('ModuleScript','MissionUI',net);moduleValues.MissionUI={Start=function()return {Apply=function()end,Destroy=function()end,Open=function()end}end}
+	object('ModuleScript','OnboardingUI',net);moduleValues.OnboardingUI={Start=function()return {Apply=function()end,Destroy=function()end,Open=function()end}end}
 	object('ModuleScript','ExtractionPresentation',net);moduleValues.ExtractionPresentation={Start=function()return {Apply=function()end,Destroy=function()end}end}
 	loadSource('Client.client.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
 	local hud=uiPlayer.PlayerGui.ScavengerHUD;local bag=hud.Inventory;local scroll=bag.Items
@@ -68,14 +84,14 @@ do
 	bag.Close.Activated:Fire()
 	do
 		show(uiData({Status='Waiting',Queued=false}));Run.RenderStepped:Fire()
-		local join=hud.Summary.DeploymentQueue
+		local join=hud.Staging.Deployment.Queue
 		join.Activated:Fire()
 		local command=net.Action.Requests[#net.Action.Requests]
 		check('visible lobby button queues on touch or click',join.Visible and join.Text=='Join next round' and join.Size.Y.Offset>=44 and command[1]=='Queue' and command[2]==true)
 		show(uiData({Status='Waiting',Queued=true}));Run.RenderStepped:Fire();join.Activated:Fire()
 		check('queued lobby button can cancel before deployment',net.Action.Requests[#net.Action.Requests][2]==false)
 		show(uiData());Run.RenderStepped:Fire()
-		check('active players have no lobby queue toggle',not join.Visible)
+		check('active players have no lobby queue toggle',not hud.Staging.Visible)
 	end
 	show(uiData());hud.Summary.OpenBag.Activated:Fire();Run.RenderStepped:Fire()
 	check('client active countdown runs while battlefield is occupied',hud.Summary.Timer.Text=='Round · 1:00')
@@ -174,6 +190,7 @@ do
 		check('extraction progress resets on cancellation or '..status,not hud.Summary.ExtractionProgress.Visible and hud.Summary.ExtractionProgress.Fill.Size.X.Scale==0)
 	end
 	-- Presentation metadata must cover the existing catalog without changing remotes.
+	hud.Summary.OpenBag.Activated:Fire()
 	local catalog={};local stash={}
 	for id,def in pairs(C.Items) do
 		table.insert(catalog,{Id=id,InstanceId='art:'..id,Name=def.Name,Value=def.Value})
@@ -186,24 +203,33 @@ do
 	for i,item in ipairs(catalog) do
 		local carriedRow=rows[i];local stashRow=rows[i+#catalog];local def=C.Items[item.Id]
 		local art=carriedRow.Content.Header.Icon:FindFirstChild('Artwork')
-		local rarity=carriedRow.Content.Header.Details:FindFirstChild('Rarity')
-		correct=correct and carriedRow.Content.Description.Text==def.Description and stashRow.Content.Description.Text==def.Description and
+		carriedRow.Inspect.Activated:Fire()
+		local carriedDescription=bag.Inspection.Details.Description.Text
+		bag.Inspection.Back.Activated:Fire()
+		stashRow.Inspect.Activated:Fire()
+		local stashDescription=bag.Inspection.Details.Description.Text
+		bag.Inspection.Back.Activated:Fire()
+		correct=correct and carriedDescription==def.Description and stashDescription==def.Description and
 			carriedRow.Content.Header.Details:FindFirstChild('Name').Text==def.Name and stashRow.Content.Header.Details:FindFirstChild('Name').Text==def.Name..' ×2' and
 			carriedRow.Content.Header.Details.Value.Text==def.Value..' Cash sell value' and stashRow.Content.Header.Details.Value.Text==(def.Value*2)..' Cash sell value' and
-			carriedRow.Content.Header.Icon.Image==C.ItemPresentation.PlaceholderImage and (def.Image=='' and not art or art and art.Image==def.Image) and
-			(def.Rarity==nil and not rarity or rarity and rarity.Text==def.Rarity)
+			carriedRow.Content.Header.Icon.Image==C.ItemPresentation.PlaceholderImage and (def.Image=='' and not art or art and art.Image==def.Image)
 	end
 	check('all catalog items show shared metadata placeholder quantity and existing prices in carried and stash rows',#catalog==13 and correct)
 	show(uiData({Count=0,Container={Id='art:chest',Name='Art chest',Items=catalog},OpenLoot=true}))
 	rows={};for _,child in ipairs(scroll:GetChildren()) do if child.Name=='Item' then table.insert(rows,child) end end
 	correct=#rows==#catalog
-	for i,item in ipairs(catalog) do correct=correct and rows[i].Content.Description.Text==C.Items[item.Id].Description and rows[i].Action.Text=='Take' end
+	for i,item in ipairs(catalog) do
+		rows[i].Inspect.Activated:Fire()
+		correct=correct and bag.Inspection.Details.Description.Text==C.Items[item.Id].Description and rows[i].Action.Text=='Take'
+		bag.Inspection.Back.Activated:Fire()
+	end
 	check('all catalog chest rows use the same metadata and preserve Take controls',correct)
 	bag.BackpackTab.Activated:Fire()
 	local unknown={Id='unlisted',InstanceId='art:unknown',Name='Recovered Part',Value=77}
 	show(uiData({Backpack={unknown},Secured={{Id='unlisted',Count=3}}}))
 	rows={};for _,child in ipairs(scroll:GetChildren()) do if child.Name=='Item' then table.insert(rows,child) end end
-	check('unknown metadata retains snapshot name price action and generic description',rows[1].Content.Header.Details:FindFirstChild('Name').Text=='Recovered Part' and rows[1].Content.Header.Details.Value.Text=='77 Cash sell value' and rows[1].Content.Description.Text=='Recovered salvage. Someone might find a use for it.' and rows[1].Action.Text=='Drop')
+	rows[1].Inspect.Activated:Fire()
+	check('unknown metadata retains snapshot name price action and generic description',rows[1].Content.Header.Details:FindFirstChild('Name').Text=='Recovered Part' and rows[1].Content.Header.Details.Value.Text=='77 Cash sell value' and bag.Inspection.Details.Description.Text=='Recovered salvage. Someone might find a use for it.' and rows[1].Action.Text=='Drop')
 	check('unknown stash metadata keeps quantity and honest unavailable price without crashing',rows[2].Content.Header.Details:FindFirstChild('Name').Text=='unlisted ×3' and rows[2].Content.Header.Details.Value.Text=='Sell value unavailable')
 	check('unknown item row uses neutral gray fallback',sameColor(rows[1].BackgroundColor3,rarity.GetStyle(nil).Background))
 	do
@@ -226,10 +252,13 @@ do
 		local unchanged=true;for _,child in ipairs(scroll:GetChildren()) do if child:IsA('GuiObject') then unchanged=unchanged and child.BackgroundTransparency==1 and not child:FindFirstChild('RarityBorder') end end
 		check('empty inventory keeps original transparent empty-state appearance',unchanged and not scroll:FindFirstChild('Item'))
 	end
+	bag.Inspection.Back.Activated:Fire()
 	local savedName,savedDescription,savedImage,savedRarity=C.Items.copper.Name,C.Items.copper.Description,C.Items.copper.Image,C.Items.copper.Rarity
 	C.Items.copper.Name=' ';C.Items.copper.Description=false;C.Items.copper.Image=42
 	show(uiData({Backpack={carried[1]}}))
-	check('partial or malformed presentation metadata uses snapshot name description and placeholder',scroll.Item.Content.Header.Details:FindFirstChild('Name').Text=='Copper Wire' and scroll.Item.Content.Description.Text=='Recovered salvage. Someone might find a use for it.' and not scroll.Item.Content.Header.Icon:FindFirstChild('Artwork'))
+	scroll.Item.Inspect.Activated:Fire()
+	check('partial or malformed presentation metadata uses snapshot name description and placeholder',scroll.Item.Content.Header.Details:FindFirstChild('Name').Text=='Copper Wire' and bag.Inspection.Details.Description.Text=='Recovered salvage. Someone might find a use for it.' and not scroll.Item.Content.Header.Icon:FindFirstChild('Artwork'))
+	bag.Inspection.Back.Activated:Fire()
 	C.Items.copper.Description=string.rep('Recovered components awaiting a better home. ',30)
 	C.Items.copper.Name=string.rep('Long display name ',10)
 	C.Items.copper.Rarity='Display-only tier'
@@ -237,22 +266,24 @@ do
 	C.Items.copper.Image='rbxassetid://82518679346688'
 	show(uiData({Backpack={carried[1]}}))
 	local itemRow=scroll.Item;local icon=itemRow.Content.Header.Icon;local art=icon.Artwork
-	local longDescription=itemRow.Content.Description
-	longDescription.AbsoluteSize={X=238,Y=166};Run.RenderStepped:Fire()
-	check('long description requests measured full height beyond the original parent bounds',longDescription.Size.Y.Offset==math.ceil(services.TextService:GetTextSize(longDescription.Text,13,'Medium',{X=238,Y=1000000}).Y)+2 and longDescription.Size.Y.Offset>166)
+	itemRow.Inspect.Activated:Fire()
+	local longDescription=bag.Inspection.Details.Description
+	check('inventory inspection exposes the full wrapped description in a scrolling region',bag.Inspection.Visible and longDescription.Text==C.Items.copper.Description and longDescription.AutomaticSize=='Y')
+	bag.Inspection.Back.Activated:Fire()
 	check('valid per-item image keeps placeholder while remaining drawable for loading',art.Image==C.Items.copper.Image and icon.ImageTransparency==0 and art.ImageTransparency==0 and art.ScaleType=='Fit')
-	art.IsLoaded=true;Run.RenderStepped:Fire()
+	art.IsLoaded=true;now+=.21;Run.RenderStepped:Fire()
 	check('loaded artwork replaces the placeholder without obscuring transparent art',icon.ImageTransparency==1 and art.ImageTransparency==0)
-	art.IsLoaded=false;Run.RenderStepped:Fire()
-	check('failed or unloaded artwork restores the consistent placeholder',icon.ImageTransparency==0 and art.ImageTransparency==0)
-	check('optional rarity renders only from centralized metadata',itemRow.Content.Header.Details.Rarity.Text=='Display-only tier')
+	art.IsLoaded=false;show(uiData({Backpack={carried[1]}}))
+	itemRow=scroll.Item
+	check('a fresh unloaded artwork instance uses the placeholder',itemRow.Content.Header.Icon.ImageTransparency==0)
+	itemRow.Inspect.Activated:Fire()
+	check('optional rarity renders only from centralized metadata',string.find(bag.Inspection.Details.Stats.Text,'Display-only tier',1,true))
+	bag.Inspection.Back.Activated:Fire()
 	for _,view in ipairs({{X=1280,Y=662},{X=320,Y=510},{X=568,Y=262}}) do
 		hud.AbsoluteSize=view;hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
-		local description=itemRow.Content.Description;local name=itemRow.Content.Header.Details:FindFirstChild('Name')
-		check('long item text has growing wrapped rows with reachable controls at '..view.X..'x'..view.Y,
-			itemRow.AutomaticSize=='Y' and itemRow.Content.AutomaticSize=='Y' and itemRow.Content.Header.AutomaticSize=='Y' and
-			description.TextWrapped and description.TextSize==13 and description.Size.X.Scale==1 and description.Size.X.Offset==0 and description.Size.Y.Offset>166 and
-			name.TextWrapped and itemRow.Action.Size.Y.Offset==44 and itemRow.Action.Position.Y.Offset==8 and
+		local name=itemRow.Content.Header.Details:FindFirstChild('Name')
+		check('inventory keeps slot actions reachable at '..view.X..'x'..view.Y,
+			itemRow.Size.Y.Offset==80 and name.TextWrapped and itemRow.Action.Size.Y.Offset==44 and itemRow.Action.Position.Y.Offset==18 and
 			bag.Size.X.Offset<=view.X-24 and bag.Size.Y.Offset<=view.Y-12 and bag.Size.Y.Offset+scroll.Size.Y.Offset>=72)
 	end
 	for _,badImage in ipairs({'rbxassetid://0','rbxassetid://ASSET_ID','https://example.invalid/icon.png',' '}) do
@@ -427,10 +458,61 @@ do
 	RS:SetAttribute('GameMode','Scavenger')
 	hud.AbsoluteSize={X=320,Y=510};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 	uiPlayer.PlayerGui:SetAttribute('ScavengerBossVisible',true)
-	check('portrait boss bar reserves space above existing summary and notice',hud.Summary.Position.Y.Offset==122 and hud.Notice.Position.Y.Offset==358)
+	check('portrait boss bar reserves space above existing summary and notice',hud.Summary.Position.Y.Offset==122 and hud.Notice.Position.Y.Offset==356)
 	hud.AbsoluteSize={X=568,Y=262};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 	check('short landscape keeps existing controls on screen beside boss bar',hud.Summary.Position.Y.Offset==12 and hud.Notice.Position.Y.Offset==122)
 	uiPlayer.PlayerGui:SetAttribute('ScavengerBossVisible',false)
 	check('boss UI exit restores existing landscape notice position',hud.Notice.Position.Y.Offset==12)
+	hud.Enabled=true;uiPlayer.PlayerGui:SetAttribute('ScavengerBossVisible',false)
+	show(uiData({Phase='Intermission',Deadline=now+15,Status='Survived'}));Run.RenderStepped:Fire()
+	check('intermission shows the real countdown and authoritative cash in staging',hud.Staging.Visible and hud.Staging.Deployment.Countdown.Text=='00:15' and string.find(hud.Staging.Deployment.Balance.Text,'50000',1,true))
+	for _,view in ipairs({{X=1280,Y=662},{X=320,Y=510},{X=568,Y=262}}) do
+		hud.AbsoluteSize=view;hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
+		local stage=hud.Staging;local settings=stage.Navigation.Settings
+		check('staging controls fit the safe viewport at '..view.X..'x'..view.Y,
+			settings.Position.X.Offset+settings.Size.X.Offset<=view.X and settings.Size.Y.Offset==44 and
+			stage.Deployment.Position.Y.Offset+stage.Deployment.Size.Y.Offset<=view.Y+stage.Navigation.Position.Y.Offset)
+	end
+	local calls=#net.Action.Requests
+	hud.Staging.Navigation.Map.Activated:Fire()
+	check('staging map navigation only requests the local map',uiPlayer.PlayerGui:GetAttribute('ScavengerMapRequested')==1 and #net.Action.Requests==calls)
+	Run.RenderStepped:Fire()
+	hud.Staging.Navigation.Pack.Activated:Fire()
+	check('staging inventory entry opens the real backpack',bag.Visible and not hud.Staging.Visible)
+	bag.Close.Activated:Fire()
+	show(uiData());Run.RenderStepped:Fire()
+	check('active snapshot releases staging and shows the live field HUD',not hud.Staging.Visible and hud.Summary.Visible)
+	-- Prompt presentation uses Roblox's hold methods and owns no gameplay requests.
+	local promptService={PromptShown=signal(),PromptHidden=signal()}
+	services.ProximityPromptService=promptService
+	enums.ProximityPromptStyle={Custom='Custom',Default='Default'}
+	enums.ProximityPromptInputType={Touch='Touch',Gamepad='Gamepad'}
+	enums.UserInputType={Touch='Touch',MouseButton1='MouseButton1'}
+	input.InputEnded=signal()
+	workspace.DescendantRemoving=signal()
+	local worldGui=clientObject('ScreenGui');worldGui.Parent=uiPlayer.PlayerGui
+	local interaction=object('ProximityPrompt','UISpec',map.Trader)
+	interaction.Style='Default';interaction.ActionText='Open marketplace';interaction.ObjectText='Supplies'
+	interaction.MaxActivationDistance=10;interaction.HoldDuration=.5;interaction.PromptButtonHoldEnded=signal()
+	for _, object in ipairs(map:GetDescendants()) do
+		if object:IsA('GuiObject') and object.BackgroundTransparency==nil then object.BackgroundTransparency=1 end
+	end
+	function interaction:InputHoldBegin() self.Holding=true end
+	function interaction:InputHoldEnd() self.Holding=false end
+	loadSource('WorldUI.luau',{script={Parent=net},Vector3=env.Vector3,UDim2=udim2}).start(worldGui)
+	promptService.PromptShown:Fire(interaction,'Touch')
+	local promptGui=uiPlayer.PlayerGui.ScavengerInteraction
+	local finger={UserInputType='Touch'}
+	promptGui.Prompt.Input.InputBegan:Fire(finger)
+	check('world prompt draws real action text and starts the native hold on touch',interaction.Style=='Custom' and promptGui.Prompt.Action.Text=='Open marketplace' and interaction.Holding)
+	uiPlayer.PlayerGui:SetAttribute('ScavengerMapOpen',true)
+	check('world prompt hides behind the map modal',not promptGui.Enabled)
+	uiPlayer.PlayerGui:SetAttribute('ScavengerMapOpen',false)
+	input.InputEnded:Fire(finger)
+	check('ending touch releases the native prompt hold',not interaction.Holding)
+	promptService.PromptHidden:Fire(interaction)
+	worldGui:Destroy()
+	check('destroying the world presentation cleans prompt UI and restores the style',not uiPlayer.PlayerGui:FindFirstChild('ScavengerInteraction') and interaction.Style=='Default')
+	interaction:Destroy()
 	methods.IsA=originalIsA
 end

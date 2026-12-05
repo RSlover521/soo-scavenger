@@ -3,51 +3,48 @@ if RS:GetAttribute("GameMode")~="Scavenger" then return end
 local Players=game:GetService("Players")
 local UIS=game:GetService("UserInputService")
 local Run=game:GetService("RunService")
-local Text=game:GetService("TextService")
+local GS=game:GetService("GuiService")
 local player=Players.LocalPlayer
 local net=RS:WaitForChild("Scavenger")
 local C=require(net.Config)
 local rarityPresentation=require(net:WaitForChild("RarityPresentation"))
+local UI=require(net:WaitForChild("UI"))
+local pg=player:WaitForChild("PlayerGui")
 local extraction=require(net:WaitForChild("ExtractionPresentation")).Start()
 local currency=C.Economy.CurrencyName
 local gui=Instance.new("ScreenGui");gui.Name="ScavengerHUD";gui.ResetOnSpawn=false;gui.DisplayOrder=15;gui.Parent=player:WaitForChild("PlayerGui")
-local marketRequest=0
+local function signalPage(attribute)
+	pg:SetAttribute(attribute,(pg:GetAttribute(attribute) or 0)+1)
+end
 local onboarding=require(net:WaitForChild("OnboardingUI")).Start({Gui=gui,
 	Request=function(mode)net.Action:FireServer("Tutorial",mode)end,
-	OpenMarket=function()marketRequest+=1;player.PlayerGui:SetAttribute("ScavengerMarketRequested",marketRequest)end})
-local bg=Color3.fromRGB(20,29,32);local text=Color3.fromRGB(236,240,224);local amber=Color3.fromRGB(255,196,94);local green=Color3.fromRGB(124,231,175)
-local muted=Color3.fromRGB(153,174,177);local red=Color3.fromRGB(255,151,140)
-local function label(parent,name,pos,size,value,color)
-	local t=Instance.new("TextLabel");t.Name=name;t.Position=pos;t.Size=size;t.BackgroundTransparency=1;t.Text=value;t.TextColor3=color or text;t.TextSize=15;t.Font=Enum.Font.GothamMedium;t.TextWrapped=true;t.TextXAlignment=Enum.TextXAlignment.Left;t.Parent=parent;return t
-end
+	OpenMarket=function()signalPage("ScavengerMarketRequested")end})
+local palette=UI.Color
+local text,amber,green,muted,red=palette.Text,palette.Warning,palette.Accent,palette.Muted,palette.Error
+local label,button=UI.label,UI.button
 local function panel(name,pos,size)
-	local f=Instance.new("Frame");f.Name=name;f.Position=pos;f.Size=size;f.BackgroundColor3=bg;f.BackgroundTransparency=0.08;f.BorderSizePixel=0;f.Parent=gui
-	local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,8);corner.Parent=f;return f
+	return UI.panel(gui,name,pos,size,name=="Inventory")
 end
-local function button(parent,name,pos,size,value,callback)
-	local b=Instance.new("TextButton");b.Name=name;b.Position=pos;b.Size=size;b.Text=value;b.TextColor3=text;b.BackgroundColor3=Color3.fromRGB(43,64,63);b.BorderSizePixel=0;b.Font=Enum.Font.GothamBold;b.TextSize=14;b.TextWrapped=true;b.Parent=parent;b.Activated:Connect(callback)
-	local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,6);corner.Parent=b;return b
-end
-local hud=panel("Summary",UDim2.fromOffset(12,12),UDim2.fromOffset(292,224))
 local missions=require(net:WaitForChild("MissionUI")).Start({Gui=gui,
 	Request=function(mode,id,hidden)net.Action:FireServer("Mission",mode,id,hidden)end})
-local title=label(hud,"Title",UDim2.fromOffset(12,8),UDim2.new(1,-24,0,24),"SCAVENGER",green);title.Font=Enum.Font.GothamBold
-local timer=label(hud,"Timer",UDim2.fromOffset(12,34),UDim2.new(1,-24,0,24),"Connecting…")
-local carried=label(hud,"Carried",UDim2.fromOffset(12,61),UDim2.new(1,-24,0,21),"BACKPACK  0 / "..C.CarryLimit.." slots",amber)
-local secured=label(hud,"Secured",UDim2.fromOffset(12,84),UDim2.new(1,-24,0,21),"Loading cash…",green)
-local carriedValue=label(hud,"CarriedValue",UDim2.fromOffset(12,107),UDim2.new(1,-24,0,21),"Loot value: 0",amber)
-local hint=label(hud,"Hint",UDim2.fromOffset(12,130),UDim2.new(1,-24,0,30),"Reach your assigned extraction");hint.TextSize=12
-local progress=Instance.new("Frame");progress.Name="ExtractionProgress";progress.Position=UDim2.fromOffset(12,164);progress.Size=UDim2.new(1,-24,0,6);progress.BackgroundColor3=muted;progress.BorderSizePixel=0;progress.Visible=false;progress.Parent=hud
+local hud=panel("Summary",UDim2.fromOffset(12,12),UDim2.fromOffset(252,154))
+label(hud,"Title",UDim2.fromOffset(12,8),UDim2.new(1,-24,0,24),"FIELD STATUS",green,"mono",12)
+local timer=label(hud,"Timer",UDim2.fromOffset(12,28),UDim2.new(1,-24,0,30),"Connecting…",text,"heading",20)
+local carried=label(hud,"Carried",UDim2.fromOffset(12,58),UDim2.new(1,-24,0,21),"BACKPACK  0 / "..C.CarryLimit.." slots",amber)
+local secured=label(hud,"Secured",UDim2.fromOffset(12,77),UDim2.new(1,-24,0,21),"Loading cash…",green)
+local carriedValue=label(hud,"CarriedValue",UDim2.fromOffset(12,96),UDim2.new(1,-24,0,21),"Loot value: 0",amber)
+local hint=label(hud,"Hint",UDim2.fromOffset(12,115),UDim2.new(1,-24,0,30),"Reach your assigned extraction");hint.TextSize=12
+local progress=Instance.new("Frame");progress.Name="ExtractionProgress";progress.Position=UDim2.fromOffset(12,145);progress.Size=UDim2.new(1,-24,0,3);progress.BackgroundColor3=muted;progress.BorderSizePixel=0;progress.Visible=false;progress.Parent=hud
 local fill=Instance.new("Frame");fill.Name="Fill";fill.Size=UDim2.fromScale(0,1);fill.BackgroundColor3=green;fill.BorderSizePixel=0;fill.Parent=progress
-local bag=panel("Inventory",UDim2.fromScale(0.5,0.5),UDim2.fromOffset(560,560));bag.AnchorPoint=Vector2.new(0.5,0.5);bag.Visible=false
+local bag=panel("Inventory",UDim2.fromScale(0.5,0.5),UDim2.fromOffset(560,560));bag.AnchorPoint=Vector2.new(0.5,0.5);bag.Visible=false;bag.SelectionGroup=true
 local resizeContents,resizeNotice
 local function resize()
 	-- ScreenGui excludes Roblox's top bar/device safe insets; camera size does not.
 	local view=gui.AbsoluteSize
 	if view.X<=0 or view.Y<=0 then return end
 	-- Keep text and touch targets readable; the list shrinks and scrolls on smaller screens.
-	bag.Size=UDim2.fromOffset(math.min(560,view.X-24),math.min(560,view.Y-(view.Y<420 and 12 or 24)))
-	hud.Size=UDim2.fromOffset(math.min(292,view.X-24),224)
+	bag.Size=UDim2.fromOffset(math.min(850,view.X-24),math.min(560,view.Y-(view.Y<420 and 12 or 24)))
+	hud.Size=UDim2.fromOffset(math.min(252,view.X-24),154)
 	hud.Position=UDim2.fromOffset(12,view.X<650 and view.Y>=420 and player.PlayerGui:GetAttribute("ScavengerBossVisible") and 122 or 12)
 	if resizeContents then resizeContents(view.Y<420) end
 	if resizeNotice then resizeNotice(view) end
@@ -55,11 +52,6 @@ end
 resize();gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 player.PlayerGui:GetAttributeChangedSignal("ScavengerBossVisible"):Connect(resize)
 local data;local tab="Backpack";local render;local pending;local requestSerial=0
-local queueButton=button(hud,"DeploymentQueue",UDim2.fromOffset(12,128),UDim2.new(1,-24,0,44),"Join next round",function()
-	if data and data.Status~="Active" then net.Action:FireServer("Queue",data.Queued==false) end
-end)
-queueButton.Visible=false
-queueButton.Modal=true
 local feedbackText="";local feedbackColor=amber;local feedbackUntil=0
 local connectingSince=os.clock()
 local function tell(message,color)
@@ -71,39 +63,93 @@ local function request(action,id,itemId)
 	tell("Waiting for server…",muted);render(data)
 	net.Action:FireServer(action,id,itemId,pending.Id)
 end
-local previousMouse,previousIcon
+local previousMouse,previousIcon,previousSelection
+local close,inspectPanel,hideStaging
 local function setVisible(visible)
 	if bag.Visible==visible then return end
+	if visible and hideStaging then hideStaging(false) end
 	bag.Visible=visible
 	hud.Visible=not visible
 	player.PlayerGui:SetAttribute("ScavengerInventoryOpen",visible)
 	if visible then
-		previousMouse=UIS.MouseBehavior;previousIcon=UIS.MouseIconEnabled
+		previousMouse=UIS.MouseBehavior;previousIcon=UIS.MouseIconEnabled;previousSelection=GS.SelectedObject
+		if tostring(UIS:GetLastInputType()):find("Gamepad") then GS.SelectedObject=close end
+		UI.reveal(bag,UI.Alpha.Modal)
 	else
+		if inspectPanel then inspectPanel.Visible=false end
+		GS.SelectedObject=previousSelection
 		UIS.MouseBehavior=previousMouse or Enum.MouseBehavior.LockCenter
 		if previousIcon~=nil then UIS.MouseIconEnabled=previousIcon end
 		net.Action:FireServer("CloseLoot")
 	end
 end
 local function inventoryBlocked()
-	local pg=player.PlayerGui
 	return not gui.Enabled or player:GetAttribute("SOOSpectating") or pg:GetAttribute("ScavengerMapOpen")
-		or pg:GetAttribute("ScavengerHelpOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen") or pg:GetAttribute("ScavengerResultsOpen")
+		or pg:GetAttribute("ScavengerHelpOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen") or pg:GetAttribute("ScavengerResultsOpen") or pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerWeaponShopOpen")
 end
 local function toggle()
 	if inventoryBlocked() then return end
 	if bag.Visible and tab=="Backpack" then setVisible(false)
 	else tab="Backpack";setVisible(true);if data then render(data) else net.Action:FireServer("Sync") end end
 end
-button(hud,"OpenBag",UDim2.fromOffset(12,176),UDim2.new(0.5,-16,0,44),"Backpack [V]",toggle)
-local bagTitle=label(bag,"Title",UDim2.fromOffset(16,8),UDim2.new(1,-86,0,28),"BACKPACK",green)
-local close=button(bag,"Close",UDim2.new(1,-60,0,4),UDim2.fromOffset(44,44),"×",function()setVisible(false)end);close.Modal=true
+button(hud,"OpenBag",UDim2.new(0,0,1,4),UDim2.fromOffset(136,44),"Backpack [V]",toggle)
+local bagTitle=label(bag,"Title",UDim2.fromOffset(16,7),UDim2.new(1,-86,0,36),"BACKPACK",green,"heading",20)
+close=button(bag,"Close",UDim2.new(1,-60,0,4),UDim2.fromOffset(44,44),"×",function()setVisible(false)end);close.Modal=true
 local backpackTab=button(bag,"BackpackTab",UDim2.fromOffset(16,52),UDim2.new(0.5,-20,0,44),"Backpack",function()tab="Backpack";if data then render(data) end end)
 local chestTab=button(bag,"ChestTab",UDim2.new(0.5,4,0,52),UDim2.new(0.5,-20,0,44),"Loot",function()if data and data.Container then tab="Chest";render(data) end end)
 local capacity=label(bag,"Capacity",UDim2.fromOffset(16,100),UDim2.new(1,-32,0,26),"Loading inventory…",amber)
 local total=label(bag,"Total",UDim2.fromOffset(16,128),UDim2.new(1,-32,0,24),"");total.TextSize=14
-local scroll=Instance.new("ScrollingFrame");scroll.Name="Items";scroll.Position=UDim2.fromOffset(16,160);scroll.Size=UDim2.new(1,-32,1,-302);scroll.BackgroundTransparency=1;scroll.BorderSizePixel=0;scroll.ScrollBarThickness=5;scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y;scroll.CanvasSize=UDim2.new();scroll.Parent=bag
-local layout=Instance.new("UIListLayout");layout.Padding=UDim.new(0,6);layout.SortOrder=Enum.SortOrder.LayoutOrder;layout.Parent=scroll
+local scroll=UI.scroll(bag,"Items",UDim2.fromOffset(16,160),UDim2.new(1,-32,1,-302))
+scroll.AutomaticCanvasSize=Enum.AutomaticSize.None
+local records={}
+local function layoutSlots()
+	local width=bag.Size.X.Offset-32
+	local columns=width>=610 and 2 or 1
+	local slotWidth=math.floor((width-8-(columns-1)*8)/columns)
+	local column,y=0,0
+	for _,record in ipairs(records) do
+		local node=record.Node
+		if record.Section then
+			if column>0 then y+=86;column=0 end
+			node.Position=UDim2.fromOffset(0,y)
+			node.Size=UDim2.fromOffset(width-8,record.Height)
+			y+=record.Height
+		else
+			node.Position=UDim2.fromOffset(column*(slotWidth+8),y)
+			node.Size=UDim2.fromOffset(slotWidth,80)
+			column+=1
+			if column>=columns then y+=86;column=0 end
+		end
+	end
+	scroll.CanvasSize=UDim2.fromOffset(0,y+(column>0 and 86 or 0))
+end
+inspectPanel=UI.panel(bag,"Inspection",UDim2.fromOffset(8,4),UDim2.new(1,-16,1,-8),true)
+inspectPanel.Visible=false;inspectPanel.ZIndex=3;inspectPanel.Active=true;inspectPanel.SelectionGroup=true
+local inspectedName=label(inspectPanel,"ItemName",UDim2.fromOffset(12,8),UDim2.new(1,-74,0,44),"",green,"heading",20)
+inspectedName.TextTruncate=Enum.TextTruncate.AtEnd
+local previousSlot
+local closeInspection=button(inspectPanel,"Back",UDim2.new(1,-54,0,8),UDim2.fromOffset(44,44),"‹",function()
+	inspectPanel.Visible=false;GS.SelectedObject=previousSlot and previousSlot.Parent and previousSlot or close
+end)
+local inspectionScroll=UI.scroll(inspectPanel,"Details",UDim2.fromOffset(12,61),UDim2.new(1,-24,1,-73))
+UI.make("UIListLayout",inspectionScroll,"List",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder})
+local function inspect(def,name,description,value)
+	for _,child in ipairs(inspectionScroll:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
+	inspectedName.Text=name
+	local image, artwork=UI.artwork(inspectionScroll,"Preview",UDim2.new(),UDim2.fromOffset(96,86),def,C.ItemPresentation.PlaceholderImage)
+	if artwork then artwork:GetPropertyChangedSignal("IsLoaded"):Connect(function() image.ImageTransparency=artwork.IsLoaded and 1 or 0 end) end
+	local fullName=label(inspectionScroll,"FullName",UDim2.new(),UDim2.new(1,-8,0,24),name,text,"heading")
+	fullName.LayoutOrder=1;fullName.AutomaticSize=Enum.AutomaticSize.Y
+	local facts={value and (value.." Cash sell value") or "Sell value unavailable"}
+	if type(def.Kind)=="string" and def.Kind:match("%S") then table.insert(facts,def.Kind) end
+	if type(def.Rarity)=="string" and def.Rarity:match("%S") then table.insert(facts,def.Rarity) end
+	local meta=label(inspectionScroll,"Stats",UDim2.new(),UDim2.new(1,-8,0,25),table.concat(facts,"  /  "),amber,"mono",12)
+	meta.LayoutOrder=2;meta.AutomaticSize=Enum.AutomaticSize.Y
+	local detail=label(inspectionScroll,"Description",UDim2.new(),UDim2.new(1,-8,0,22),description,muted)
+	detail.LayoutOrder=3;detail.AutomaticSize=Enum.AutomaticSize.Y
+	inspectPanel.Visible=true
+	if tostring(UIS:GetLastInputType()):find("Gamepad") then GS.SelectedObject=closeInspection end
+end
 local function heal()
 	if not data then return end
 	for _,id in ipairs({"bandage","medkit"}) do for _,item in ipairs(data.Unsecured) do if item.Id==id then request("Heal",id);return end end end
@@ -117,6 +163,7 @@ local bagFill=Instance.new("Frame");bagFill.Name="Fill";bagFill.Size=UDim2.fromS
 local save=label(bag,"Save",UDim2.new(0,16,1,-32),UDim2.new(1,-32,0,28),"");save.TextSize=11
 resizeContents=function(compact)
 	total.Visible=not compact;save.Visible=not compact
+	layoutSlots()
 	-- Short landscape uses one header line, with full-size actions and a scrolling list.
 	backpackTab.Position=UDim2.fromOffset(16,compact and 4 or 52);backpackTab.Size=UDim2.new(0.5,compact and -48 or -20,0,44)
 	chestTab.Position=UDim2.new(0.5,compact and -24 or 4,0,compact and 4 or 52);chestTab.Size=UDim2.new(0.5,compact and -48 or -20,0,44)
@@ -138,10 +185,10 @@ resize()
 local notice=panel("Notice",UDim2.new(0.5,0,1,-104),UDim2.new(1,-24,0,72));notice.AnchorPoint=Vector2.new(0.5,1);notice.Visible=false
 resizeNotice=function(view)
 	if view.Y<420 then
-		local left=math.min(292,view.X-24)+24
+		local left=math.min(252,view.X-24)+24
 		notice.AnchorPoint=Vector2.new(0,0);notice.Position=UDim2.fromOffset(left,12);notice.Size=UDim2.fromOffset(math.max(1,view.X-left-12),96)
 	elseif view.X<700 then
-		notice.AnchorPoint=Vector2.new(0.5,0);notice.Position=UDim2.new(0.5,0,0,248);notice.Size=UDim2.fromOffset(view.X-24,80)
+		notice.AnchorPoint=Vector2.new(0.5,0);notice.Position=UDim2.new(0.5,0,0,246);notice.Size=UDim2.fromOffset(view.X-24,80)
 	else
 		notice.AnchorPoint=Vector2.new(1,1);notice.Position=UDim2.new(1,-12,1,-104);notice.Size=UDim2.fromOffset(math.min(640,view.X-402),72)
 	end
@@ -152,60 +199,44 @@ end
 resize()
 local msg=label(notice,"Message",UDim2.fromOffset(12,6),UDim2.new(1,-24,1,-12),"");msg.TextXAlignment=Enum.TextXAlignment.Center
 local noticeUntil=0
-local rowOrder=0
 local itemIcons={}
-local itemText={}
+local iconPollAt=0
 local function section(value)
-	local t=label(scroll,"Section",UDim2.new(),UDim2.new(1,-8,0,24),value,green)
-	t.AutomaticSize=Enum.AutomaticSize.Y
-	rowOrder+=1;t.LayoutOrder=rowOrder
+	local t=label(scroll,"Section",UDim2.new(),UDim2.new(),value,green,"mono",12)
+	table.insert(records,{Node=t,Section=true,Height=#value>44 and 40 or 28})
 end
 local function nonempty(value)
 	return type(value)=="string" and value:match("%S") and value or nil
 end
 local function row(item,value,action,enabled,callback)
-	-- All item-specific presentation comes from the existing shared definitions.
 	local def=C.Items[item.Id] or {}
 	local name=nonempty(def.Name) or nonempty(item.Name) or nonempty(item.Id) or "Salvaged item"
 	if item.Count then name=name.." ×"..item.Count end
 	if def.Rounds and item.Units then name=name.." · "..item.Units.." rounds" end
 	local description=nonempty(def.Description) or "Recovered salvage. Someone might find a use for it."
 	local rarity=nonempty(def.Rarity)
-	local image=nonempty(def.Image)
-	if image and not image:match("^rbxassetid://[1-9]%d*$") then image=nil end
-	rowOrder+=1
-	local frame=Instance.new("Frame");frame.Name="Item";frame.Size=UDim2.new(1,-8,0,72);frame.BackgroundColor3=Color3.fromRGB(29,42,45);frame.BorderSizePixel=0;frame.LayoutOrder=rowOrder;frame.Parent=scroll
-	frame.AutomaticSize=Enum.AutomaticSize.Y
-	rarityPresentation.Apply(frame,def.Rarity,{Disabled=action~=nil and (not enabled or pending~=nil)})
-	local content=Instance.new("Frame");content.Name="Content";content.Position=UDim2.fromOffset(8,8);content.Size=UDim2.new(1,-16,0,0);content.AutomaticSize=Enum.AutomaticSize.Y;content.BackgroundTransparency=1;content.Parent=frame
-	local padding=Instance.new("UIPadding");padding.PaddingBottom=UDim.new(0,8);padding.Parent=content
-	local stack=Instance.new("UIListLayout");stack.Padding=UDim.new(0,4);stack.SortOrder=Enum.SortOrder.LayoutOrder;stack.Parent=content
-	local header=Instance.new("Frame");header.Name="Header";header.Size=UDim2.new(1,0,0,48);header.AutomaticSize=Enum.AutomaticSize.Y;header.BackgroundTransparency=1;header.LayoutOrder=1;header.Parent=content
-	local icon=Instance.new("ImageLabel");icon.Name="Icon";icon.Size=UDim2.fromOffset(48,48);icon.BackgroundTransparency=1;icon.ScaleType=Enum.ScaleType.Fit;icon.Image=C.ItemPresentation.PlaceholderImage;icon.Parent=header
-	if image then
-		local artwork=Instance.new("ImageLabel");artwork.Name="Artwork";artwork.Size=UDim2.fromScale(1,1);artwork.BackgroundTransparency=1;artwork.ScaleType=Enum.ScaleType.Fit;artwork.Image=image;artwork.Parent=icon
-		-- Fully transparent images may not load, and IsLoaded notifications are not
-		-- reliable in Studio. Keep artwork drawable; poll only current rows below.
-		icon.ImageTransparency=artwork.IsLoaded and 1 or 0
-		table.insert(itemIcons,{Icon=icon,Artwork=artwork})
-	end
-	local details=Instance.new("Frame");details.Name="Details";details.Position=UDim2.fromOffset(56,0);details.Size=UDim2.new(1,action and -144 or -56,0,0);details.AutomaticSize=Enum.AutomaticSize.Y;details.BackgroundTransparency=1;details.Parent=header
-	local lines=Instance.new("UIListLayout");lines.Padding=UDim.new(0,2);lines.SortOrder=Enum.SortOrder.LayoutOrder;lines.Parent=details
-	local function line(parent,key,value,color,size,order)
-		local t=label(parent,key,UDim2.new(),UDim2.new(1,0,0,size+2),value,color)
-		t.TextSize=size;t.TextYAlignment=Enum.TextYAlignment.Top;t.LayoutOrder=order
-		-- Labels use measured heights; their existing parent stacks grow to fit.
-		-- Nested automatic text sizing can truncate text to the parent height.
-		table.insert(itemText,{Label=t});return t
-	end
-	line(details,"Name",name,text,15,1)
-	line(details,"Value",value and (value.." Cash sell value") or "Sell value unavailable",amber,13,2)
-	if rarity then line(details,"Rarity",rarity,rarityPresentation.MutedText,12,3) end
-	line(content,"Description",description,rarityPresentation.MutedText,13,2)
+	local tier=rarityPresentation.GetColor(rarity)
+	local frame=UI.line(scroll,"Item",UDim2.new(),UDim2.new(),palette.Raised)
+	rarityPresentation.Apply(frame,rarity,{Disabled=action~=nil and (not enabled or pending~=nil)})
+	table.insert(records,{Node=frame})
+	local content=UI.make("Frame",frame,"Content",{Position=UDim2.fromOffset(7,7),Size=UDim2.new(1,-14,1,-14),BackgroundTransparency=1})
+	local header=UI.make("Frame",content,"Header",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1})
+	local icon,artwork=UI.artwork(header,"Icon",UDim2.fromOffset(0,3),UDim2.fromOffset(48,48),def,C.ItemPresentation.PlaceholderImage)
+	if artwork and not artwork.IsLoaded then table.insert(itemIcons,{Icon=icon,Artwork=artwork}) end
+	UI.line(icon,"Category",UDim2.new(0,0,1,-2),UDim2.new(1,0,0,2),tier)
+	local details=UI.make("Frame",header,"Details",{Position=UDim2.fromOffset(55,0),Size=UDim2.new(1,action and -129 or -55,1,0),BackgroundTransparency=1})
+	label(details,"Name",UDim2.new(),UDim2.new(1,0,0,36),name,text,"heading",13).TextTruncate=Enum.TextTruncate.AtEnd
+	label(details,"Value",UDim2.fromOffset(0,35),UDim2.new(1,0,0,25),value and (value.." Cash sell value") or "Sell value unavailable",amber,"mono",11)
+	local inspectButton
+	inspectButton=button(frame,"Inspect",UDim2.new(),UDim2.new(1,action and -76 or 0,1,0),"",function()
+		previousSlot=GS.SelectedObject==inspectButton and inspectButton or nil
+		inspect(def,name,description,value)
+	end)
+	inspectButton.BackgroundTransparency=1
+	inspectButton.SelectionOrder=#records*2
 	if action then
-		local b=button(frame,"Action",UDim2.new(1,-88,0,8),UDim2.fromOffset(80,44),pending and "Wait…" or action,function()if enabled and not pending then callback() end end)
-		enabled=enabled and not pending
-		b.Active=enabled;b.AutoButtonColor=enabled;b.TextTransparency=enabled and 0 or 0.5
+		local b=button(frame,"Action",UDim2.new(1,-72,0,18),UDim2.fromOffset(66,44),pending and "Wait…" or action,function()if enabled and not pending then callback() end end)
+		UI.state(b,enabled and not pending,false);b.SelectionOrder=inspectButton.SelectionOrder+1
 	end
 end
 render=function(d,openLoot)
@@ -223,15 +254,15 @@ render=function(d,openLoot)
 	capacity.Text=string.format("%d / %d slots%s",d.Count,maximum,full and " · FULL" or "")
 	total.Text="Carried value: "..d.UnsecuredValue.." "..currency
 	if not total.Visible then capacity.Text=capacity.Text.." · Loot value: "..d.UnsecuredValue.." Cash" end
+	if not bag.Visible then return end
 	bagTitle.Text=tab=="Chest" and ("LOOT / "..d.Container.Name) or "YOUR BACKPACK"
 	chestTab.Text=d.Container and "Shared loot" or "No loot open"
 	chestTab.Active=not not d.Container;chestTab.AutoButtonColor=not not d.Container
-	backpackTab.TextColor3=tab=="Backpack" and green or text;chestTab.TextColor3=tab=="Chest" and green or text
+	UI.state(backpackTab,true,tab=="Backpack");UI.state(chestTab,not not d.Container,tab=="Chest")
 	local position=scroll.CanvasPosition
 	itemIcons={}
-	itemText={}
 	for _,child in ipairs(scroll:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
-	rowOrder=0
+	records={}
 	if tab=="Chest" then
 		if d.Tutorial and d.Tutorial.Stage=="Collect" then section("Select items to add them to your backpack. Use Take beside an item.") end
 		if #d.Container.Items==0 then section("Empty container — all items have been taken.") end
@@ -250,6 +281,7 @@ render=function(d,openLoot)
 		for _,item in ipairs(d.Secured) do local def=C.Items[item.Id];row(item,def and def.Value and def.Value*item.Count) end
 		if #d.Secured==0 then section("Finish extraction before 00:00 to earn "..currency..". Toxic gas eliminates anyone left.") end
 	end
+	layoutSlots()
 	scroll.CanvasPosition=position
 	sell.Text=d.Status=="Active" and "Extract to earn Cash" or ("Sell stash [Y]\n"..d.SecuredValue.." Cash")
 	sell.Active=not pending and d.Status~="Active" and d.SecuredValue>0;sell.AutoButtonColor=sell.Active;sell.TextTransparency=sell.Active and 0 or 0.5
@@ -288,27 +320,45 @@ player:GetAttributeChangedSignal("SOOSpectating"):Connect(function()
 end)
 UIS.InputBegan:Connect(function(input,processed)
 	if inventoryBlocked() then return end
+	if bag.Visible and (input.KeyCode==Enum.KeyCode.Escape or input.KeyCode==Enum.KeyCode.ButtonB) then
+		if inspectPanel.Visible then inspectPanel.Visible=false;GS.SelectedObject=close else setVisible(false) end
+		return
+	end
 	if processed then return end
-	if input.KeyCode==Enum.KeyCode.V then toggle()
-	elseif input.KeyCode==Enum.KeyCode.Escape and bag.Visible then setVisible(false)
+	if input.KeyCode==Enum.KeyCode.V or input.KeyCode==Enum.KeyCode.DPadLeft then toggle()
 	elseif input.KeyCode==Enum.KeyCode.J then heal()
 	elseif input.KeyCode==Enum.KeyCode.Y then request("Sell") end
 end)
+local function openFromStaging(attribute)
+	hideStaging(false)
+	signalPage(attribute)
+end
+local stage
+stage,hideStaging=require(net:WaitForChild("StagingUI")).start(gui,player,{
+	Queue=function()
+		if data and data.Status~="Active" then net.Action:FireServer("Queue",data.Queued==false) end
+	end,
+	Map=function()openFromStaging("ScavengerMapRequested")end,
+	Missions=function()hideStaging(false);missions.Open()end,
+	Pack=toggle,
+	Market=function()openFromStaging("ScavengerMarketRequested")end,
+	Gear=function()openFromStaging("ScavengerGearRequested")end,
+	Help=function()hideStaging(false);onboarding.Open()end,
+	Settings=function()openFromStaging("ScavengerSettingsRequested")end,
+})
+require(net:WaitForChild("WorldUI")).start(gui)
 Run.RenderStepped:Connect(function()
-	for _,entry in ipairs(itemIcons) do entry.Icon.ImageTransparency=entry.Artwork.IsLoaded and 1 or 0 end
-	for _,entry in ipairs(itemText) do
-		local t=entry.Label;local width=t.AbsoluteSize.X
-		if width>0 and (entry.Width~=width or t.TextFits==false) then
-			entry.Width=width
-			local height=math.ceil(Text:GetTextSize(t.Text,t.TextSize,t.Font,Vector2.new(width,1000000)).Y)+2
-			if t.Size.Y.Offset~=height then t.Size=UDim2.new(1,0,0,height) end
+	if bag.Visible and #itemIcons>0 and os.clock()>=iconPollAt then
+		iconPollAt=os.clock()+.2
+		for i=#itemIcons,1,-1 do
+			local entry=itemIcons[i]
+			if entry.Artwork.IsLoaded then entry.Icon.ImageTransparency=1;table.remove(itemIcons,i) end
 		end
 	end
 	if bag.Visible and gui.Enabled then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
 	notice.Visible=not inventoryBlocked() and not bag.Visible and os.clock()<noticeUntil
-	local objectivePanel=gui:FindFirstChild("CurrentObjective");local resultsPanel=gui:FindFirstChild("ExtractionResults")
-	if resultsPanel and resultsPanel.Visible then notice.Visible=false
-	elseif objectivePanel and objectivePanel.Visible and (gui.AbsoluteSize.X<700 or gui.AbsoluteSize.Y<520) then notice.Visible=false end
+	local resultsPanel=gui:FindFirstChild("ExtractionResults")
+	if pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerBoardOpen") or (resultsPanel and resultsPanel.Visible) then notice.Visible=false end
 	if not data then
 		if os.clock()-connectingSince>8 then timer.Text="Connection delayed";feedback.Text="Inventory is still loading. Close and reopen to refresh." end
 		return
@@ -322,13 +372,14 @@ Run.RenderStepped:Connect(function()
 	local extracting=data.Phase=="Active" and data.Status=="Active" and remaining>0 and data.ExtractUntil~=nil
 	progress.Visible=extracting;fill.Size=UDim2.fromScale(extracting and math.clamp(1-(data.ExtractUntil-workspace:GetServerTimeNow())/C.ExtractSeconds,0,1) or 0,1)
 	bagProgress.Visible=extracting;bagFill.Size=fill.Size
-	hud.Visible=not bag.Visible and not (resultsPanel and resultsPanel.Visible) and not inventoryBlocked()
-	queueButton.Visible=data.Status~="Active" and not player:GetAttribute("SOOSpectating")
-	hint.Visible=not queueButton.Visible
-	queueButton.Text=data.Queued==false and "Join next round" or "Queued · Stay in lobby"
-	if data.Queued==false then timer.Text="LOBBY · Prepare for deployment" end
+	local staging=stage(data,remaining,bag.Visible or inventoryBlocked() or (resultsPanel and resultsPanel.Visible),
+		os.clock()<noticeUntil and msg.Text or nil)
+	hud.Visible=not bag.Visible and not staging and not inventoryBlocked()
+	if staging then notice.Visible=false end
+	local replacesObjective=notice.Visible and gui.AbsoluteSize.X<700
+	if pg:GetAttribute("ScavengerNoticeVisible")~=replacesObjective then pg:SetAttribute("ScavengerNoticeVisible",replacesObjective) end
 	if extracting then
-			hint.Text="EXTRACTING: "..math.max(0,math.ceil(data.ExtractUntil-workspace:GetServerTimeNow())).."s — finish before 00:00"
+		hint.Text="EXTRACTING: "..math.max(0,math.ceil(data.ExtractUntil-workspace:GetServerTimeNow())).."s — finish before 00:00"
 		if bag.Visible and not pending then feedback.Text=hint.Text.." · Loot: "..data.UnsecuredValue.." Cash";feedback.TextColor3=green end
 	elseif data.Status=="Active" and data.Phase=="Active" and remaining<=60 then hint.Text="TOXIC GAS · finish extraction before 00:00"
 	elseif data.Status=="Active" then hint.Text=data.Extraction and ("EXTRACT: "..data.Extraction.Name.." · one life") or "Reach your assigned extraction · one life"

@@ -223,6 +223,7 @@ def sources():
     files.update(rarity_files())
     files.update(mission_files())
     files.update(school_bot_files())
+    files.update(ui_files())
     result = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in files.items()}
     result.update({p.stem: p.read_text(encoding='utf-8') for p in (ROOT / 'Scavenger/integrations').glob('*.luau')})
     return result
@@ -309,6 +310,13 @@ def migrate_school_bots(place):
     return result
 
 
+def ui_files():
+    return {
+        "ReplicatedStorage.Scavenger." + name: name + ".luau"
+        for name in ("UI", "StagingUI", "WorldUI")
+    }
+
+
 def private_starts(place):
     """Reparent legacy spawn pads out of Workspace, preserving all their properties.
 
@@ -344,7 +352,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     original = PLACE.read_bytes()
     place = Place(original)
-    additions = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in (boss_files() | deployment_files() | drop_files() | spectator_files() | onboarding_files() | rarity_files() | mission_files() | school_bot_files()).items()}
+    additions = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in (boss_files() | deployment_files() | drop_files() | spectator_files() | onboarding_files() | rarity_files() | mission_files() | school_bot_files() | ui_files()).items()}
     with_modules = Place(Place(private_starts(Place(migrate_school_bots(place)))).add_modules(additions))
     updated = with_modules.patch(sources())
     if args.write and updated != original:

@@ -10,6 +10,7 @@ do
 	end
 	local destroy=methods.Destroy
 	function methods:Destroy() if self.Destroying then self.Destroying:Fire() end;destroy(self) end
+	services.GuiService.ReducedMotionEnabled=false
 	local tweens=0;local canceled=0
 	services.TweenService={Create=function(self,instance,info,props)
 		tweens+=1
@@ -28,7 +29,7 @@ do
 	send(1300);check('same encounter health changes use a tween',tweens==1 and bar.HealthTrack.HealthFill.Size.X.Scale==0.5)
 	send(1500);check('healing cancels old tween and animates the new ratio',tweens==2 and canceled==1 and bar.NumericalHP.Text=='1,500 / 2,600 HP')
 	send(9999);check('display clamps overheal to maximum',bar.Percentage.Text=='100%' and bar.NumericalHP.Text=='2,600 / 2,600 HP' and bar.HealthTrack.HealthFill.Size.X.Scale==1)
-	send(1040,2600,1,2);check('phase two has distinct visual and text feedback',bar.Phase.Text=='PHASE 2' and bar.HealthTrack.HealthFill.BackgroundColor3[2]==151)
+	send(1040,2600,1,2);check('phase two has distinct visual and text feedback',bar.Phase.Text=='PHASE 2' and bar.HealthTrack.HealthFill.BackgroundColor3==moduleValues.UI.Color.Error)
 	for _,view in ipairs({{X=1280,Y=662},{X=800,Y=550},{X=320,Y=510},{X=568,Y=262}}) do
 		gui.AbsoluteSize=view;gui:GetPropertyChangedSignal('AbsoluteSize'):Fire();advance(0.001)
 		check('boss bar fits desktop mobile safe viewport '..view.X..'x'..view.Y,bar.Size.X.Offset<=view.X-24 and bar.Size.Y.Offset<view.Y and bar.Position.X.Offset+bar.Size.X.Offset<=view.X)
