@@ -61,10 +61,13 @@ do
  function me:RequestStreamAroundAsync(position,timeout)table.insert(self.StreamRequests,{Position=position,Timeout=timeout})end
  loadSource('integrations/StarterPlayer.StarterPlayerScripts.FirstPersonCameraClient.luau',{
   require=function(module)
+   if module==net.UI then return moduleValues.UI end
    if module==flightModule then return {new=function()return flight end}end
    return {GetControls=function()return controls end}
   end,
-  Instance={new=function(class)local o=object(class);o.Activated=signal();o.Enabled=true;return o end},
+  Instance={new=function(class)local o=object(class);o.Activated=signal();o.Enabled=true
+   for _,name in ipairs({"MouseEnter","MouseLeave","SelectionGained","SelectionLost"}) do o[name]=signal() end
+   return o end},
   UDim2={new=dim,fromOffset=function(x,y)return dim(0,x,0,y)end},UDim={new=function(s,o)return {Scale=s,Offset=o}end},
   Vector2={new=function(x,y)return {X=x,Y=y}end},CFrame={new=cf,lookAt=function(pos)return cf(pos)end}})
  local overlay=pg.SOOSpectatorHUD;local panel=overlay.Overlay

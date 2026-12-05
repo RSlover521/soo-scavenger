@@ -9,7 +9,7 @@ do
 	local input=object('UserInputService');input.InputBegan=signal();input.MouseBehavior='LockCenter';input.MouseIconEnabled=false;input.Last='Keyboard';input.TouchEnabled=false
 	function input:GetLastInputType()return self.Last end
 	services.UserInputService=input;Run.RenderStepped=signal()
-	services.GuiService={}
+	services.GuiService={ReducedMotionEnabled=true}
 	local fireBlocked=false
 	services.ContextActionService={BindActionAtPriority=function()fireBlocked=true end,UnbindAction=function()fireBlocked=false end}
 	env.Enum.UserInputType={MouseButton1='MouseButton1',MouseButton2='MouseButton2'};env.Enum.ContextActionResult={Sink='Sink'}
@@ -71,7 +71,7 @@ do
 	check('timeout feedback takes precedence over ordinary death without success receipt',panel.Detail.Text:find('Toxic gas',1,true)~=nil and panel.Detail.Text:find('Extraction failed',1,true)~=nil and not results.Visible)
 	local receipt={Id='1:extract',Reason='extract',LootValue=1900,CashEarned=1900,LootCount=2,ItemsRetained=1,ObjectiveCash=0}
 	me:SetAttribute('SOOSpectating',true);send('Complete',{Status='Extracted',Results=receipt})
-	check('extraction renders server receipt without invented bonus',results.Visible and results.Title.Text=='EXTRACTION SUCCESSFUL' and results.Rewards.Text:find('Cash earned: 1900',1,true)~=nil and results.Rewards.Text:find('Purchased items retained: 1',1,true)~=nil and results.Rewards.Text:find('Objective reward',1,true)==nil)
+	check('extraction renders server receipt without invented bonus',results.Visible and results.Title.Text=='EXTRACTION SUCCESSFUL' and results.CashEarned.Text=='1900 CASH EARNED' and results.Receipt.Rewards.Text:find('Purchased items retained: 1',1,true)~=nil and results.Receipt.Rewards.Text:find('Objective reward',1,true)==nil)
 	results.Market.Activated:Fire()
 	check('results preserve spectator restriction and never force market access',not results.Market.Active and marketRequests==0 and results.MarketHint.Text:find('after spectating ends',1,true)~=nil)
 	me:SetAttribute('SOOSpectating',false);Run.RenderStepped:Fire()
@@ -81,9 +81,9 @@ do
 	Run.RenderStepped:Fire();check('market transition dismisses already reviewed receipt',not results.Visible)
 	check('dismissing results restores previous first-person cursor state',input.MouseBehavior=='LockCenter' and not input.MouseIconEnabled)
 	send('Extract',{Status='Extracted',Results={Id='1:empty',Reason='extract',LootValue=0,CashEarned=0,LootCount=0,ItemsRetained=0}})
-	check('empty extraction displays honest zero reward',results.Rewards.Text:find('Cash earned: 0',1,true)~=nil)
+	check('empty extraction displays honest zero reward',results.CashEarned.Text=='0 CASH EARNED')
 	send('Extract',{Status='Extracted',Results={Id='1:limit',Reason='extract',LootValue=900,CashEarned=0,LootCount=1,ItemsRetained=0,StashValue=900}})
-	check('cash-limit receipt explains retained stash instead of invented earnings',results.Rewards.Text:find('Cash earned: 0',1,true)~=nil and results.Rewards.Text:find('In stash: 900',1,true)~=nil)
+	check('cash-limit receipt explains retained stash instead of invented earnings',results.CashEarned.Text=='0 CASH EARNED' and results.Receipt.Rewards.Text:find('In stash: 900',1,true)~=nil)
 	send('Find',{Round=2});check('new active deployment clears previous results',panel.Visible and not results.Visible)
 	for _,view in ipairs({{X=1280,Y=662},{X=800,Y=550},{X=320,Y=510},{X=568,Y=262},{X=480,Y=320}})do
 		screen.AbsoluteSize=view;Run.RenderStepped:Fire()

@@ -4,28 +4,26 @@ function M.Start(options)
 	local Players=game:GetService("Players");local UIS=game:GetService("UserInputService");local Run=game:GetService("RunService");local CAS=game:GetService("ContextActionService");local GS=game:GetService("GuiService")
 	local player=Players.LocalPlayer;local pg=player:WaitForChild("PlayerGui");local gui=options.Gui
 	local C=require(game:GetService("ReplicatedStorage").Scavenger.Config)
-	local white=Color3.fromRGB(236,240,224);local green=Color3.fromRGB(124,231,175);local amber=Color3.fromRGB(255,196,94)
-	local muted=Color3.fromRGB(153,174,177);local bg=Color3.fromRGB(20,29,32)
+	local UI=require(game:GetService("ReplicatedStorage").Scavenger:WaitForChild("UI"))
+	local color=UI.Color
+	local white,green,amber,muted=color.Text,color.Accent,color.Warning,color.Muted
 	local connections={};local data;local result;local dismissed;local previousStage;local completedUntil=0;local completionText=""
 	local reviewing=false;local previousMouse,previousIcon,previousSelection;local renderedKey;local marketSequence=0;local objectiveStates={}
-	local receiptCursor=false;local receiptMouse,receiptIcon
+	local receiptCursor=false;local receiptMouse,receiptIcon,receiptSelection
 	local function releaseReceiptCursor()
-		if receiptCursor then UIS.MouseBehavior=receiptMouse or Enum.MouseBehavior.LockCenter;UIS.MouseIconEnabled=receiptIcon;receiptCursor=false end
+		if receiptCursor then UIS.MouseBehavior=receiptMouse or Enum.MouseBehavior.LockCenter;UIS.MouseIconEnabled=receiptIcon;GS.SelectedObject=receiptSelection;receiptCursor=false end
 	end
 	local function connect(signal,callback)table.insert(connections,signal:Connect(callback))end
 	local function frame(name,parent)
-		local f=Instance.new("Frame");f.Name=name;f.BackgroundColor3=bg;f.BackgroundTransparency=.08;f.BorderSizePixel=0;f.Parent=parent
-		local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,8);corner.Parent=f;return f
+		return UI.panel(parent,name,UDim2.new(),UDim2.new(),name=="ScavengerBasics")
 	end
-	local function label(parent,name,y,height,size,color)
-		local t=Instance.new("TextLabel");t.Name=name;t.Position=UDim2.fromOffset(12,y);t.Size=UDim2.new(1,-24,0,height)
-		t.BackgroundTransparency=1;t.Text="";t.TextColor3=color or white;t.Font=Enum.Font.GothamMedium;t.TextSize=size
-		t.TextWrapped=true;t.TextXAlignment=Enum.TextXAlignment.Left;t.TextYAlignment=Enum.TextYAlignment.Top;t.Parent=parent;return t
+	local function label(parent,name,y,height,size,tint)
+		local t=UI.label(parent,name,UDim2.fromOffset(12,y),UDim2.new(1,-24,0,height),"",tint or white,nil,size)
+		t.TextYAlignment=Enum.TextYAlignment.Top
+		return t
 	end
 	local function button(parent,name,text,callback)
-		local b=Instance.new("TextButton");b.Name=name;b.Text=text;b.TextColor3=white;b.Font=Enum.Font.GothamBold;b.TextSize=13
-		b.BackgroundColor3=Color3.fromRGB(43,64,63);b.BorderSizePixel=0;b.TextWrapped=true;b.Selectable=true;b.Parent=parent;b.Activated:Connect(callback)
-		local corner=Instance.new("UICorner");corner.CornerRadius=UDim.new(0,6);corner.Parent=b;return b
+		return UI.button(parent,name,UDim2.new(),UDim2.new(),text,callback)
 	end
 	local objective=frame("CurrentObjective",gui);objective.AnchorPoint=Vector2.new(0,1);objective.Visible=false
 	local heading=label(objective,"Heading",8,18,12,green);heading.Font=Enum.Font.GothamBold
@@ -33,7 +31,7 @@ function M.Start(options)
 	local detail=label(objective,"Detail",70,80,12)
 	local optional=label(objective,"Optional",154,36,12,muted)
 	local helpToggle
-	local help=frame("ScavengerBasics",gui);help.AnchorPoint=Vector2.new(.5,.5);help.Position=UDim2.fromScale(.5,.5);help.Visible=false
+	local help=frame("ScavengerBasics",gui);help.AnchorPoint=Vector2.new(.5,.5);help.Position=UDim2.fromScale(.5,.5);help.Visible=false;help.SelectionGroup=true
 	local setReview,refresh,close
 	local function setCursor(open)
 		if open then
@@ -50,22 +48,28 @@ function M.Start(options)
 		if reviewing==open then return end
 		if open then releaseReceiptCursor() end
 		reviewing=open;help.Visible=open;pg:SetAttribute("ScavengerHelpOpen",open);setCursor(open);renderedKey=nil
+		if open then UI.reveal(help,UI.Alpha.Modal) end
 	end
 	helpToggle=button(gui,"ScavengerHelp","Help [F1]",function()setReview(not reviewing)end);helpToggle.Size=UDim2.fromOffset(88,44)
 	local helpTitle=label(help,"Title",12,30,18,green);helpTitle.Text="SCAVENGER BASICS";helpTitle.Font=Enum.Font.GothamBold
 	close=button(help,"Close","×",function()setReview(false)end);close.Position=UDim2.new(1,-52,0,4);close.Size=UDim2.fromOffset(44,44);close.Modal=true
-	local instructions=Instance.new("ScrollingFrame");instructions.Name="Instructions";instructions.Position=UDim2.fromOffset(12,52);instructions.Size=UDim2.new(1,-24,1,-116)
-	 instructions.BackgroundTransparency=1;instructions.BorderSizePixel=0;instructions.ScrollBarThickness=5;instructions.CanvasSize=UDim2.fromOffset(0,456);instructions.Parent=help
+	local instructions=UI.scroll(help,"Instructions",UDim2.fromOffset(12,52),UDim2.new(1,-24,1,-116));instructions.AutomaticCanvasSize=Enum.AutomaticSize.None
 	local basics=label(instructions,"Basics",0,456,14);basics.Position=UDim2.new();basics.Size=UDim2.new(1,-8,0,456)
 	local skip=button(help,"Skip","Skip tutorial",function()options.Request("Skip");setReview(false)end);skip.Position=UDim2.new(0,12,1,-56);skip.Size=UDim2.new(.5,-18,0,44)
 	local replay=button(help,"Replay","Replay tutorial",function()options.Request("Replay");setReview(false)end);replay.Position=UDim2.new(.5,6,1,-56);replay.Size=UDim2.new(.5,-18,0,44)
 	local results=frame("ExtractionResults",gui);results.AnchorPoint=Vector2.new(0,1);results.Visible=false
-	local resultsTitle=label(results,"Title",8,24,16,green);resultsTitle.Font=Enum.Font.GothamBold
-	local resultsBody=label(results,"Rewards",38,112,13)
-	local marketHint=label(results,"MarketHint",154,48,12,muted)
+	local resultsTitle=label(results,"Title",9,28,18,green);resultsTitle.Font=UI.font("heading")
+	local payout=label(results,"CashEarned",39,35,26,amber);payout.Font=UI.font("mono")
+	payout.TextScaled=true;payout.TextWrapped=false
+	UI.make("UITextSizeConstraint",payout,"TypeLimit",{MinTextSize=12,MaxTextSize=26})
+	local receipt=UI.scroll(results,"Receipt",UDim2.fromOffset(12,80),UDim2.new(1,-24,1,-173))
+	local resultsBody=label(receipt,"Rewards",0,20,13)
+	resultsBody.Position=UDim2.new();resultsBody.Size=UDim2.new(1,-8,0,20)
+	resultsBody.AutomaticSize=Enum.AutomaticSize.Y
+	local marketHint=label(results,"MarketHint",167,36,12,muted)
 	local market=button(results,"Market","Open Market",function()
 		if player:GetAttribute("SOOSpectating") or not data or data.Status=="Active" then return end
-		dismissed=result and result.Id;releaseReceiptCursor();marketSequence+=1;options.OpenMarket(marketSequence)
+		dismissed=result and result.Id;results.Visible=false;pg:SetAttribute("ScavengerResultsOpen",false);releaseReceiptCursor();marketSequence+=1;options.OpenMarket(marketSequence)
 	end);market.Position=UDim2.new(0,12,1,-52);market.Size=UDim2.new(1,-72,0,44)
 	local resultsClose=button(results,"Dismiss","×",function()dismissed=result and result.Id end);resultsClose.Position=UDim2.new(1,-52,1,-52);resultsClose.Size=UDim2.fromOffset(44,44)
 	resultsClose.Modal=true
@@ -76,7 +80,7 @@ function M.Start(options)
 		return "Approach a container and hold E when its search prompt appears.","Press M or select Map to find your destination."
 	end
 	local function blocked()
-		return not gui.Enabled or pg:GetAttribute("ScavengerLobbyOpen") or pg:GetAttribute("ScavengerWeaponShopOpen") or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen")
+		return not gui.Enabled or pg:GetAttribute("ScavengerWeaponShopOpen") or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen")
 	end
 	local function resize()
 		local v=gui.AbsoluteSize;if v.X<=0 or v.Y<=0 then return end
@@ -85,7 +89,7 @@ function M.Start(options)
 		local left=side and 316 or 12
 		local width=math.min(354,v.X-left-12)
 		local bottom=v.Y-72
-		local summaryBottom=(v.X<650 and v.Y>=420 and pg:GetAttribute("ScavengerBossVisible")) and 346 or 236
+		local summaryBottom=(v.X<650 and v.Y>=420 and pg:GetAttribute("ScavengerBossVisible")) and 324 or 214
 		local available=bottom-(side and 8 or summaryBottom+4)
 		local height=math.clamp(available,0,196)
 		objective.Position=UDim2.fromOffset(left,bottom)
@@ -99,20 +103,22 @@ function M.Start(options)
 		local receiptLeft=short and v.X>=650 and 316 or 12
 		results.Position=UDim2.fromOffset(receiptLeft,short and v.Y-12 or bottom)
 		results.Size=UDim2.fromOffset(math.min(354,v.X-receiptLeft-12),math.min(264,v.Y-24))
-		resultsBody.Size=UDim2.new(1,-24,0,short and 100 or 112);marketHint.Position=UDim2.fromOffset(12,short and 140 or 154);marketHint.Size=UDim2.new(1,-24,0,short and 38 or 48)
+		marketHint.Position=UDim2.new(0,12,1,-89)
 		helpToggle.Position=UDim2.new(0,v.X<400 and 120 or 168,1,-56);help.Size=UDim2.fromOffset(math.min(500,v.X-24),math.min(546,v.Y-16))
 		-- Shared with MapClient so a phone's minimap can shrink above this panel.
 		local reserved=results.Visible and results or objective
 		pg:SetAttribute("ScavengerObjectiveTop",reserved.Visible and (reserved.Position.Y.Offset-reserved.Size.Y.Offset) or -1)
 		if pg:GetAttribute("ScavengerMissionTrackerVisible") then pg:SetAttribute("ScavengerObjectiveTop",pg:GetAttribute("ScavengerMissionTrackerTop")) end
 	end
+	local lastHelpKey,lastHelpWidth
+	local lastHelpKey,lastHelpWidth
 	refresh=function()
 		local active=data and data.Phase=="Active" and data.Status=="Active";local spectating=player:GetAttribute("SOOSpectating")
 		if reviewing and (blocked() or spectating) then setReview(false) end
 		results.Visible=not blocked() and not reviewing and result~=nil and result.Id~=dismissed and not active
-		helpToggle.Visible=not blocked() and not spectating and not reviewing and not results.Visible
+		helpToggle.Visible=not blocked() and not spectating and not reviewing and not results.Visible and not pg:GetAttribute("ScavengerStagingVisible")
 		if pg:GetAttribute("ScavengerResultsOpen")~=results.Visible then pg:SetAttribute("ScavengerResultsOpen",results.Visible) end
-		objective.Visible=not blocked() and not reviewing and not results.Visible and data~=nil and not pg:GetAttribute("ScavengerMissionTrackerVisible")
+		objective.Visible=not blocked() and not reviewing and not results.Visible and data~=nil and not pg:GetAttribute("ScavengerMissionTrackerVisible") and not pg:GetAttribute("ScavengerStagingVisible") and not pg:GetAttribute("ScavengerNoticeVisible")
 		local tutorial=data and data.Tutorial or {};local hint,mapHint=inputHint()
 		helpToggle.Text=tostring(UIS:GetLastInputType()):find("Gamepad") and "Help [↑]" or tostring(UIS:GetLastInputType()):find("Touch") and "Help" or "Help [F1]"
 		local key=tostring(data and data.Queued)..":"..tostring(tutorial.Stage)..":"..tostring(tutorial.Revision)..":"..tostring(data and data.Round)..":"..tostring(data and data.Status)..":"..tostring(data and data.CarriedLootValue)..":"..tostring(data and data.UnsecuredValue)..":"..tostring(spectating)..":"..tostring(UIS:GetLastInputType())..":"..tostring(math.floor(os.clock()<completedUntil and completedUntil or 0))
@@ -152,18 +158,22 @@ function M.Start(options)
 		end
 		if result then
 			resultsTitle.Text=result.Reason=="extract" and "EXTRACTION SUCCESSFUL" or "ROUND RESULT"
-			resultsBody.Text="Loot value secured: "..tostring(result.LootValue or 0).." Cash\nCash earned: "..tostring(result.CashEarned or 0).."\nLoot items secured: "..tostring(result.LootCount or 0).."\nPurchased items retained: "..tostring(result.ItemsRetained or 0)..((result.ObjectiveCash or 0)>0 and ("\nObjective reward: "..tostring(result.ObjectiveCash).." Cash") or "")..((result.StashValue or 0)>0 and ("\nIn stash: "..tostring(result.StashValue).." Cash value (cash limit). Sell later.") or "")
+			payout.Text=tostring(result.CashEarned or 0).." CASH EARNED"
+			resultsBody.Text="Loot value secured: "..tostring(result.LootValue or 0).." Cash\nLoot items secured: "..tostring(result.LootCount or 0).."\nPurchased items retained: "..tostring(result.ItemsRetained or 0)..((result.ObjectiveCash or 0)>0 and ("\nObjective reward: "..tostring(result.ObjectiveCash).." Cash") or "")..((result.StashValue or 0)>0 and ("\nIn stash: "..tostring(result.StashValue).." Cash value (cash limit). Sell later.") or "")
 			marketHint.Text=spectating and "Cash buys ammo and medical supplies. Market opens after spectating ends." or "Spend Scavenger Cash on ammunition and medical supplies for your next round."
 			market.Active=not spectating;market.AutoButtonColor=market.Active;market.TextTransparency=market.Active and 0 or .5;market.Text=spectating and "Market after spectating" or UIS.TouchEnabled and "Open Market" or "Open Market [N]"
 		end
 		if reviewing then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
 		local wantsCursor=results.Visible and not spectating
-		if wantsCursor and not receiptCursor then receiptMouse=UIS.MouseBehavior;receiptIcon=UIS.MouseIconEnabled
-		elseif receiptCursor and not wantsCursor then UIS.MouseBehavior=receiptMouse or Enum.MouseBehavior.LockCenter;UIS.MouseIconEnabled=receiptIcon end
+		if wantsCursor and not receiptCursor then
+			receiptMouse=UIS.MouseBehavior;receiptIcon=UIS.MouseIconEnabled;receiptSelection=GS.SelectedObject
+			if tostring(UIS:GetLastInputType()):find("Gamepad") then GS.SelectedObject=market end
+		elseif receiptCursor and not wantsCursor then releaseReceiptCursor() end
 		receiptCursor=wantsCursor
 		if receiptCursor then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
 		resize()
-		if reviewing then
+		if reviewing and (key~=lastHelpKey or help.Size.X.Offset~=lastHelpWidth) then
+			lastHelpKey,lastHelpWidth=key,help.Size.X.Offset
 			local width=math.max(1,help.Size.X.Offset-56)
 			local height=game:GetService("TextService"):GetTextSize(basics.Text,basics.TextSize,basics.Font,Vector2.new(width,1000000)).Y+16
 			basics.Size=UDim2.new(1,-8,0,height);instructions.CanvasSize=UDim2.fromOffset(0,height)
@@ -171,9 +181,7 @@ function M.Start(options)
 	end
 	local controller={}
 	function controller.Open()
-		if blocked() or player:GetAttribute("SOOSpectating") then return false end
-		setReview(true)
-		return reviewing
+		if not blocked() and not player:GetAttribute("SOOSpectating") then setReview(true) end
 	end
 	function controller.Apply(d)
 		local tutorial=d.Tutorial or {};local stage=tutorial.Stage
@@ -196,14 +204,14 @@ function M.Start(options)
 		if reviewing and (input.KeyCode==Enum.KeyCode.Escape or input.KeyCode==Enum.KeyCode.ButtonB) then setReview(false);return end
 		if processed then return end
 		if results.Visible and not player:GetAttribute("SOOSpectating") then
-			if input.KeyCode==Enum.KeyCode.N then dismissed=result and result.Id;releaseReceiptCursor();options.OpenMarket();return
+			if input.KeyCode==Enum.KeyCode.N then dismissed=result and result.Id;results.Visible=false;pg:SetAttribute("ScavengerResultsOpen",false);releaseReceiptCursor();options.OpenMarket();return
 			elseif input.KeyCode==Enum.KeyCode.Escape or input.KeyCode==Enum.KeyCode.ButtonB then dismissed=result and result.Id;return end
 		end
 		if (input.KeyCode==Enum.KeyCode.F1 or input.KeyCode==Enum.KeyCode.DPadUp) and not blocked() and not player:GetAttribute("SOOSpectating") then setReview(not reviewing) end
 	end)
 	function controller.Destroy()
 		if reviewing then setReview(false) end
-		if receiptCursor then UIS.MouseBehavior=receiptMouse or Enum.MouseBehavior.LockCenter;UIS.MouseIconEnabled=receiptIcon end
+		releaseReceiptCursor()
 		for _,connection in ipairs(connections) do connection:Disconnect() end
 		pg:SetAttribute("ScavengerObjectiveTop",-1);pg:SetAttribute("ScavengerHelpOpen",false);pg:SetAttribute("ScavengerResultsOpen",false)
 		objective:Destroy();help:Destroy();helpToggle:Destroy();results:Destroy()

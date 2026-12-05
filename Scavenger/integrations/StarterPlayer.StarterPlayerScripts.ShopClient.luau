@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local SCAVENGER=ReplicatedStorage:GetAttribute("GameMode")=="Scavenger"
+local UI=SCAVENGER and require(ReplicatedStorage:WaitForChild("Scavenger"):WaitForChild("UI"))
 local currency=SCAVENGER and require(ReplicatedStorage:WaitForChild("Scavenger").Config).Economy.CurrencyName or "coins"
 
 local player = Players.LocalPlayer
@@ -258,46 +259,46 @@ local function defaultFeedback()
 	return "Scavenger weapons stay owned across rounds and rejoins."
 end
 
-local blockers={"ScavengerLobbyOpen","ScavengerInventoryOpen","ScavengerMissionsOpen","ScavengerHelpOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerBoardOpen","ScavengerResultsOpen"}
-local function shopBlocked()
-	for _,attribute in ipairs(blockers) do
-		if player.PlayerGui:GetAttribute(attribute) then return true end
-	end
-	return false
-end
-
 if SCAVENGER then
-	BG_COLOR=Color3.fromRGB(20,29,32);CARD_COLOR=Color3.fromRGB(29,42,45);ACCENT_COLOR=Color3.fromRGB(43,64,63)
-	TEXT_COLOR=Color3.fromRGB(236,240,224);PRICE_COLOR=Color3.fromRGB(255,196,94);OWNED_COLOR=Color3.fromRGB(124,231,175);CANT_AFFORD_COLOR=Color3.fromRGB(60,72,74)
+	local color=UI.Color
+	BG_COLOR=color.Background;CARD_COLOR=color.Raised;ACCENT_COLOR=color.Button
+	TEXT_COLOR=color.Text;PRICE_COLOR=color.Warning;OWNED_COLOR=color.Accent;CANT_AFFORD_COLOR=color.Surface
 	screenGui.IgnoreGuiInset=false;toggleGui.IgnoreGuiInset=false
 	toggleGui.DisplayOrder=16 -- The shop control sits over the summary panel (order 15).
-	shopFrame.BackgroundColor3=BG_COLOR;shopFrame.BorderSizePixel=0;shopCorner.CornerRadius=UDim.new(0,8)
-	shopStroke.Color=ACCENT_COLOR;titleBar.BackgroundColor3=BG_COLOR
+	shopFrame.BackgroundColor3=BG_COLOR;shopFrame.BorderSizePixel=0;shopCorner.CornerRadius=UDim.new(0,UI.Radius.Sharp)
+	shopStroke.Color=color.Line;titleBar.BackgroundColor3=BG_COLOR
 	titleBar.Size=UDim2.new(1,0,0,92);titleLabel.Size=UDim2.new(1,-80,0,32);titleLabel.Position=UDim2.fromOffset(16,8)
-	titleLabel.Font=Enum.Font.GothamBold;titleLabel.TextScaled=false;titleLabel.TextSize=18;titleLabel.TextColor3=OWNED_COLOR
+	titleLabel.Font=UI.font("heading");titleLabel.TextScaled=false;titleLabel.TextSize=20;titleLabel.TextColor3=OWNED_COLOR
 	coinsFrame.Position=UDim2.fromOffset(16,46);coinsFrame.AnchorPoint=Vector2.new(0,0);coinsFrame.Size=UDim2.new(1,-32,0,40);coinsFrame.BackgroundColor3=ACCENT_COLOR
 	coinsIcon.Visible=false;coinsLabel.Position=UDim2.fromOffset(8,0);coinsLabel.Size=UDim2.new(1,-16,1,0)
 	coinsLabel.Font=Enum.Font.GothamMedium;coinsLabel.TextScaled=false;coinsLabel.TextSize=15;coinsLabel.Text="Loading Scavenger Cash…";coinsLabel.TextXAlignment=Enum.TextXAlignment.Left
-	closeButton.Position=UDim2.new(1,-60,0,4);closeButton.Size=UDim2.fromOffset(44,44);closeButton.BackgroundColor3=ACCENT_COLOR;closeCorner.CornerRadius=UDim.new(0,6)
+	closeButton.Position=UDim2.new(1,-60,0,4);closeButton.Size=UDim2.fromOffset(44,44);closeButton.BackgroundColor3=ACCENT_COLOR;closeCorner.CornerRadius=UDim.new(0,UI.Radius.Sharp)
 	closeButton.Modal=true
 	closeButton.Font=Enum.Font.GothamBold;closeButton.TextScaled=false;closeButton.TextSize=16
-	scrollFrame.Position=UDim2.fromOffset(16,98);scrollFrame.Size=UDim2.new(1,-32,1,-164);scrollFrame.ScrollBarImageColor3=OWNED_COLOR;listLayout.Padding=UDim.new(0,8)
+	scrollFrame.Position=UDim2.fromOffset(16,98);scrollFrame.Size=UDim2.new(1,-32,1,-164);scrollFrame.ScrollBarImageColor3=OWNED_COLOR;listLayout.Padding=UDim.new(0,UI.Space.Small)
 	shopSizeConstraint.MaxSize=Vector2.new(560,560)
 	toggleSizeConstraint.MaxSize=Vector2.new(144,44);toggleButton.Size=UDim2.fromOffset(144,44);toggleButton.Position=UDim2.new(1,-12,0,12);toggleButton.AnchorPoint=Vector2.new(1,0)
-	toggleButton.BackgroundTransparency=0;toggleButton.BackgroundColor3=ACCENT_COLOR;toggleButton.Font=Enum.Font.GothamBold;toggleButton.TextScaled=false;toggleButton.TextSize=14;toggleButton.TextStrokeTransparency=1;toggleCorner.CornerRadius=UDim.new(0,6)
+	toggleButton.BackgroundTransparency=0;toggleButton.BackgroundColor3=ACCENT_COLOR;toggleButton.Font=Enum.Font.GothamBold;toggleButton.TextScaled=false;toggleButton.TextSize=14;toggleButton.TextStrokeTransparency=1;toggleCorner.CornerRadius=UDim.new(0,UI.Radius.Sharp)
 	-- Cash is already visible in the Scavenger summary and in the shop header.
 	coinsCounter.Visible=false
+	local blockers={"ScavengerInventoryOpen","ScavengerMissionsOpen","ScavengerHelpOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerBoardOpen","ScavengerResultsOpen","ScavengerStagingVisible"}
 	local function updateToggle()
-		toggleButton.Visible=not shopBlocked()
+		for _,attribute in ipairs(blockers) do
+			if player.PlayerGui:GetAttribute(attribute) then toggleButton.Visible=false;return end
+		end
+		toggleButton.Visible=true
 	end
 	for _,attribute in ipairs(blockers) do player.PlayerGui:GetAttributeChangedSignal(attribute):Connect(updateToggle) end
 	updateToggle()
+	UI.focus(closeButton);UI.focus(toggleButton)
+	UI.line(titleBar,"Accent",UDim2.new(),UDim2.fromOffset(32,2),color.Accent)
 	local function resizeShop()
 		local view=screenGui.AbsoluteSize;if view.X<=0 or view.Y<=0 then return end
 		shopFrame.Size=UDim2.fromOffset(math.min(560,view.X-24),math.min(560,view.Y-12))
-		local summaryWidth=math.min(292,view.X-24)
-		local shifted=view.X<650 and view.Y>=420 and player.PlayerGui:GetAttribute("ScavengerBossVisible")
-		toggleButton.Position=UDim2.fromOffset(12+summaryWidth/2+4,shifted and 298 or 188);toggleButton.AnchorPoint=Vector2.new(0,0);toggleButton.Size=UDim2.fromOffset(summaryWidth/2-16,44)
+		local summaryTop=view.X<650 and view.Y>=420 and player.PlayerGui:GetAttribute("ScavengerBossVisible") and 122 or 12
+		toggleButton.Position=UDim2.fromOffset(154,summaryTop+158)
+		toggleButton.AnchorPoint=Vector2.new(0,0)
+		toggleButton.Size=UDim2.fromOffset(110,44)
 	end
 	resizeShop();screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeShop)
 	player.PlayerGui:GetAttributeChangedSignal("ScavengerBossVisible"):Connect(resizeShop)
@@ -412,13 +413,13 @@ local function buildCards(catalog)
 		buyCorner.CornerRadius = UDim.new(0, 0)
 		buyCorner.Parent = buyButton
 		if SCAVENGER then
-			card.Size=UDim2.new(1,-8,0,160);card.BorderSizePixel=0;cardCorner.CornerRadius=UDim.new(0,6)
-			icon.Size=UDim2.fromOffset(48,48);icon.Position=UDim2.fromOffset(12,12);icon.AnchorPoint=Vector2.new(0,0)
-			nameLabel.Position=UDim2.fromOffset(76,8);nameLabel.Size=UDim2.new(1,-88,0,24);nameLabel.Font=Enum.Font.GothamBold;nameLabel.TextScaled=false;nameLabel.TextSize=16
-			statsLabel.Position=UDim2.fromOffset(76,34);statsLabel.Size=UDim2.new(1,-88,0,38);statsLabel.Font=Enum.Font.GothamMedium;statsLabel.TextScaled=false;statsLabel.TextWrapped=true;statsLabel.TextSize=13
-			descLabel.Position=UDim2.fromOffset(12,74);descLabel.Size=UDim2.new(1,-24,0,26);descLabel.Font=Enum.Font.GothamMedium;descLabel.TextWrapped=true;descLabel.TextSize=13
-			priceLabel.Position=UDim2.fromOffset(12,106);priceLabel.Size=UDim2.new(1,-124,0,44);priceLabel.Font=Enum.Font.GothamMedium;priceLabel.TextScaled=false;priceLabel.TextWrapped=true;priceLabel.TextSize=13
-			buyButton.Position=UDim2.new(1,-12,0,106);buyButton.AnchorPoint=Vector2.new(1,0);buyButton.Size=UDim2.fromOffset(96,44);buyButton.Font=Enum.Font.GothamBold;buyButton.TextScaled=false;buyButton.TextWrapped=true;buyButton.TextSize=13;buyButton.BorderSizePixel=0;buyCorner.CornerRadius=UDim.new(0,6)
+			card.Size=UDim2.new(1,-8,0,160);UI.focus(buyButton);UI.line(card,"Accent",UDim2.new(),UDim2.fromOffset(2,160),UI.Color.AccentDim);card.BorderSizePixel=0;cardCorner.CornerRadius=UDim.new(0,UI.Radius.Sharp)
+			icon.Size=UDim2.fromOffset(48,48);icon.Position=UDim2.fromOffset(12,12);icon.AnchorPoint=Vector2.new(0,0);icon.BackgroundColor3=UI.Color.Background;icon.BackgroundTransparency=0
+			nameLabel.Position=UDim2.fromOffset(76,8);nameLabel.Size=UDim2.new(1,-88,0,24);nameLabel.Font=UI.font("heading");nameLabel.TextScaled=false;nameLabel.TextSize=16
+			statsLabel.Position=UDim2.fromOffset(76,34);statsLabel.Size=UDim2.new(1,-88,0,38);statsLabel.Font=UI.font("mono");statsLabel.TextScaled=false;statsLabel.TextWrapped=true;statsLabel.TextSize=12;statsLabel.TextColor3=UI.Color.Muted
+			descLabel.Position=UDim2.fromOffset(12,74);descLabel.Size=UDim2.new(1,-24,0,26);descLabel.Font=UI.font();descLabel.TextWrapped=true;descLabel.TextSize=13;descLabel.TextColor3=UI.Color.Text
+			priceLabel.Position=UDim2.fromOffset(12,106);priceLabel.Size=UDim2.new(1,-124,0,44);priceLabel.Font=UI.font("mono");priceLabel.TextScaled=false;priceLabel.TextWrapped=true;priceLabel.TextSize=13
+			buyButton.Position=UDim2.new(1,-12,0,106);buyButton.AnchorPoint=Vector2.new(1,0);buyButton.Size=UDim2.fromOffset(96,44);buyButton.Font=UI.font("heading");buyButton.TextScaled=false;buyButton.TextWrapped=true;buyButton.TextSize=13;buyButton.BorderSizePixel=0;buyCorner.CornerRadius=UDim.new(0,UI.Radius.Sharp)
 		end
 
 		buyButtons[weapon.name] = buyButton
@@ -481,16 +482,24 @@ end
 
 local mouseUnlockConnection = nil
 local hiddenGuis = {}
+local selection=SCAVENGER and game:GetService("GuiService")
+local previousSelection
 
 local function setShopVisible(visible)
-	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (shopBlocked() or not toggleGui.Enabled))) then return end
+	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (not toggleButton.Visible or not toggleGui.Enabled))) then return end
 	if SCAVENGER and shopFrame.Visible==visible then return end
 	shopFrame.Visible = visible
 	local playerGui = player:FindFirstChild("PlayerGui")
 	if SCAVENGER and playerGui then playerGui:SetAttribute("ScavengerWeaponShopOpen",visible) end
 
 	if visible then
-		if SCAVENGER then sendCatalogRemote:FireServer() end
+		if SCAVENGER then
+			sendCatalogRemote:FireServer()
+			if tostring(UserInputService:GetLastInputType()):find("Gamepad") then
+				previousSelection=selection.SelectedObject;selection.SelectedObject=closeButton
+			end
+			UI.reveal(shopFrame,0)
+		end
 		-- Hide all other ScreenGuis while shop is open
 		if playerGui then
 			for _, gui in ipairs(playerGui:GetChildren()) do
@@ -507,6 +516,7 @@ local function setShopVisible(visible)
 			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 		end)
 	else
+		if SCAVENGER and selection.SelectedObject==closeButton then selection.SelectedObject=previousSelection end
 		-- Restore previously hidden ScreenGuis
 		for gui in pairs(hiddenGuis) do
 			if gui.Parent then
@@ -533,6 +543,9 @@ local function setShopVisible(visible)
 	end
 end
 
+if SCAVENGER then
+	player.PlayerGui:GetAttributeChangedSignal("ScavengerGearRequested"):Connect(function()setShopVisible(true)end)
+end
 player:GetAttributeChangedSignal("SOOSpectating"):Connect(function()
 	if player:GetAttribute("SOOSpectating") and shopFrame.Visible then setShopVisible(false) end
 end)
@@ -569,9 +582,6 @@ updateShopRemote.OnClientEvent:Connect(function(coins, owned,result)
 end)
 
 if SCAVENGER then
-	player.PlayerGui:GetAttributeChangedSignal("ScavengerWeaponShopRequested"):Connect(function()
-		setShopVisible(true)
-	end)
 	player:GetAttributeChangedSignal("ScavengerDataReady"):Connect(function()
 		updateBuyButtons();if not pendingPurchase and os.clock()>=feedbackUntil then shopFeedback.Text=defaultFeedback() end
 	end)
@@ -598,10 +608,6 @@ end)
 
 -- B key to toggle shop
 UserInputService.InputBegan:Connect(function(input, processed)
-	if SCAVENGER and shopFrame.Visible and (input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.Escape) then
-		setShopVisible(false)
-		return
-	end
 	if processed then return end
 	if input.KeyCode == Enum.KeyCode.B then
 		setShopVisible(not shopFrame.Visible)

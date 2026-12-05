@@ -9,6 +9,7 @@ local CAS = game:GetService("ContextActionService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local cameraEvent = RS:WaitForChild("FirstPersonEvent")
+local UI = RS:GetAttribute("GameMode") == "Scavenger" and require(RS:WaitForChild("Scavenger"):WaitForChild("UI"))
 local Flight = require(RS:WaitForChild("Scavenger"):WaitForChild("SpectatorFlight"))
 
 -- A local, noninteractive subject detaches the camera even between characters.
@@ -93,7 +94,18 @@ local nextButton = button("Next", 0.5, 0.5, "Next ›")
 local modeButton = button("Mode", 0, 1, "Watch player [F]")
 modeButton.Position = UDim2.new(0, 10, 1, -36)
 modeButton.Size = UDim2.new(1, -20, 0, 30)
-local flight = Flight.new(gui)
+if UI then
+ UI.authored(panel)
+ UI.trim(panel)
+ panel.BackgroundTransparency = UI.Alpha.Hud
+ panel.Size=UDim2.new(1,-24,0,194)
+ limit.MaxSize=Vector2.new(440,194)
+ UI.type(indicator,"mono",12,UI.Color.Accent)
+ UI.type(targetLabel,"heading",17,UI.Color.Text)
+ UI.type(timer,"mono",12,UI.Color.Warning)
+ for _,control in ipairs({previous,nextButton,modeButton}) do UI.focus(control) end
+end
+local flight = Flight.new(gui,UI)
 
 local spectating = false
 local mode = "Free"

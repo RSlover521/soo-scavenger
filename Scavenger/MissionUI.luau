@@ -5,25 +5,26 @@ function M.Start(options)
 	local CAS=game:GetService("ContextActionService");local GS=game:GetService("GuiService")
 	local pg=Players.LocalPlayer:WaitForChild("PlayerGui");local gui=options.Gui
 	local Palette=require(game.ReplicatedStorage.Scavenger.RarityPresentation)
-	local white=Color3.fromRGB(236,240,224);local green=Color3.fromRGB(124,231,175);local muted=Color3.fromRGB(153,174,177)
+	local UI=require(game.ReplicatedStorage.Scavenger:WaitForChild("UI"))
+	local color=UI.Color
+	local white,green,muted=color.Text,color.Accent,color.Muted
 	local connections={};local data;local previous={};local rows={};local pending;local noticeUntil=0;local noticeKind
 	local oldMouse,oldIcon,oldSelection;local setOpen;local refresh
 	local function connect(event,fn)table.insert(connections,event:Connect(fn))end
 	local function frame(parent,name)
-		local f=Instance.new("Frame");f.Name=name;f.BackgroundColor3=Color3.fromRGB(20,29,32);f.BorderSizePixel=0;f.Parent=parent
-		local c=Instance.new("UICorner");c.CornerRadius=UDim.new(0,8);c.Parent=f;return f
+		return UI.panel(parent,name,UDim2.new(),UDim2.new(),name=="Missions")
 	end
-	local function label(parent,name,y,h,size,color)
-		local t=Instance.new("TextLabel");t.Name=name;t.Position=UDim2.fromOffset(12,y);t.Size=UDim2.new(1,-24,0,h)
-		t.BackgroundTransparency=1;t.Text="";t.TextColor3=color or white;t.TextSize=size;t.Font=Enum.Font.GothamMedium
-		t.TextWrapped=true;t.TextXAlignment=Enum.TextXAlignment.Left;t.TextYAlignment=Enum.TextYAlignment.Top;t.Parent=parent;return t
+	local function label(parent,name,y,h,textSize,tint)
+		local t=UI.label(parent,name,UDim2.fromOffset(12,y),UDim2.new(1,-24,0,h),"",tint or white,nil,textSize)
+		t.TextYAlignment=Enum.TextYAlignment.Top
+		return t
 	end
 	local function button(parent,name,text,fn)
-		local b=Instance.new("TextButton");b.Name=name;b.Text=text;b.TextSize=13;b.Font=Enum.Font.GothamBold;b.TextColor3=white
-		b.BackgroundColor3=Color3.fromRGB(43,64,63);b.BorderSizePixel=0;b.TextWrapped=true;b.Parent=parent
-		connect(b.Activated,fn);return b
+		local b=UI.button(parent,name,UDim2.new(),UDim2.new(),text)
+		connect(b.Activated,fn)
+		return b
 	end
-	local panel=frame(gui,"Missions");panel.AnchorPoint=Vector2.new(.5,.5);panel.Position=UDim2.fromScale(.5,.5);panel.Visible=false
+	local panel=frame(gui,"Missions");panel.AnchorPoint=Vector2.new(.5,.5);panel.Position=UDim2.fromScale(.5,.5);panel.Visible=false;panel.SelectionGroup=true
 	label(panel,"Title",12,28,20,green).Text="GUIDED MISSIONS"
 	label(panel,"Subtitle",44,36,12,muted).Text="One-time goals · Rewards add to your Scavenger Cash"
 	local close=button(panel,"Close","×",function()setOpen(false)end);close.Position=UDim2.new(1,-56,0,4);close.Size=UDim2.fromOffset(44,44);close.Modal=true
@@ -46,14 +47,14 @@ function M.Start(options)
 	local toast=frame(gui,"MissionNotice");toast.Visible=false;local toastText=label(toast,"Text",8,40,12,green)
 	local function tell(text)feedback.Text=text;toastText.Text=text;noticeUntil=os.clock()+4;noticeKind="Updated" end
 	local function blocked()
-		return not gui.Enabled or pg:GetAttribute("ScavengerLobbyOpen") or pg:GetAttribute("ScavengerWeaponShopOpen") or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or
+		return not gui.Enabled or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or
 			pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerHelpOpen") or pg:GetAttribute("ScavengerBoardOpen") or pg:GetAttribute("ScavengerResultsOpen")
 	end
 	setOpen=function(open)
 		if open and blocked() then return end
 		if panel.Visible==open then return end
 		panel.Visible=open;pg:SetAttribute("ScavengerMissionsOpen",open)
-		if open then noticeKind=nil end
+		if open then noticeKind=nil;UI.reveal(panel,UI.Alpha.Modal) end
 		if open then
 			oldMouse=UIS.MouseBehavior;oldIcon=UIS.MouseIconEnabled;oldSelection=GS.SelectedObject
 			UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true;GS.SelectedObject=close
@@ -65,15 +66,15 @@ function M.Start(options)
 	end
 	local function row(entry,index)
 		local r=rows[entry.Id];if r then return r end
-		local card=frame(list,entry.Id);card.Size=UDim2.new(1,-8,0,216);card.LayoutOrder=index
-		card.BackgroundColor3=Palette.GetStyle(entry.Rarity).Background
+		local card=UI.line(list,entry.Id,UDim2.new(),UDim2.new(1,-8,0,216),Palette.GetStyle(entry.Rarity).Background)
+		card.LayoutOrder=index
 		local stroke=Instance.new("UIStroke");stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border;stroke.Color=Palette.GetColor(entry.Rarity);stroke.Parent=card
 		local name=label(card,"Name",8,24,16);name.Font=Enum.Font.GothamBold
 		local rarity=label(card,"Rarity",34,20,12)
 		local desc=label(card,"Description",58,48,13)
 		local progress=label(card,"Progress",110,22,13)
-		local bar=frame(card,"Bar");bar.Position=UDim2.fromOffset(12,138);bar.Size=UDim2.new(1,-24,0,4)
-		local fill=frame(bar,"Fill");fill.BackgroundColor3=Palette.GetColor(entry.Rarity)
+		local bar=UI.line(card,"Bar",UDim2.fromOffset(12,138),UDim2.new(1,-24,0,4),color.Background)
+		local fill=UI.line(bar,"Fill",UDim2.new(),UDim2.fromScale(0,1),Palette.GetColor(entry.Rarity))
 		local claim
 		claim=button(card,"Claim","Claim Reward",function()
 			if pending or not claim.Active then return end
@@ -89,7 +90,7 @@ function M.Start(options)
 		panel.Size=UDim2.fromOffset(math.min(580,v.X-16),math.min(650,v.Y-12))
 		local navLeft=v.X<400 and 216 or 264
 		local navWidth=math.max(44,math.min(116,v.X-navLeft-12));nav.Position=UDim2.new(0,navLeft,1,-56);nav.Size=UDim2.fromOffset(navWidth,44)
-		nav.TextSize=13;nav.Visible=not blocked() and not panel.Visible
+		nav.TextSize=13;nav.Visible=not blocked() and not panel.Visible and not pg:GetAttribute("ScavengerStagingVisible")
 		local missions=data and data.Missions;local tutorial=data and data.Tutorial or {}
 		local teaching=tutorial.Reviewing or (not tutorial.Completed and not tutorial.Skipped)
 		local tracked
@@ -105,7 +106,7 @@ function M.Start(options)
 			if missions.Tracked==entry.Id then tracked=entry end
 		end
 		preference.Text=missions and missions.Hidden and "Show tracker" or "Hide tracker"
-		tracker.Visible=not blocked() and not panel.Visible and not teaching and missions~=nil and not missions.Hidden and tracked~=nil and data.Status=="Active" and
+		tracker.Visible=not blocked() and not pg:GetAttribute("ScavengerNoticeVisible") and not panel.Visible and not teaching and missions~=nil and not missions.Hidden and tracked~=nil and data.Status=="Active" and
 			(v.Y>=420 or v.X>=700) and not ((v.X<650 or v.Y<420) and pg:GetAttribute("ScavengerBossVisible"))
 		local left=v.Y<420 and v.X>=520 and 316 or 12
 		local width=v.Y<420 and math.min(280,v.X-left-180) or math.min(354,v.X-left-12)
@@ -119,10 +120,7 @@ function M.Start(options)
 		if pending and os.clock()-pending.At>8 then pending=nil;feedback.Text="Claim still awaiting confirmation. Reopen Missions to check before retrying." end
 	end
 	local controller={}
-	function controller.Open()
-		setOpen(true)
-		return panel.Visible
-	end
+	function controller.Open() setOpen(true) end
 	function controller.Apply(d)
 		local completed,changed,claimed=0,0,0
 		for _,entry in ipairs(d.Missions and d.Missions.Entries or {}) do

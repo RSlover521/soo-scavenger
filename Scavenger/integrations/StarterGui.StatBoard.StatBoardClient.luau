@@ -20,7 +20,13 @@ if not statBoardFolder then return end
 local screenGui = statBoardFolder:WaitForChild("StatBoardGui", 10)
 if not screenGui then return end
 
+local UI = SCAVENGER and require(ReplicatedStorage:WaitForChild("Scavenger"):WaitForChild("UI"))
+local color = UI and UI.Color
 local container = screenGui.Container
+if UI then
+	UI.authored(screenGui);UI.trim(container)
+	container.SelectionGroup=true
+end
 local playersTab = container.PlayersTab
 local settingsTab = container.SettingsTab
 local tabBar = container.TabBar
@@ -30,6 +36,11 @@ local bluePlayerList = playersTab:FindFirstChild("BluePlayerList")
 local redPlayerList = playersTab:FindFirstChild("RedPlayerList")
 local leaveButton = tabBar:FindFirstChild("LeaveRoomButton")
 local mobileToggle = screenGui.MobileToggle
+if UI then
+	for _,control in ipairs({playersTabBtn,settingsTabBtn,leaveButton,mobileToggle}) do
+		UI.focus(control)
+	end
+end
 
 -----------------------------------------
 -- TAB SWITCHING
@@ -46,14 +57,14 @@ local function switchTab(tabName: string)
 	local settingsStroke = settingsTabBtn:FindFirstChild("ActiveStroke")
 
 	if tabName == "Players" then
-		playersTabBtn.TextColor3 = Color3.fromRGB(200, 200, 220)
+		playersTabBtn.TextColor3 = (UI and color.Text or Color3.fromRGB(200, 200, 220))
 		if playersStroke then playersStroke.Transparency = 0 end
-		settingsTabBtn.TextColor3 = Color3.fromRGB(140, 140, 160)
+		settingsTabBtn.TextColor3 = (UI and color.Muted or Color3.fromRGB(140, 140, 160))
 		if settingsStroke then settingsStroke.Transparency = 1 end
 	else
-		settingsTabBtn.TextColor3 = Color3.fromRGB(200, 200, 220)
+		settingsTabBtn.TextColor3 = (UI and color.Text or Color3.fromRGB(200, 200, 220))
 		if settingsStroke then settingsStroke.Transparency = 0 end
-		playersTabBtn.TextColor3 = Color3.fromRGB(140, 140, 160)
+		playersTabBtn.TextColor3 = (UI and color.Muted or Color3.fromRGB(140, 140, 160))
 		if playersStroke then playersStroke.Transparency = 1 end
 	end
 end
@@ -99,7 +110,7 @@ local function createPlayerRow(playerObj: Player): Frame
 	local row = Instance.new("Frame")
 	row.Name = playerObj.Name
 	row.Size = UDim2.new(1, 0, 0, 22)
-	row.BackgroundColor3 = Color3.fromRGB(18, 18, 28)
+	row.BackgroundColor3 = (UI and color.Surface or Color3.fromRGB(18, 18, 28))
 	row.BackgroundTransparency = 0.3
 	row.BorderSizePixel = 0
 
@@ -118,7 +129,7 @@ local function createPlayerRow(playerObj: Player): Frame
 	nameLabel.Size = UDim2.new(0.42, 0, 1, 0)
 	nameLabel.BackgroundTransparency = 1
 	nameLabel.Text = playerObj.DisplayName
-	nameLabel.TextColor3 = (playerObj.Team and not playerObj.Neutral) and playerObj.Team.TeamColor.Color or Color3.fromRGB(200, 200, 220)
+	nameLabel.TextColor3 = (playerObj.Team and not playerObj.Neutral) and playerObj.Team.TeamColor.Color or (UI and color.Text or Color3.fromRGB(200, 200, 220))
 	nameLabel.Font = Enum.Font.Gotham
 	nameLabel.TextScaled = true
 	nameLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -293,12 +304,12 @@ end
 -----------------------------------------
 local isVisible = false
 local mouseUnlockConnection = nil
-local tabBeforeLobbySettings
 
+local menuClose
 local function showBoard()
 	if isVisible then return end
 	if SCAVENGER then
-		for _,attribute in ipairs({"ScavengerLobbyOpen","ScavengerInventoryOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerHelpOpen","ScavengerMissionsOpen","ScavengerResultsOpen","ScavengerWeaponShopOpen"}) do
+		for _,attribute in ipairs({"ScavengerInventoryOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerHelpOpen","ScavengerMissionsOpen","ScavengerResultsOpen","ScavengerWeaponShopOpen"}) do
 			if playerGui:GetAttribute(attribute) then return end
 		end
 		if not screenGui.Enabled then return end
@@ -306,6 +317,7 @@ local function showBoard()
 	end
 	isVisible = true
 	container.Visible = true
+	if UI then UI.reveal(container,container.BackgroundTransparency) end
 	refreshAllPlayers()
 	-- Force mouse unlocked and visible every frame (first-person camera overrides it otherwise)
 	UserInputService.MouseIconEnabled = true
@@ -316,14 +328,12 @@ end
 
 local function hideBoard()
 	if not isVisible then return end
-	if SCAVENGER then playerGui:SetAttribute("ScavengerBoardOpen",false) end
 	isVisible = false
-	if tabBeforeLobbySettings then
-		switchTab(tabBeforeLobbySettings)
-		tabBeforeLobbySettings = nil
-		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(container) then GuiService.SelectedObject = nil end
-	end
 	container.Visible = false
+	if UI then
+		playerGui:SetAttribute("ScavengerBoardOpen",false)
+		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(container) then GuiService.SelectedObject=nil end
+	end
 
 -- Permanently hide the TABtext ScreenGui the first time the StatBoard is opened
 local tabTextGui = playerGui:FindFirstChild("TABtext")
@@ -350,6 +360,18 @@ end
 	end
 end
 
+if UI then
+	menuClose=UI.button(container,"Close",UDim2.new(1,-48,0,4),UDim2.fromOffset(44,44),"×",hideBoard)
+	menuClose.ZIndex=10
+	playerGui:GetAttributeChangedSignal("ScavengerSettingsRequested"):Connect(function()
+		switchTab("Settings")
+		showBoard()
+		if isVisible and tostring(UserInputService:GetLastInputType()):find("Gamepad") then GuiService.SelectedObject=menuClose end
+	end)
+	UserInputService.InputBegan:Connect(function(input)
+		if isVisible and (input.KeyCode==Enum.KeyCode.Escape or input.KeyCode==Enum.KeyCode.ButtonB) then hideBoard() end
+	end)
+end
 local function toggleBoard()
 	if isVisible then
 		hideBoard()
@@ -364,10 +386,6 @@ if SCAVENGER then script.Destroying:Connect(function() playerGui:SetAttribute("S
 -----------------------------------------
 -- Tab key: hold to show, release to hide (PC)
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
-	if tabBeforeLobbySettings and (input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.Escape) then
-		hideBoard()
-		return
-	end
 	if input.KeyCode == Enum.KeyCode.Tab then
 		showBoard()
 	end
@@ -431,7 +449,7 @@ local function createTeamButton(teamName: string, teamColor: Color3): TextButton
 	local btn = Instance.new("TextButton")
 	btn.Name = teamName .. "Button"
 	btn.Size = UDim2.new(0.48, 0, 0, 36)
-	btn.BackgroundColor3 = Color3.fromRGB(18, 18, 28)
+	btn.BackgroundColor3 = (UI and color.Surface or Color3.fromRGB(18, 18, 28))
 	btn.BackgroundTransparency = 0.3
 	btn.BorderSizePixel = 0
 	btn.Text = "Join " .. teamName .. " Team"
@@ -507,40 +525,38 @@ updateTeamButtonHighlights()
 -----------------------------------------
 -- LEAVE ROOM BUTTON
 -----------------------------------------
-if SCAVENGER then
-	local round = ReplicatedStorage:WaitForChild("Scavenger")
-	local confirmUntil = 0
+if UI then
+	local round=ReplicatedStorage:WaitForChild("Scavenger")
 	local confirmRound
-	local function resetLeave()
-		confirmUntil = 0
-		leaveButton.Text = tabBeforeLobbySettings and "Back to lobby" or "Return to lobby"
+	local confirmUntil=0
+	local confirm=UI.panel(screenGui,"ConfirmLeaveRoom",UDim2.fromScale(.5,.5),UDim2.new(.9,0,0,160),true)
+	confirm.AnchorPoint=Vector2.new(.5,.5);confirm.Visible=false;confirm.ZIndex=20
+	UI.make("UISizeConstraint",confirm,"Limit",{MaxSize=Vector2.new(410,160)})
+	UI.label(confirm,"Title",UDim2.fromOffset(12,9),UDim2.new(1,-24,0,26),"RETURN TO LOBBY?",color.Accent,"heading",18)
+	UI.label(confirm,"Warning",UDim2.fromOffset(12,39),UDim2.new(1,-24,0,54),"Leaving the room forfeits any unsecured loot.",color.Text)
+	local cancel
+	local function dismiss()
+		confirm.Visible=false
+		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(confirm) then GuiService.SelectedObject=leaveButton end
 	end
-	resetLeave()
-	container:GetPropertyChangedSignal("Visible"):Connect(resetLeave)
-	playerGui:GetAttributeChangedSignal("ScavengerSettingsRequested"):Connect(function()
-		if isVisible then return end
-		showBoard()
-		if not isVisible then return end
-		tabBeforeLobbySettings = activeTab
-		switchTab("Settings")
-		leaveButton.Text = "Back to lobby"
-		if UserInputService:GetLastInputType().Name:match("^Gamepad") then GuiService.SelectedObject = leaveButton end
-	end)
-	leaveButton.Activated:Connect(function()
-		if tabBeforeLobbySettings then hideBoard();return end
-		local id = round:GetAttribute("Round")
-		if player:GetAttribute("ScavengerStatus") == "Active" and (os.clock() >= confirmUntil or confirmRound ~= id) then
-			confirmRound = id
-			confirmUntil = os.clock() + 5
-			leaveButton.Text = "Forfeit loot and return?"
-			task.delay(5, function() if os.clock() >= confirmUntil then resetLeave() end end)
-			return
+	cancel=UI.button(confirm,"Cancel",UDim2.new(0,12,1,-56),UDim2.new(.5,-16,0,44),"Stay",dismiss)
+	UI.button(confirm,"Leave",UDim2.new(.5,4,1,-56),UDim2.new(.5,-16,0,44),"Return to lobby",function()
+		dismiss()
+		if os.clock()<confirmUntil and confirmRound==round:GetAttribute("Round") then
+			leaveRoomRemote:FireServer(confirmRound);hideBoard()
 		end
-		leaveRoomRemote:FireServer(id)
-		hideBoard()
+	end,true)
+	container:GetPropertyChangedSignal("Visible"):Connect(function()if not container.Visible then dismiss() end end)
+	leaveButton.Activated:Connect(function()
+		local id=round:GetAttribute("Round")
+		if player:GetAttribute("ScavengerStatus")~="Active" then leaveRoomRemote:FireServer(id);hideBoard();return end
+		confirmRound=id;confirmUntil=os.clock()+5
+		confirm.Visible=true;UI.reveal(confirm,UI.Alpha.Modal)
+		task.delay(5,function()if confirm.Visible and os.clock()>=confirmUntil then dismiss() end end)
+		if tostring(UserInputService:GetLastInputType()):find("Gamepad") then GuiService.SelectedObject=cancel end
 	end)
 else
-	leaveButton.MouseButton1Click:Connect(function() leaveRoomRemote:FireServer() end)
+	leaveButton.MouseButton1Click:Connect(function()leaveRoomRemote:FireServer()end)
 end
 
 -----------------------------------------
@@ -552,15 +568,10 @@ if settingsList then
 	-- Exposure Compensation toggle
 	local exposureRow = settingsList:FindFirstChild("ExposureCompRow")
 	if exposureRow then
-		if SCAVENGER then
-			local caption = exposureRow:FindFirstChildWhichIsA("TextLabel")
-			if caption then caption.Text = "EXPOSURE" end
-		end
 		local exposureBtn = exposureRow:FindFirstChild("ToggleButton")
 		if exposureBtn then
 			local exposureOn = false
-			local toggleExposure = SCAVENGER and exposureBtn.Activated or exposureBtn.MouseButton1Click
-			toggleExposure:Connect(function()
+			exposureBtn.MouseButton1Click:Connect(function()
 				exposureOn = not exposureOn
 				if exposureOn then
 					Lighting.ExposureCompensation = 1
@@ -579,8 +590,7 @@ if settingsList then
 
 	-- Render Fidelity cycle (FIXED: Property cannot be changed at runtime)
 	local fidelityRow = settingsList:FindFirstChild("RenderFidelityRow")
-	if fidelityRow and SCAVENGER then fidelityRow.Visible = false end
-	if fidelityRow and not SCAVENGER then
+	if fidelityRow then
 		local fidelityBtn = fidelityRow:FindFirstChild("ToggleButton")
 		if fidelityBtn then
 			local isPerformance = true
@@ -610,8 +620,7 @@ if settingsList then
 		local shadowsBtn = shadowsRow:FindFirstChild("ToggleButton")
 		if shadowsBtn then
 			local shadowsOn = true
-			local toggleShadows = SCAVENGER and shadowsBtn.Activated or shadowsBtn.MouseButton1Click
-			toggleShadows:Connect(function()
+			shadowsBtn.MouseButton1Click:Connect(function()
 				shadowsOn = not shadowsOn
 				if shadowsOn then
 					Lighting.GlobalShadows = true

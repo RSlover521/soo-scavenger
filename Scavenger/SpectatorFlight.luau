@@ -35,9 +35,9 @@ local function deadzone(value)
 	return value.Unit * math.min(1, (magnitude - 0.15) / 0.85)
 end
 
-function Flight.new(gui)
+function Flight.new(gui, ui)
 	return setmetatable({
-		gui = gui, active = false, connections = {}, held = {}, touchHeld = {},
+		gui = gui, ui = ui, active = false, connections = {}, held = {}, touchHeld = {},
 		speed = 40, frame = CFrame.new(), velocity = ZERO,
 		moveStick = STICK_ZERO, lookStick = STICK_ZERO,
 	}, Flight)
@@ -82,6 +82,7 @@ function Flight:_TouchControls()
 	self.touchRoot = root
 	local buttons = {}
 	local function button(name, text, x, row, action, callback)
+		local ui = self.ui
 		local b = Instance.new("TextButton")
 		b.Name = name
 		b.Size = UDim2.fromOffset(44, 44)
@@ -97,6 +98,12 @@ function Flight:_TouchControls()
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0, 8)
 		corner.Parent = b
+		if ui then
+			ui.type(b,"heading",14,ui.Color.Text)
+			b.BackgroundColor3=ui.Color.Button
+			b.BackgroundTransparency=ui.Alpha.Hud
+			corner.CornerRadius=UDim.new(0,ui.Radius.Sharp)
+		end
 		if callback then
 			self:_Connect(b.Activated, callback)
 		else

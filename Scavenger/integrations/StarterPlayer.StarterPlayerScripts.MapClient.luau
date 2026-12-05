@@ -11,6 +11,8 @@ local player=Players.LocalPlayer
 local pg=player:WaitForChild("PlayerGui")
 local package=RS:WaitForChild("Scavenger")
 local C=require(package:WaitForChild("MapConfig"))
+local UI=require(package:WaitForChild("UI"))
+local color=UI.Color
 local M=require(package:WaitForChild("MapCoordinates"))
 if not C.Enabled then return end
 local registry=package:WaitForChild("MapMarkers")
@@ -18,26 +20,21 @@ local connections={};local markers={};local open=false;local zoom=1
 local center=(C.Min+C.Max)/2;local span=C.Max-C.Min
 local previousMouse,previousIcon,previousSelection;local drag
 local gamepadPan=Vector2.zero;local deathConnection,characterConnection
-local bg=Color3.fromRGB(20,29,32);local text=Color3.fromRGB(236,240,224)
-local green=Color3.fromRGB(124,231,175);local muted=Color3.fromRGB(153,174,177)
+local bg,text,green,muted=color.Background,color.Text,color.Accent,color.Muted
 local function connect(signal,callback)
 	local connection=signal:Connect(callback);table.insert(connections,connection);return connection
 end
-local function make(class,parent,name,props)
-	local o=Instance.new(class);o.Name=name
-	for key,value in props or {} do o[key]=value end
-	o.Parent=parent;return o
-end
-local function label(parent,name,value,pos,size,color)
-	return make("TextLabel",parent,name,{Text=value,Position=pos,Size=size,BackgroundTransparency=1,Font=Enum.Font.GothamMedium,TextSize=12,TextColor3=color or text,TextWrapped=true})
+local make=UI.make
+local function label(parent,name,value,pos,size,tint)
+	local object=UI.label(parent,name,pos,size,value,tint,"mono",12)
+	object.TextXAlignment=Enum.TextXAlignment.Center
+	return object
 end
 local function style(frame)
-	make("UICorner",frame,"Corners",{CornerRadius=UDim.new(0,8)})
-	make("UIStroke",frame,"Border",{Color=Color3.fromRGB(63,89,85),Thickness=1})
+	UI.trim(frame)
 end
 local function button(parent,name,value,pos,size,callback)
-	local b=make("TextButton",parent,name,{Text=value,Position=pos,Size=size,BackgroundColor3=Color3.fromRGB(43,64,63),BorderSizePixel=0,TextColor3=text,TextSize=14,Font=Enum.Font.GothamBold,Selectable=true})
-	style(b);connect(b.Activated,callback);return b
+	return UI.button(parent,name,pos,size,value,callback)
 end
 local gui=make("ScreenGui",pg,"ScavengerMapHUD",{ResetOnSpawn=false,DisplayOrder=18,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
 local mini=make("Frame",gui,"Minimap",{BackgroundColor3=bg,BorderSizePixel=0,AnchorPoint=Vector2.new(1,0)})
@@ -46,13 +43,13 @@ local miniTitle=label(mini,"Title","FIELD MAP  ·  N ↑",UDim2.fromOffset(6,2),
 local miniSlot=make("Frame",mini,"MapSlot",{Position=UDim2.fromOffset(6,26),BackgroundTransparency=1})
 -- Only the small map is circular; keep its labels and the full map outside this mask.
 local miniMask=make("CanvasGroup",miniSlot,"CircularMask",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1})
-make("UICorner",miniMask,"Circle",{CornerRadius=UDim.new(0.5,0)})
+make("UICorner",miniMask,"Circle",{CornerRadius=UDim.new(UI.Radius.Circle,0)})
 local setOpen,refreshView,layout
 local access=button(mini,"OpenMap","Map [M]",UDim2.new(0,6,1,-50),UDim2.new(1,-12,0,44),function()setOpen(not open)end)
 local overlay=make("Frame",gui,"WorldMap",{Size=UDim2.fromScale(1,1),BackgroundColor3=bg,BackgroundTransparency=0.02,BorderSizePixel=0,Visible=false,Active=true,ZIndex=5})
-local title=label(overlay,"Title","SOO / FIELD MAP",UDim2.fromOffset(16,6),UDim2.new(1,-84,0,44),green);title.Font=Enum.Font.GothamBold;title.TextSize=18;title.TextXAlignment=Enum.TextXAlignment.Left
+local title=label(overlay,"Title","SECTOR MAP",UDim2.fromOffset(16,6),UDim2.new(1,-84,0,44),green);title.Font=Enum.Font.GothamBold;title.TextSize=18;title.TextXAlignment=Enum.TextXAlignment.Left
 local close=button(overlay,"Close","×",UDim2.new(1,-60,0,6),UDim2.fromOffset(44,44),function()setOpen(false)end);close.Modal=true
-local fullSlot=make("Frame",overlay,"MapSlot",{Position=UDim2.fromOffset(12,56),Size=UDim2.new(1,-24,1,-172),BackgroundColor3=Color3.fromRGB(11,18,20),BorderSizePixel=0,ClipsDescendants=true})
+local fullSlot=make("Frame",overlay,"MapSlot",{Position=UDim2.fromOffset(12,56),Size=UDim2.new(1,-24,1,-172),BackgroundColor3=color.Surface,BorderSizePixel=0,ClipsDescendants=true})
 style(fullSlot)
 local status=label(overlay,"Coordinates","",UDim2.new(0,16,1,-112),UDim2.new(1,-32,0,24),muted)
 local legend=label(overlay,"Legend","▲ You   E Your exit   + Medical   X Excavation   ◆ Landmark   ! Boss   L Cache",UDim2.new(0,16,1,-86),UDim2.new(1,-32,0,32));legend.TextSize=12
@@ -66,7 +63,7 @@ end)
 local buttons={close,minus,reset,plus,recenter}
 for i,b in buttons do b.NextSelectionLeft=buttons[(i-2)%#buttons+1];b.NextSelectionRight=buttons[i%#buttons+1];b.NextSelectionUp=close;b.NextSelectionDown=reset end
 -- One renderer is moved between views; geometry and markers are never rebuilt on toggle.
-local canvas=make("Frame",miniMask,"Canvas",{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromRGB(11,18,20),BorderSizePixel=0,ClipsDescendants=true})
+local canvas=make("Frame",miniMask,"Canvas",{Size=UDim2.fromScale(1,1),BackgroundColor3=color.Surface,BorderSizePixel=0,ClipsDescendants=true})
 local viewport=make("ViewportFrame",canvas,"WorldGeometry",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Ambient=Color3.fromRGB(180,190,180),LightColor=Color3.fromRGB(190,190,175),LightDirection=Vector3.new(0,-1,0)})
 local camera=make("Camera",viewport,"MapCamera",{FieldOfView=1,FieldOfViewMode=Enum.FieldOfViewMode.Vertical});viewport.CurrentCamera=camera
 local artwork=make("ImageLabel",canvas,"Artwork",{BackgroundTransparency=1,Image=C.Image,Visible=C.Image~="",ZIndex=1})
@@ -82,9 +79,9 @@ local north=label(miniSlot,"North","N ↑",UDim2.new(1,-36,0,4),UDim2.fromOffset
 local scale=label(miniSlot,"Scale","",UDim2.new(0,6,1,-22),UDim2.fromOffset(110,20),muted);scale.TextXAlignment=Enum.TextXAlignment.Left;scale.ZIndex=4
 local you=label(canvas,"Player","▲",UDim2.new(),UDim2.fromOffset(24,24),green);you.TextSize=23;you.Font=Enum.Font.GothamBold;you.AnchorPoint=Vector2.new(0.5,0.5);you.ZIndex=6
 you.TextStrokeColor3=bg;you.TextStrokeTransparency=0
-local tip=label(canvas,"Tooltip","",UDim2.fromOffset(8,28),UDim2.new(1,-16,0,26),text);tip.BackgroundColor3=bg;tip.BackgroundTransparency=0.12;tip.Visible=false;tip.ZIndex=7
+local tip=label(canvas,"Tooltip","",UDim2.fromOffset(8,28),UDim2.new(1,-16,0,26),text);tip.BackgroundColor3=bg;tip.BackgroundTransparency=UI.Alpha.Hud;tip.Visible=false;tip.ZIndex=7
 local function blocked()
-	return not gui.Enabled or player:GetAttribute("SOOSpectating")==true or pg:GetAttribute("ScavengerLobbyOpen")==true or pg:GetAttribute("ScavengerWeaponShopOpen")==true or pg:GetAttribute("ScavengerMissionsOpen")==true or pg:GetAttribute("ScavengerInventoryOpen")==true or pg:GetAttribute("ScavengerHelpOpen")==true or pg:GetAttribute("ScavengerBoardOpen")==true or pg:GetAttribute("ScavengerResultsOpen")==true or GS.MenuIsOpen
+	return not gui.Enabled or player:GetAttribute("SOOSpectating")==true or pg:GetAttribute("ScavengerMissionsOpen")==true or pg:GetAttribute("ScavengerInventoryOpen")==true or pg:GetAttribute("ScavengerHelpOpen")==true or pg:GetAttribute("ScavengerBoardOpen")==true or pg:GetAttribute("ScavengerResultsOpen")==true or GS.MenuIsOpen
 end
 local function playingRoot()
 	local ch=player.Character;local root=ch and ch:FindFirstChild("HumanoidRootPart");local h=ch and ch:FindFirstChildOfClass("Humanoid")
@@ -111,7 +108,7 @@ setOpen=function(value)
 	pg:SetAttribute("ScavengerMapOpen",open)
 	if open then
 		previousMouse=UIS.MouseBehavior;previousIcon=UIS.MouseIconEnabled;previousSelection=GS.SelectedObject
-		zoom=1;center=(C.Min+C.Max)/2;overlay.Visible=true
+		zoom=1;center=(C.Min+C.Max)/2;overlay.Visible=true;UI.reveal(overlay,UI.Alpha.Modal)
 		canvas.Parent=fullSlot;north.Parent=canvas;scale.Parent=canvas;mini.Visible=false
 		if UIS:GetLastInputType().Name:find("Gamepad") then GS.SelectedObject=close end
 		if not GS.ReducedMotionEnabled then overlay.BackgroundTransparency=0.35;Tween:Create(overlay,TweenInfo.new(0.14),{BackgroundTransparency=0.02}):Play() end
@@ -121,7 +118,7 @@ setOpen=function(value)
 			return Enum.ContextActionResult.Sink
 		end,false,3000,Enum.KeyCode.Thumbstick2)
 	else
-		overlay.Visible=false;canvas.Parent=miniMask;north.Parent=miniSlot;scale.Parent=miniSlot;mini.Visible=not blocked()
+		overlay.Visible=false;canvas.Parent=miniMask;north.Parent=miniSlot;scale.Parent=miniSlot;mini.Visible=not pg:GetAttribute("ScavengerStagingVisible") and not blocked()
 		CAS:UnbindAction("SOOMapBlockFire")
 		CAS:UnbindAction("SOOMapPan");gamepadPan=Vector2.zero
 		if GS.SelectedObject and GS.SelectedObject:IsDescendantOf(overlay) then GS.SelectedObject=previousSelection and previousSelection.Parent and previousSelection or nil end
@@ -193,9 +190,9 @@ end
 for _,proxy in registry:GetChildren() do addMarker(proxy) end
 connect(registry.ChildAdded,addMarker);connect(registry.ChildRemoved,removeMarker)
 connect(UIS.InputBegan,function(input,processed)
+	if open and (input.KeyCode==C.CloseGamepadKey or input.KeyCode==Enum.KeyCode.Escape) then setOpen(false);return end
 	if processed or UIS:GetFocusedTextBox() then return end
-	if input.KeyCode==C.ToggleKey or input.KeyCode==C.GamepadKey then setOpen(not open)
-	elseif open and (input.KeyCode==C.CloseGamepadKey or input.KeyCode==Enum.KeyCode.Escape) then setOpen(false) end
+	if input.KeyCode==C.ToggleKey or input.KeyCode==C.GamepadKey then setOpen(not open) end
 end)
 -- Dragging works with one finger or mouse; the same zoom buttons work on all devices.
 connect(canvas.InputBegan,function(input)
@@ -221,10 +218,10 @@ connect(UIS.InputEnded,function(input)if drag and input==drag.Input then drag=ni
 connect(UIS.WindowFocusReleased,function()drag=nil end)
 connect(UIS.LastInputTypeChanged,function(kind)layout();if open and kind.Name:find("Gamepad") then GS.SelectedObject=close end end)
 connect(gui:GetPropertyChangedSignal("AbsoluteSize"),layout)
-connect(gui:GetPropertyChangedSignal("Enabled"),function()if not gui.Enabled then setOpen(false)end end)
-connect(player:GetAttributeChangedSignal("SOOSpectating"),function()if blocked()then setOpen(false)end;mini.Visible=not blocked() and not open end)
-connect(pg:GetAttributeChangedSignal("ScavengerInventoryOpen"),function()if blocked()then setOpen(false)end;mini.Visible=not blocked() and not open end)
 connect(pg:GetAttributeChangedSignal("ScavengerMapRequested"),function()setOpen(true)end)
+connect(gui:GetPropertyChangedSignal("Enabled"),function()if not gui.Enabled then setOpen(false)end end)
+connect(player:GetAttributeChangedSignal("SOOSpectating"),function()if blocked()then setOpen(false)end;mini.Visible=not pg:GetAttribute("ScavengerStagingVisible") and not blocked() and not open end)
+connect(pg:GetAttributeChangedSignal("ScavengerInventoryOpen"),function()if blocked()then setOpen(false)end;mini.Visible=not pg:GetAttribute("ScavengerStagingVisible") and not blocked() and not open end)
 local function watchCharacter(ch)
 	if deathConnection then deathConnection:Disconnect();deathConnection=nil end
 	if characterConnection then characterConnection:Disconnect();characterConnection=nil end
@@ -249,7 +246,7 @@ local elapsed,markerElapsed,layoutElapsed=0,0,0
 connect(Run.Heartbeat,function(dt)
 	elapsed+=dt;markerElapsed+=dt;layoutElapsed+=dt
 	if blocked() then if open then setOpen(false)end;mini.Visible=false;return end
-	mini.Visible=not open
+	mini.Visible=not open and not pg:GetAttribute("ScavengerStagingVisible")
 	if open and gamepadPan.Magnitude>0.15 then center+=gamepadPan*span.Y*dt*0.6;refreshView() end
 	if layoutElapsed>=0.5 then layoutElapsed=0;layout() end
 	if elapsed<C.PlayerUpdateSeconds then return end;elapsed=0
