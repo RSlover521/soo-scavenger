@@ -1,0 +1,1023 @@
+{
+  "method": "Static box geometry. Radius approximated by a 5 by 5 stud floor grid. Slope rails omitted from the clearance approximation. Legacy collision, real avatars, Roblox physics, pathfinding and performance are outside this test.",
+  "checks": 254,
+  "failures": [],
+  "results": [
+    {
+      "check": "no coincident duplicate parts",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to School spawn",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to C09 Ground Hall",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to C10 West Classroom",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to West classroom bot home",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to North hall bot home",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to Central room bot home",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to East hall bot home",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to South hall bot home",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to West hall bot home",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to Central hall bot home",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to East room bot home",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to North entrance",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to South entrance",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to West entrance",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to East entrance",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to North west wing",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to North east wing",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to South west wing",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to South east wing",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to Library",
+      "passed": true
+    },
+    {
+      "check": "ground spawn route to Gym",
+      "passed": true
+    },
+    {
+      "check": "ground stair 1 approach",
+      "passed": true
+    },
+    {
+      "check": "stair 1 to C11 Upper Hall",
+      "passed": true
+    },
+    {
+      "check": "stair 1 to C12 Upper West Hall",
+      "passed": true
+    },
+    {
+      "check": "stair 1 to third-floor cross hall",
+      "passed": true
+    },
+    {
+      "check": "ground stair 2 approach",
+      "passed": true
+    },
+    {
+      "check": "stair 2 to C11 Upper Hall",
+      "passed": true
+    },
+    {
+      "check": "stair 2 to C12 Upper West Hall",
+      "passed": true
+    },
+    {
+      "check": "stair 2 to third-floor cross hall",
+      "passed": true
+    },
+    {
+      "check": "west roof stair to bell",
+      "passed": true
+    },
+    {
+      "check": "C07 original anchor has floor support",
+      "passed": true
+    },
+    {
+      "check": "C07 original anchor has body clearance",
+      "passed": true
+    },
+    {
+      "check": "C08 original anchor has floor support",
+      "passed": true
+    },
+    {
+      "check": "C08 original anchor has body clearance",
+      "passed": true
+    },
+    {
+      "check": "M01 original anchor has floor support",
+      "passed": true
+    },
+    {
+      "check": "M01 original anchor has body clearance",
+      "passed": true
+    },
+    {
+      "check": "M02 original anchor has floor support",
+      "passed": true
+    },
+    {
+      "check": "M02 original anchor has body clearance",
+      "passed": true
+    },
+    {
+      "check": "Bell original anchor has floor support",
+      "passed": true
+    },
+    {
+      "check": "Bell original anchor has body clearance",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 2, individual tread support and headroom",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 2, turn on the landing",
+      "passed": true
+    },
+    {
+      "check": "each stair riser is under one stud",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 2, upper landing threshold is clear",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 2, lower threshold is clear",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 3, individual tread support and headroom",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 3, turn on the landing",
+      "passed": true
+    },
+    {
+      "check": "each stair riser is under one stud",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 3, upper landing threshold is clear",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 3, lower threshold is clear",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 4, individual tread support and headroom",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 4, turn on the landing",
+      "passed": true
+    },
+    {
+      "check": "each stair riser is under one stud",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 4, upper landing threshold is clear",
+      "passed": true
+    },
+    {
+      "check": "stair 1, flight to floor 4, lower threshold is clear",
+      "passed": true
+    },
+    {
+      "check": "stair 2, flight to floor 2, individual tread support and headroom",
+      "passed": true
+    },
+    {
+      "check": "stair 2, flight to floor 2, turn on the landing",
+      "passed": true
+    },
+    {
+      "check": "each stair riser is under one stud",
+      "passed": true
+    },
+    {
+      "check": "stair 2, flight to floor 2, upper landing threshold is clear",
+      "passed": true
+    },
+    {
+      "check": "stair 2, flight to floor 2, lower threshold is clear",
+      "passed": true
+    },
+    {
+      "check": "stair 2, flight to floor 3, individual tread support and headroom",
+      "passed": true
+    },
+    {
+      "check": "stair 2, flight to floor 3, turn on the landing",
+      "passed": true
+    },
+    {
+      "check": "each stair riser is under one stud",
+      "passed": true
+    },
+    {
+      "check": "stair 2, flight to floor 3, upper landing threshold is clear",
+      "passed": true
+    },
+    {
+      "check": "stair 2, flight to floor 3, lower threshold is clear",
+      "passed": true
+    },
+    {
+      "check": "entry X=136 at -115 supports a continuous approach",
+      "passed": true
+    },
+    {
+      "check": "entry X=320 at -112 supports a continuous approach",
+      "passed": true
+    },
+    {
+      "check": "entry Z=-284 at 233 supports a continuous approach",
+      "passed": true
+    },
+    {
+      "check": "entry Z=315 at 231 supports a continuous approach",
+      "passed": true
+    },
+    {
+      "check": "entry X=402 at -227 supports a continuous approach",
+      "passed": true
+    },
+    {
+      "check": "entry X=402 at -8 supports a continuous approach",
+      "passed": true
+    },
+    {
+      "check": "entry X=74 at -227 supports a continuous approach",
+      "passed": true
+    },
+    {
+      "check": "entry X=74 at 12 supports a continuous approach",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 74 at -271.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 74 at -223.5",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 74 at -175.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 74 at -63.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 74 at 15.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 74 at 93.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 136 at -283.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 136 at -278.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 136 at -272.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 136 at -174.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 136 at -119.5",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 136 at -64.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 154 at 94.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 154 at 182.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 154 at 269.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 200 at 270.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 200 at 292.5",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 200 at 314.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 260 at 270.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 260 at 292.5",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 260 at 314.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 291 at -175.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 291 at -164.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 291 at -152.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 291 at -73.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 291 at -69.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 291 at -64.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 320 at -151.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 320 at -113.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 320 at -74.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 375 at 48.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 375 at 159.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 375 at 269.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 402 at -283.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 402 at -230.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 402 at -176.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 402 at -63.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 402 at -8.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell X 402 at 47.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -284 at 136.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -284 at 269.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -284 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -272 at 74.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -272 at 105.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -272 at 135.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -176 at 291.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -176 at 346.5",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -176 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -175 at 74.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -175 at 105.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -175 at 135.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -152 at 291.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -152 at 305.5",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -152 at 319.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -74 at 291.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -74 at 305.5",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -74 at 319.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -64 at 74.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -64 at 105.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -64 at 135.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -64 at 291.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -64 at 346.5",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z -64 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 48 at 375.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 48 at 388.5",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 48 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 94 at 74.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 94 at 114.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 94 at 153.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 270 at 154.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 270 at 177.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 270 at 199.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 270 at 260.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 270 at 317.5",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 270 at 374.8",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 315 at 200.2",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 315 at 230.0",
+      "passed": true
+    },
+    {
+      "check": "level 1 shell Z 315 at 259.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 74 at -271.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 74 at -223.5",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 74 at -175.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 74 at -63.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 74 at 15.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 74 at 93.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 136 at -283.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 136 at -278.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 136 at -272.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 136 at -174.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 136 at -119.5",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 136 at -64.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 154 at 94.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 154 at 182.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 154 at 269.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 200 at 270.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 200 at 292.5",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 200 at 314.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 260 at 270.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 260 at 292.5",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 260 at 314.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 291 at -175.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 291 at -164.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 291 at -152.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 291 at -73.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 291 at -69.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 291 at -64.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 320 at -151.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 320 at -113.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 320 at -74.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 375 at 48.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 375 at 159.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 375 at 269.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 402 at -283.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 402 at -230.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 402 at -176.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 402 at -63.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 402 at -8.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell X 402 at 47.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -284 at 136.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -284 at 269.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -284 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -272 at 74.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -272 at 105.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -272 at 135.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -176 at 291.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -176 at 346.5",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -176 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -175 at 74.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -175 at 105.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -175 at 135.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -152 at 291.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -152 at 305.5",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -152 at 319.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -74 at 291.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -74 at 305.5",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -74 at 319.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -64 at 74.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -64 at 105.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -64 at 135.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -64 at 291.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -64 at 346.5",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z -64 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 48 at 375.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 48 at 388.5",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 48 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 94 at 74.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 94 at 114.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 94 at 153.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 270 at 154.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 270 at 177.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 270 at 199.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 270 at 260.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 270 at 317.5",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 270 at 374.8",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 315 at 200.2",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 315 at 230.0",
+      "passed": true
+    },
+    {
+      "check": "level 2 shell Z 315 at 259.8",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 136 at -283.8",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 136 at -118.0",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 136 at 47.8",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 291 at -175.8",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 291 at -120.0",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 291 at -64.2",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 402 at -283.8",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 402 at -230.0",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 402 at -176.2",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 402 at -63.8",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 402 at -8.0",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell X 402 at 47.8",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z -284 at 136.2",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z -284 at 269.0",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z -284 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z -176 at 291.2",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z -176 at 346.5",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z -176 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z -64 at 291.2",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z -64 at 346.5",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z -64 at 401.8",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z 48 at 136.2",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z 48 at 269.0",
+      "passed": true
+    },
+    {
+      "check": "level 3 shell Z 48 at 401.8",
+      "passed": true
+    }
+  ]
+}
