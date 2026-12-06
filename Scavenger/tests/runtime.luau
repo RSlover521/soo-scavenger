@@ -143,7 +143,10 @@ function game:BindToClose(fn) self.Close=fn end
 local env=setmetatable({game=game,workspace=workspace,task=task,os={clock=function()return now end,time=function()return math.floor(now)end},
 	Vector3={new=vector,zero=vector()},CFrame={new=cf,Angles=function()return cf()end},
 	Instance={new=object},RaycastParams={new=function()return {} end},OverlapParams={new=function()return {} end},
-	Color3={fromRGB=function(...)return {...}end},Enum={Material={Fabric='Fabric'},PathStatus={Success='Success'},RaycastFilterType={Exclude='Exclude'}},
+	Color3={fromRGB=function(...)return {...}end,new=function(...)return {...}end},
+	ColorSequence={new=function(...)return {...}end},
+	NumberSequence={new=function(value)return value end},NumberSequenceKeypoint={new=function(...)return {...}end},
+	Enum={Material={Fabric='Fabric'},PathStatus={Success='Success'},RaycastFilterType={Exclude='Exclude'},GuiState={Idle='Idle',Hover='Hover',Press='Press'}},
 	Random={new=function()return {NextNumber=function(self,a,b)return a+(b-a)*0.25 end,NextInteger=function(self,a,b)return a end}end},
 	warn=function()end,typeof=function(v)return getmetatable(v)==Vec and 'Vector3' or type(v)end}, {__index=getfenv()})
 local function loadSource(name,overrides)

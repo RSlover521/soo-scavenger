@@ -58,6 +58,14 @@ function UI.line(parent, name, position, size, tint)
 	})
 end
 
+function UI.gradient(parent, name, rotation, stops)
+	local keys = {}
+	for _, stop in ipairs(stops) do
+		table.insert(keys, NumberSequenceKeypoint.new(stop[1], stop[2]))
+	end
+	return UI.make("UIGradient", parent, name, {Rotation = rotation, Transparency = NumberSequence.new(keys)})
+end
+
 function UI.trim(panel, tint)
 	panel.BorderSizePixel = 0
 	UI.make("UIStroke", panel, "Outline", {Color = color.Line, Thickness = 1})
@@ -66,10 +74,17 @@ function UI.trim(panel, tint)
 end
 
 function UI.panel(parent, name, position, size, floating)
-	return UI.trim(UI.make("Frame", parent, name, {
+	local panel = UI.trim(UI.make("Frame", parent, name, {
 		Position = position, Size = size, BackgroundColor3 = floating and color.Background or color.Surface,
 		BackgroundTransparency = floating and UI.Alpha.Modal or UI.Alpha.Hud,
 	}))
+	if floating then
+		UI.make("UIGradient", panel, "SurfaceLight", {
+			Rotation = 90, Color = ColorSequence.new(color.Surface, color.Background),
+		})
+		panel.BackgroundColor3 = Color3.new(1, 1, 1)
+	end
+	return panel
 end
 
 function UI.scroll(parent, name, position, size)
@@ -110,12 +125,14 @@ function UI.focus(button)
 	local tween
 	local function refresh()
 		if tween then tween:Cancel() end
-		tween = UI.tween(outline, UI.Motion.Focus, {Transparency = button.Active and (selected and 0 or hovered and .35 or 1) or 1})
+		local pressed = button.GuiState == Enum.GuiState.Press
+		tween = UI.tween(outline, UI.Motion.Focus, {Transparency = button.Active and ((selected or pressed) and 0 or hovered and .35 or 1) or 1})
 	end
 	button.MouseEnter:Connect(function() hovered = true; refresh() end)
 	button.MouseLeave:Connect(function() hovered = false; refresh() end)
 	button.SelectionGained:Connect(function() selected = true; refresh() end)
 	button.SelectionLost:Connect(function() selected = false; refresh() end)
+	button:GetPropertyChangedSignal("GuiState"):Connect(refresh)
 	button:GetPropertyChangedSignal("Active"):Connect(refresh)
 end
 

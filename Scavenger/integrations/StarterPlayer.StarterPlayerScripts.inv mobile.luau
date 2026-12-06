@@ -53,6 +53,17 @@ layout.VerticalAlignment = Enum.VerticalAlignment.Center
 -- SCALE: Gap between slots is 1% of the frame's width
 layout.Padding = UDim.new(0.01, 0)
 layout.Parent = hotbarFrame
+if UI then
+	layout.Padding=UDim.new(0,6)
+	hotbarFrame.Position=UDim2.new(.5,0,1,-10)
+	local function resizeHotbar()
+		local view=screenGui.AbsoluteSize
+		local side=math.clamp(math.floor((view.X-42)/MAX_SLOTS),44,50)
+		hotbarFrame.Size=UDim2.fromOffset(MAX_SLOTS*side+(MAX_SLOTS-1)*6,side)
+	end
+	resizeHotbar()
+	screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeHotbar)
+end
 
 -- Generate the visual slots with Image overlays
 local visualSlots = {}

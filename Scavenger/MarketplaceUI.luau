@@ -13,7 +13,7 @@ function M.Start()
 	local window=UI.panel(gui,"Market",UDim2.fromScale(.5,.5),UDim2.new(),true)
 	window.AnchorPoint=Vector2.new(.5,.5);window.Visible=false;window.SelectionGroup=true
 	local label,button=UI.label,UI.button
-	local title=label(window,"Title",UDim2.fromOffset(12,6),UDim2.new(1,-68,0,30),"SUPPLY EXCHANGE",green,"heading",20)
+	local title=label(window,"Title",UDim2.fromOffset(12,6),UDim2.new(1,-68,0,30),"SUPPLY EXCHANGE",white,"display",22)
 	local summary=label(window,"Summary",UDim2.fromOffset(12,40),UDim2.new(1,-24,0,42),"Connecting…",amber)
 	local render,setVisible
 	local close=button(window,"Close",UDim2.new(1,-52,0,0),UDim2.fromOffset(44,44),"×",function()setVisible(false)end);close.Modal=true
@@ -177,7 +177,7 @@ function M.Start()
 				if entry.Artwork.IsLoaded then entry.Icon.ImageTransparency=1;table.remove(icons,i) end
 			end
 		end
-		toggle.Visible=not window.Visible and not blocked() and not pg:GetAttribute("ScavengerResultsOpen") and not pg:GetAttribute("ScavengerStagingVisible")
+		toggle.Visible=player:GetAttribute("ScavengerStatus")~="Active" and not window.Visible and not blocked() and not pg:GetAttribute("ScavengerResultsOpen") and not pg:GetAttribute("ScavengerStagingVisible")
 		if window.Visible then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
 		if pending and not pending.TimedOut and os.clock()-pending.At>=6 then pending.TimedOut=true;render() end
 		if confirmation and confirmation.Until<os.clock() then confirmation=nil;feedback="Confirmation expired. Review the total before purchasing.";render() end

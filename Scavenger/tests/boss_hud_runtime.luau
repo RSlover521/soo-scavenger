@@ -27,6 +27,7 @@ do
 	check('boss bar renders name numeric HP percentage and server warning',bar.Visible and bar.BossName.Text=='WASTELAND COMMANDER' and bar.NumericalHP.Text=='1,560 / 2,600 HP' and bar.Percentage.Text=='60%' and bar.Warning.Text=='RIFLE AIMING — TAKE COVER')
 	check('boss health fill matches authoritative ratio',bar.HealthTrack.HealthFill.Size.X.Scale==0.6 and pg:GetAttribute('ScavengerBossVisible'))
 	send(1300);check('same encounter health changes use a tween',tweens==1 and bar.HealthTrack.HealthFill.Size.X.Scale==0.5)
+	send(1300);check('repeated encounter snapshot does not restart the health tween',tweens==1 and canceled==0)
 	send(1500);check('healing cancels old tween and animates the new ratio',tweens==2 and canceled==1 and bar.NumericalHP.Text=='1,500 / 2,600 HP')
 	send(9999);check('display clamps overheal to maximum',bar.Percentage.Text=='100%' and bar.NumericalHP.Text=='2,600 / 2,600 HP' and bar.HealthTrack.HealthFill.Size.X.Scale==1)
 	send(1040,2600,1,2);check('phase two has distinct visual and text feedback',bar.Phase.Text=='PHASE 2' and bar.HealthTrack.HealthFill.BackgroundColor3==moduleValues.UI.Color.Error)

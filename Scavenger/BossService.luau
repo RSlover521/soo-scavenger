@@ -68,7 +68,7 @@ end
 local function publish()
 	for _,player in ipairs(Players:GetPlayers()) do
 		local root=rootOf(player)
-		local visible=B.Model and B.Humanoid.Health>0 and B.State~="Returning" and B.ValidPlayer(player) and
+		local visible=B.Model and B.Engaged and B.Humanoid.Health>0 and B.State~="Returning" and B.ValidPlayer(player) and
 			root and inTerritory(root.Position,C.EncounterRadius)
 		if visible then
 			B.Remote:FireClient(player,{Id=B.Encounter,Name=C.Name,Health=B.Humanoid.Health,MaxHealth=B.Humanoid.MaxHealth,

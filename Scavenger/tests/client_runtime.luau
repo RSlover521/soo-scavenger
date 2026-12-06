@@ -29,6 +29,8 @@ do
 	enums.ApplyStrokeMode={Border='Border'}
 	enums.Font={GothamMedium='Medium',GothamBold='Bold'};enums.TextXAlignment={Left='Left',Center='Center'}
 	enums.AutomaticSize={Y='Y',None='None'};enums.ApplyStrokeMode={Border='Border'};enums.TextTruncate={AtEnd='AtEnd'};enums.SortOrder={LayoutOrder='LayoutOrder'}
+	enums.ScreenInsets={None='None'}
+	enums.ZIndexBehavior={Global='Global',Sibling='Sibling'}
 	enums.TextYAlignment={Top='Top'};enums.ScaleType={Fit='Fit'}
 	enums.MouseBehavior={Default='Default',LockCenter='LockCenter'}
 	enums.KeyCode={V='V',J='J',Y='Y',Escape='Escape',ButtonB='ButtonB',DPadLeft='DPadLeft'}
@@ -43,6 +45,7 @@ do
 	local clientEnvironment={Instance={new=clientObject},UDim2=udim2,UDim=env.UDim,Vector2={new=function(x,y)return {X=x,Y=y}end}}
 	object('ModuleScript','UI',net)
 	moduleValues.UI=loadSource('UI.luau',clientEnvironment)
+	object('ModuleScript','MapConfig',net);moduleValues.MapConfig={GeometryScale=.01}
 	object('ModuleScript','StagingUI',net)
 	moduleValues.StagingUI=loadSource('StagingUI.luau',{
 		script={Parent=net}, Vector2=clientEnvironment.Vector2, NumberSequence={new=function(value)return value end},
@@ -63,6 +66,10 @@ do
 	object('ModuleScript','ExtractionPresentation',net);moduleValues.ExtractionPresentation={Start=function()return {Apply=function()end,Destroy=function()end}end}
 	loadSource('Client.client.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
 	local hud=uiPlayer.PlayerGui.ScavengerHUD;local bag=hud.Inventory;local scroll=bag.Items
+	local function openPack()
+		local pg=uiPlayer.PlayerGui
+		pg:SetAttribute('ScavengerBackpackRequested',(pg:GetAttribute('ScavengerBackpackRequested') or 0)+1)
+	end
 	local rarity=moduleValues.RarityPresentation
 	local function sameColor(a,b)return a and b and math.abs(a.R-b.R)<1e-6 and math.abs(a.G-b.G)<1e-6 and math.abs(a.B-b.B)<1e-6 end
 	local function uiData(overrides)
@@ -79,7 +86,7 @@ do
 	local function hasText(text)
 		for _,child in ipairs(scroll:GetChildren()) do if child.Text==text then return true end end;return false
 	end
-	hud.Summary.OpenBag.Activated:Fire()
+	input.InputBegan:Fire({KeyCode='V'},false)
 	check('inventory opens with a visible loading state before first snapshot',bag.Visible and bag.Capacity.Text=='Loading inventory…' and bag.Feedback.Text=='Loading inventory…')
 	bag.Close.Activated:Fire()
 	do
@@ -87,19 +94,19 @@ do
 		local join=hud.Staging.Deployment.Queue
 		join.Activated:Fire()
 		local command=net.Action.Requests[#net.Action.Requests]
-		check('visible lobby button queues on touch or click',join.Visible and join.Text=='Join next round' and join.Size.Y.Offset>=44 and command[1]=='Queue' and command[2]==true)
+		check('visible lobby button queues on touch or click',join.Visible and join.Action.Text=='Join next round' and join.Size.Y.Offset>=44 and command[1]=='Queue' and command[2]==true)
 		show(uiData({Status='Waiting',Queued=true}));Run.RenderStepped:Fire();join.Activated:Fire()
 		check('queued lobby button can cancel before deployment',net.Action.Requests[#net.Action.Requests][2]==false)
 		show(uiData());Run.RenderStepped:Fire()
 		check('active players have no lobby queue toggle',not hud.Staging.Visible)
 	end
-	show(uiData());hud.Summary.OpenBag.Activated:Fire();Run.RenderStepped:Fire()
-	check('client active countdown runs while battlefield is occupied',hud.Summary.Timer.Text=='Round · 1:00')
-	check('client warns of global gas as extraction deadline approaches',hud.Summary.Hint.Text=='TOXIC GAS · finish extraction before 00:00' and hasText('Finish extraction before 00:00 to earn '..C.Economy.CurrencyName..'. Toxic gas eliminates anyone left.'))
+	show(uiData());openPack();Run.RenderStepped:Fire()
+	check('client active countdown runs while battlefield is occupied',hud.Summary.Readout.Timer.Text=='1:00')
+	check('client warns of global gas as extraction deadline approaches',hud.Summary.Readout.Gas.Visible and hud.Summary.Readout.Gas.Text=='GAS AT 00:00' and hasText('Finish extraction before 00:00 to earn '..C.Economy.CurrencyName..'. Toxic gas eliminates anyone left.'))
 	show(uiData({Phase='Results',Deadline=0,Status='Eliminated',CanDrop=false}));Run.RenderStepped:Fire()
-	check('client Results update clears previous battlefield countdown',hud.Summary.Timer.Text=='ROUND ENDED')
+	check('client Results update hides the field cluster',not hud.Summary.Visible)
 	show(uiData({Phase='Intermission',Deadline=now+15,Status='Waiting',CanDrop=false}));Run.RenderStepped:Fire()
-	check('client next phase receives its own Intermission countdown',hud.Summary.Timer.Text=='Intermission · 0:15')
+	check('intermission does not show the active field cluster',not hud.Summary.Visible)
 	show(uiData())
 	check('client empty backpack opens with capacity and empty-state guidance',bag.Visible and bag.Capacity.Text=='0 / 2 slots' and hasText('Empty backpack — inspect a loot container.'))
 	check('inventory releases first-person mouse while open',input.MouseBehavior=='Default' and input.MouseIconEnabled)
@@ -108,10 +115,10 @@ do
 	check('closing inventory restores prior mouse and icon state',not bag.Visible and input.MouseBehavior=='LockCenter' and not input.MouseIconEnabled)
 	local carried={{InstanceId='one',Id='copper',Name='Copper Wire',Value=900},{InstanceId='two',Id='watch',Name='Pocket Watch',Value=1600}}
 	local loot={Id='round:chest',Name='Test Chest',Items={{InstanceId='three',Id='gem',Name='Cut Sapphire',Value=24000}}}
-	local full=uiData({Count=2,UnsecuredValue=2500,Backpack=carried,Container=loot,OpenLoot=true})
+	local full=uiData({Count=2,UnsecuredValue=3300,CarriedLootValue=2500,Backpack=carried,Container=loot,OpenLoot=true})
 	show(full)
-	check('chest snapshot opens manual loot interface with carried total',bag.Visible and bag.Title.Text=='LOOT / Test Chest' and bag.Total.Text=='Carried value: 2500 Scavenger Cash')
-	check('chest shows revised cash sell value and HUD shows independent balance',scroll.Item.Content.Header.Details.Value.Text=='24000 Cash sell value' and hud.Summary.Secured.Text=='50000 Scavenger Cash' and hud.Summary.CarriedValue.Text=='Loot value: 2500 Cash')
+	check('chest snapshot opens manual loot interface with carried total',bag.Visible and bag.Title.Text=='LOOT / Test Chest' and bag.Total.Text=='Loot value 2500  ·  Scavenger Cash 50000')
+	check('chest shows item sell value and field readout shows only carried value',scroll.Item.Content.Header.Details.Value.Text=='24000 Cash sell value' and hud.Summary.Readout.CarriedValue.Text=='2500' and not hud.Summary:FindFirstChild('Secured'))
 	local take=actions()[1];local requests=#net.Action.Requests;take.Activated:Fire()
 	check('full backpack disables client Take and sends no request',take.Text=='Full' and not take.Active and #net.Action.Requests==requests)
 	bag.BackpackTab.Activated:Fire()
@@ -122,7 +129,7 @@ do
 	requests=#net.Action.Requests;actions()[2].Activated:Fire()
 	check('pending inventory request blocks repeated and other item clicks',#net.Action.Requests==requests and not actions()[1].Active and actions()[1].Text=='Wait…')
 	show(uiData({Count=1,UnsecuredValue=1600,Backpack={carried[2]},Container=loot}))
-	check('drop snapshot updates capacity and total while backpack stays open',bag.Visible and bag.Title.Text=='YOUR BACKPACK' and bag.Capacity.Text=='1 / 2 slots' and bag.Total.Text=='Carried value: 1600 Scavenger Cash')
+	check('drop snapshot updates capacity and total while backpack stays open',bag.Visible and bag.Title.Text=='YOUR BACKPACK' and bag.Capacity.Text=='1 / 2 slots' and bag.Total.Text=='Loot value 1600  ·  Scavenger Cash 50000')
 	check('unrelated inventory snapshot cannot release pending request',not actions()[1].Active)
 	show(uiData({Count=1,UnsecuredValue=1600,Backpack={carried[2]},Container=loot,ActionResult={Id=dropRequest[4],Ok=true,Message='Discarded Copper Wire.'}}))
 	check('matching inventory acknowledgement releases controls and shows success',actions()[1].Active and bag.Feedback.Text=='Discarded Copper Wire.')
@@ -149,7 +156,7 @@ do
 	check('medical chest reuses the same inventory panel after player looting',hud.Inventory==bag and bag.Title.Text=='LOOT / North First Aid' and #actions()==1 and actions()[1].Text=='Take')
 	bag.Close.Activated:Fire();local closeRequest=net.Action.Requests[#net.Action.Requests]
 	check('shared container close behavior retains CloseLoot request and mouse restoration',closeRequest[1]=='CloseLoot' and not bag.Visible and input.MouseBehavior=='LockCenter')
-	hud.Summary.OpenBag.Activated:Fire();show(uiData({Status='Extracted',CanDrop=false,Count=1,Backpack={carried[2]}}))
+	openPack();show(uiData({Status='Extracted',CanDrop=false,Count=1,Backpack={carried[2]}}))
 	requests=#net.Action.Requests;actions()[1].Activated:Fire()
 	check('inactive client state disables drop requests',not actions()[1].Active and #net.Action.Requests==requests)
 	workspace.CurrentCamera.ViewportSize={X=1148,Y=536};hud.AbsoluteSize={X=1148,Y=478};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
@@ -157,10 +164,10 @@ do
 	workspace.CurrentCamera.ViewportSize={X=320,Y=568};hud.AbsoluteSize={X=320,Y=510};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 	check('portrait phone panel fits safe viewport without shrinking item text',bag.Size.X.Offset==296 and bag.Size.Y.Offset==486 and scroll.Size.Y.Offset==-302 and bag.Close.Size.Y.Offset==44)
 	workspace.CurrentCamera.ViewportSize={X=568,Y=320};hud.AbsoluteSize={X=568,Y=262};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
-	check('short landscape panel retains scrolling item area and full-size actions',bag.Size.Y.Offset==250 and scroll.Size.Y.Offset==-158 and bag.Size.Y.Offset+scroll.Size.Y.Offset>=92 and not bag.Total.Visible and not bag.Save.Visible and bag.Heal.Size.Y.Offset==44)
-	check('short landscape notices sit beside the summary without overlap',hud.Notice.Position.X.Offset>=hud.Summary.Position.X.Offset+hud.Summary.Size.X.Offset and hud.Notice.Position.X.Offset+hud.Notice.Size.X.Offset<=hud.AbsoluteSize.X)
+	check('short landscape panel retains scrolling item area and full-size actions',bag.Size.Y.Offset==250 and scroll.Size.Y.Offset==-169 and bag.Size.Y.Offset+scroll.Size.Y.Offset>=80 and not bag.Total.Visible and not bag.Save.Visible and bag.Heal.Size.Y.Offset==44)
+	check('short landscape notices sit beside the summary without overlap',hud.Notice.Position.X.Offset+hud.Notice.Size.X.Offset<=hud.AbsoluteSize.X+hud.Summary.Position.X.Offset-hud.Summary.Size.X.Offset)
 	show(uiData({Count=1,UnsecuredValue=1600,Backpack={carried[2]}}))
-	check('compact layout still displays carried value and capacity',string.find(bag.Capacity.Text,'1 / 2 slots',1,true) and string.find(bag.Capacity.Text,'1600 Cash',1,true))
+	check('compact layout still displays carried value and capacity',string.find(bag.Capacity.Text,'1 / 2 slots',1,true) and string.find(bag.Capacity.Text,'Loot value 1600',1,true) and string.find(bag.Capacity.Text,'Scavenger Cash 50000',1,true))
 	show(uiData({Count=1,Backpack={carried[2]}}));actions()[1].Activated:Fire();requests=#net.Action.Requests
 	local expiredId=net.Action.Requests[requests][4];now+=5.1;Run.RenderStepped:Fire()
 	check('inventory timeout clears pending state and requests authoritative refresh',actions()[1].Active and net.Action.Requests[#net.Action.Requests][1]=='Sync' and string.find(bag.Feedback.Text,'response delayed',1,true))
@@ -168,29 +175,33 @@ do
 	check('late acknowledgement cannot overwrite timeout feedback',string.find(bag.Feedback.Text,'response delayed',1,true))
 	input.InputBegan:Fire({KeyCode='Escape'},false)
 	check('Escape closes inventory',not bag.Visible)
-	show(uiData({Count=1,Backpack={carried[2]}}));hud.Summary.OpenBag.Activated:Fire();actions()[1].Activated:Fire()
+	show(uiData({Count=1,Backpack={carried[2]}}));openPack();actions()[1].Activated:Fire()
 	show(uiData({Phase='Results',Status='Survived',CanDrop=false}));Run.RenderStepped:Fire()
 	check('phase transition clears inventory pending feedback',bag.Feedback.Text~='Waiting for server…')
 	hud.Enabled=false;hud:GetPropertyChangedSignal('Enabled'):Fire()
 	check('opening another modal closes inventory and its chest session',not bag.Visible and net.Action.Requests[#net.Action.Requests][1]=='CloseLoot' and not uiPlayer.PlayerGui:GetAttribute('ScavengerInventoryOpen'))
 	hud.Enabled=true
+	show(uiData({Extraction={Id='east',Name='East Gate',Round=0}}));Run.RenderStepped:Fire()
+	check('field cluster omits outdated exit assignments',not hud.Summary.Readout.Hint.Visible)
+	show(uiData({Extraction={Id='east',Name='East Gate',Round=1}}));Run.RenderStepped:Fire()
+	check('assigned exit appears above the map dock beside timer and loot value',hud.Summary.Readout.Hint.Visible and hud.Summary.Readout.Hint.Text=='EXIT  East Gate' and hud.Summary.MapDock.Position.Y.Offset>hud.Summary.Readout.Size.Y.Offset)
 	show(uiData({ExtractUntil=now+C.ExtractSeconds}));Run.RenderStepped:Fire()
-	check('extraction begins with visible empty progress bar',hud.Summary.ExtractionProgress.Visible and hud.Summary.ExtractionProgress.Fill.Size.X.Scale==0)
+	check('extraction begins with visible empty progress bar',hud.Summary.Readout.ExtractionProgress.Visible and hud.Summary.Readout.ExtractionProgress.Fill.Size.X.Scale==0)
 	now+=3;Run.RenderStepped:Fire()
-	check('extraction progress uses server time and existing six-second duration',hud.Summary.ExtractionProgress.Fill.Size.X.Scale==0.5 and string.find(hud.Summary.Hint.Text,'3s',1,true))
-	hud.Summary.OpenBag.Activated:Fire();Run.RenderStepped:Fire()
-	check('open inventory retains visible extraction progress and carried value',bag.ExtractionProgress.Visible and bag.ExtractionProgress.Fill.Size.X.Scale==0.5 and string.find(bag.Feedback.Text,'EXTRACTING:',1,true))
+	check('extraction progress uses server time and existing six-second duration',hud.Summary.Readout.ExtractionProgress.Fill.Size.X.Scale==0.5 and string.find(hud.Summary.Readout.Hint.Text,'3s',1,true))
+	openPack();Run.RenderStepped:Fire()
+	check('open inventory retains visible extraction progress and carried value',bag.ExtractionProgress.Visible and bag.ExtractionProgress.Fill.Size.X.Scale==0.5 and string.find(bag.Feedback.Text,'EXTRACTING',1,true))
 	show(uiData({Deadline=now,ExtractUntil=now+3}));Run.RenderStepped:Fire()
-	check('client hides extraction progress at zero while awaiting server decision',not hud.Summary.ExtractionProgress.Visible and not bag.ExtractionProgress.Visible and hud.Summary.Timer.Text=='Round · 0:00')
+	check('client hides extraction progress at zero while awaiting server decision',not hud.Summary.Readout.ExtractionProgress.Visible and not bag.ExtractionProgress.Visible and hud.Summary.Readout.Timer.Text=='0:00')
 	bag.Close.Activated:Fire()
 	for _,status in ipairs({'Active','Eliminated','Extracted','Survived'}) do
 		local resetData=uiData({Status=status,Phase=status=='Survived' and 'Results' or 'Active'})
 		if status~='Active' then resetData.ExtractUntil=now+3 end
 		show(resetData);Run.RenderStepped:Fire()
-		check('extraction progress resets on cancellation or '..status,not hud.Summary.ExtractionProgress.Visible and hud.Summary.ExtractionProgress.Fill.Size.X.Scale==0)
+		check('extraction progress resets on cancellation or '..status,not hud.Summary.Readout.ExtractionProgress.Visible and hud.Summary.Readout.ExtractionProgress.Fill.Size.X.Scale==0)
 	end
 	-- Presentation metadata must cover the existing catalog without changing remotes.
-	hud.Summary.OpenBag.Activated:Fire()
+	openPack()
 	local catalog={};local stash={}
 	for id,def in pairs(C.Items) do
 		table.insert(catalog,{Id=id,InstanceId='art:'..id,Name=def.Name,Value=def.Value})
@@ -446,7 +457,7 @@ do
 	check('empty shop catalog retains clear empty-state feedback',string.find(cashUI.ShopFrame.Feedback.Text,'No weapons available',1,true))
 	shopToggle.Activated:Fire();uiPlayer:SetAttribute('SOOSpectating',true)
 	check('spectator entry closes existing shop and inventory modal owners',not cashUI.ShopFrame.Visible and not bag.Visible)
-	local sent=#shop.BuyWeapon.Requests;shopToggle.Activated:Fire();input.InputBegan:Fire({KeyCode='B'},false);buy.Activated:Fire();hud.Summary.OpenBag.Activated:Fire()
+	local sent=#shop.BuyWeapon.Requests;shopToggle.Activated:Fire();input.InputBegan:Fire({KeyCode='B'},false);buy.Activated:Fire();openPack()
 	check('spectator cannot reopen shop backpack or send client purchases',not cashUI.ShopFrame.Visible and not bag.Visible and #shop.BuyWeapon.Requests==sent)
 	uiPlayer:SetAttribute('SOOSpectating',false)
 	cashUI:Destroy();uiPlayer.PlayerGui.WeaponShopToggle:Destroy()
@@ -458,21 +469,26 @@ do
 	RS:SetAttribute('GameMode','Scavenger')
 	hud.AbsoluteSize={X=320,Y=510};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 	uiPlayer.PlayerGui:SetAttribute('ScavengerBossVisible',true)
-	check('portrait boss bar reserves space above existing summary and notice',hud.Summary.Position.Y.Offset==122 and hud.Notice.Position.Y.Offset==356)
+	check('portrait boss bar reserves space above existing summary and notice',hud.Summary.Position.Y.Offset==12 and hud.Notice.Position.Y.Offset==126)
 	hud.AbsoluteSize={X=568,Y=262};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
-	check('short landscape keeps existing controls on screen beside boss bar',hud.Summary.Position.Y.Offset==12 and hud.Notice.Position.Y.Offset==122)
+	check('short landscape keeps existing controls on screen beside boss bar',hud.Summary.Position.Y.Offset==12 and hud.Notice.Position.Y.Offset==126)
 	uiPlayer.PlayerGui:SetAttribute('ScavengerBossVisible',false)
-	check('boss UI exit restores existing landscape notice position',hud.Notice.Position.Y.Offset==12)
+	check('boss UI exit restores existing landscape notice position',hud.Notice.Position.Y.Offset==62)
 	hud.Enabled=true;uiPlayer.PlayerGui:SetAttribute('ScavengerBossVisible',false)
 	show(uiData({Phase='Intermission',Deadline=now+15,Status='Survived'}));Run.RenderStepped:Fire()
 	check('intermission shows the real countdown and authoritative cash in staging',hud.Staging.Visible and hud.Staging.Deployment.Countdown.Text=='00:15' and string.find(hud.Staging.Deployment.Balance.Text,'50000',1,true))
+	check('staging covers device insets behind the safe-area controls',uiPlayer.PlayerGui.ScavengerStagingBackdrop.Enabled and uiPlayer.PlayerGui.ScavengerStagingBackdrop.ScreenInsets=='None')
+	check('staging capacity uses the authoritative slot count and limit',hud.Staging.Deployment.Capacity.Text=='PACK  0 / 2')
 	for _,view in ipairs({{X=1280,Y=662},{X=320,Y=510},{X=568,Y=262}}) do
 		hud.AbsoluteSize=view;hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 		local stage=hud.Staging;local settings=stage.Navigation.Settings
 		check('staging controls fit the safe viewport at '..view.X..'x'..view.Y,
-			settings.Position.X.Offset+settings.Size.X.Offset<=view.X and settings.Size.Y.Offset==44 and
+			settings.Position.X.Offset+settings.Size.X.Offset<=view.X and settings.Size.Y.Offset>=44 and
+			stage.Deployment.Queue.Size.Y.Offset>=44 and
 			stage.Deployment.Position.Y.Offset+stage.Deployment.Size.Y.Offset<=view.Y+stage.Navigation.Position.Y.Offset)
 	end
+	show(uiData({Phase='Intermission',Deadline=now+15,Status='Waiting',Queued=false}));Run.RenderStepped:Fire()
+	check('unqueued staging displays preparation with the visible objective on short screens',hud.Staging.Deployment.Countdown.Text=='Prepare your loadout' and hud.Staging.Deployment.Objective.Visible)
 	local calls=#net.Action.Requests
 	hud.Staging.Navigation.Map.Activated:Fire()
 	check('staging map navigation only requests the local map',uiPlayer.PlayerGui:GetAttribute('ScavengerMapRequested')==1 and #net.Action.Requests==calls)
@@ -481,7 +497,7 @@ do
 	check('staging inventory entry opens the real backpack',bag.Visible and not hud.Staging.Visible)
 	bag.Close.Activated:Fire()
 	show(uiData());Run.RenderStepped:Fire()
-	check('active snapshot releases staging and shows the live field HUD',not hud.Staging.Visible and hud.Summary.Visible)
+	check('active snapshot releases staging and shows the live field HUD',not hud.Staging.Visible and hud.Summary.Visible and not uiPlayer.PlayerGui.ScavengerStagingBackdrop.Enabled)
 	-- Prompt presentation uses Roblox's hold methods and owns no gameplay requests.
 	local promptService={PromptShown=signal(),PromptHidden=signal()}
 	services.ProximityPromptService=promptService

@@ -25,17 +25,36 @@ local label,button=UI.label,UI.button
 local function panel(name,pos,size)
 	return UI.panel(gui,name,pos,size,name=="Inventory")
 end
-local missions=require(net:WaitForChild("MissionUI")).Start({Gui=gui,
-	Request=function(mode,id,hidden)net.Action:FireServer("Mission",mode,id,hidden)end})
-local hud=panel("Summary",UDim2.fromOffset(12,12),UDim2.fromOffset(252,154))
-label(hud,"Title",UDim2.fromOffset(12,8),UDim2.new(1,-24,0,24),"FIELD STATUS",green,"mono",12)
-local timer=label(hud,"Timer",UDim2.fromOffset(12,28),UDim2.new(1,-24,0,30),"Connecting…",text,"heading",20)
-local carried=label(hud,"Carried",UDim2.fromOffset(12,58),UDim2.new(1,-24,0,21),"BACKPACK  0 / "..C.CarryLimit.." slots",amber)
-local secured=label(hud,"Secured",UDim2.fromOffset(12,77),UDim2.new(1,-24,0,21),"Loading cash…",green)
-local carriedValue=label(hud,"CarriedValue",UDim2.fromOffset(12,96),UDim2.new(1,-24,0,21),"Loot value: 0",amber)
-local hint=label(hud,"Hint",UDim2.fromOffset(12,115),UDim2.new(1,-24,0,30),"Reach your assigned extraction");hint.TextSize=12
-local progress=Instance.new("Frame");progress.Name="ExtractionProgress";progress.Position=UDim2.fromOffset(12,145);progress.Size=UDim2.new(1,-24,0,3);progress.BackgroundColor3=muted;progress.BorderSizePixel=0;progress.Visible=false;progress.Parent=hud
-local fill=Instance.new("Frame");fill.Name="Fill";fill.Size=UDim2.fromScale(0,1);fill.BackgroundColor3=green;fill.BorderSizePixel=0;fill.Parent=progress
+local hud=UI.make("Frame",gui,"Summary",{
+	AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-12,0,12),BackgroundTransparency=1,Visible=false,
+})
+local readout=UI.make("Frame",hud,"Readout",{
+	Size=UDim2.new(1,0,0,56),BackgroundColor3=palette.Surface,BackgroundTransparency=.22,BorderSizePixel=0,
+})
+UI.line(readout,"Accent",UDim2.new(),UDim2.fromOffset(24,1),green)
+label(readout,"TimeLabel",UDim2.fromOffset(8,4),UDim2.new(.38,0,0,16),"TIME",muted,"mono",11)
+label(readout,"LootLabel",UDim2.new(.4,4,0,4),UDim2.new(.6,-12,0,16),"LOOT VALUE",muted,"mono",11)
+local timer=label(readout,"Timer",UDim2.fromOffset(8,18),UDim2.new(.4,-8,0,25),"",text,"mono",18)
+local carriedValue=label(readout,"CarriedValue",UDim2.new(.4,4,0,18),UDim2.new(.6,-12,0,25),"",green,"mono",16)
+carriedValue.TextScaled=true;carriedValue.TextWrapped=false
+UI.make("UITextSizeConstraint",carriedValue,"TypeLimit",{MinTextSize=10,MaxTextSize=16})
+local hint=label(readout,"Hint",UDim2.fromOffset(8,44),UDim2.new(1,-16,0,18),"",green,"mono",11)
+hint.TextWrapped=false;hint.TextTruncate=Enum.TextTruncate.AtEnd
+local gas=label(readout,"Gas",UDim2.fromOffset(8,44),UDim2.new(1,-16,0,18),"GAS AT 00:00",amber,"mono",11)
+local progress=UI.line(readout,"ExtractionProgress",UDim2.new(0,8,1,-3),UDim2.new(1,-16,0,2),palette.Raised)
+local fill=UI.line(progress,"Fill",UDim2.new(),UDim2.fromScale(0,1),green)
+local mapDock=UI.make("Frame",hud,"MapDock",{BackgroundTransparency=1})
+local function layoutField(view)
+	local short=view.Y<420
+	local width=view.X<500 and 146 or short and 156 or 190
+	local statusHeight=gas.Visible and (hint.Visible and 83 or 65) or hint.Visible and 65 or 46
+	local mapHeight=short and math.clamp(view.Y-190,62,98) or view.X<500 and 94 or 136
+	readout.Size=UDim2.new(1,0,0,statusHeight)
+	mapDock.Position=UDim2.fromOffset(0,statusHeight+3)
+	mapDock.Size=UDim2.new(1,0,0,mapHeight)
+	hud.Size=UDim2.fromOffset(width,statusHeight+3+mapHeight)
+end
+hint.Visible=false;gas.Visible=false;progress.Visible=false
 local bag=panel("Inventory",UDim2.fromScale(0.5,0.5),UDim2.fromOffset(560,560));bag.AnchorPoint=Vector2.new(0.5,0.5);bag.Visible=false;bag.SelectionGroup=true
 local resizeContents,resizeNotice
 local function resize()
@@ -44,8 +63,7 @@ local function resize()
 	if view.X<=0 or view.Y<=0 then return end
 	-- Keep text and touch targets readable; the list shrinks and scrolls on smaller screens.
 	bag.Size=UDim2.fromOffset(math.min(850,view.X-24),math.min(560,view.Y-(view.Y<420 and 12 or 24)))
-	hud.Size=UDim2.fromOffset(math.min(252,view.X-24),154)
-	hud.Position=UDim2.fromOffset(12,view.X<650 and view.Y>=420 and player.PlayerGui:GetAttribute("ScavengerBossVisible") and 122 or 12)
+	layoutField(view)
 	if resizeContents then resizeContents(view.Y<420) end
 	if resizeNotice then resizeNotice(view) end
 end
@@ -53,7 +71,6 @@ resize();gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 player.PlayerGui:GetAttributeChangedSignal("ScavengerBossVisible"):Connect(resize)
 local data;local tab="Backpack";local render;local pending;local requestSerial=0
 local feedbackText="";local feedbackColor=amber;local feedbackUntil=0
-local connectingSince=os.clock()
 local function tell(message,color)
 	feedbackText=message;feedbackColor=color or amber;feedbackUntil=os.clock()+7
 end
@@ -92,8 +109,11 @@ local function toggle()
 	if bag.Visible and tab=="Backpack" then setVisible(false)
 	else tab="Backpack";setVisible(true);if data then render(data) else net.Action:FireServer("Sync") end end
 end
-button(hud,"OpenBag",UDim2.new(0,0,1,4),UDim2.fromOffset(136,44),"Backpack [V]",toggle)
-local bagTitle=label(bag,"Title",UDim2.fromOffset(16,7),UDim2.new(1,-86,0,36),"BACKPACK",green,"heading",20)
+pg:GetAttributeChangedSignal("ScavengerBackpackRequested"):Connect(function()
+	if not bag.Visible then toggle() end
+end)
+local bagTitle=label(bag,"Title",UDim2.fromOffset(16,7),UDim2.new(1,-86,0,36),"BACKPACK",text,"display",24)
+bagTitle.TextWrapped=false;bagTitle.TextTruncate=Enum.TextTruncate.AtEnd
 close=button(bag,"Close",UDim2.new(1,-60,0,4),UDim2.fromOffset(44,44),"×",function()setVisible(false)end);close.Modal=true
 local backpackTab=button(bag,"BackpackTab",UDim2.fromOffset(16,52),UDim2.new(0.5,-20,0,44),"Backpack",function()tab="Backpack";if data then render(data) end end)
 local chestTab=button(bag,"ChestTab",UDim2.new(0.5,4,0,52),UDim2.new(0.5,-20,0,44),"Loot",function()if data and data.Container then tab="Chest";render(data) end end)
@@ -168,9 +188,9 @@ resizeContents=function(compact)
 	backpackTab.Position=UDim2.fromOffset(16,compact and 4 or 52);backpackTab.Size=UDim2.new(0.5,compact and -48 or -20,0,44)
 	chestTab.Position=UDim2.new(0.5,compact and -24 or 4,0,compact and 4 or 52);chestTab.Size=UDim2.new(0.5,compact and -48 or -20,0,44)
 	bagTitle.Visible=not compact
-	capacity.Position=UDim2.fromOffset(16,compact and 48 or 100);capacity.Size=UDim2.new(1,-32,0,compact and 24 or 26)
-	scroll.Position=UDim2.fromOffset(16,compact and 76 or 160)
-	scroll.Size=UDim2.new(1,-32,1,compact and -158 or -302)
+	capacity.Position=UDim2.fromOffset(16,compact and 48 or 100);capacity.Size=UDim2.new(1,-32,0,compact and 38 or 26)
+	scroll.Position=UDim2.fromOffset(16,compact and 87 or 160)
+	scroll.Size=UDim2.new(1,-32,1,compact and -169 or -302)
 	sell.Position=UDim2.new(0,16,1,compact and -78 or -136)
 	bag.Heal.Position=UDim2.new(0.5,4,1,compact and -78 or -136)
 	feedback.Position=UDim2.new(0,16,1,compact and -30 or -88)
@@ -178,27 +198,34 @@ resizeContents=function(compact)
 	if data then
 		local maximum=data.Capacity or C.CarryLimit
 		capacity.Text=string.format("%d / %d slots%s",data.Count,maximum,data.Count>=maximum and " · FULL" or "")
-		if compact then capacity.Text=capacity.Text.." · Loot value: "..data.UnsecuredValue.." Cash" end
+		if compact then capacity.Text=capacity.Text.." · Loot value "..(data.CarriedLootValue or data.UnsecuredValue).."\n"..currency.." "..data.ScavengerCash end
 	end
 end
 resize()
-local notice=panel("Notice",UDim2.new(0.5,0,1,-104),UDim2.new(1,-24,0,72));notice.AnchorPoint=Vector2.new(0.5,1);notice.Visible=false
+local notice=UI.make("Frame",gui,"Notice",{
+	BackgroundColor3=palette.Surface,BackgroundTransparency=.22,BorderSizePixel=0,Visible=false,
+})
+UI.line(notice,"Accent",UDim2.new(),UDim2.fromOffset(18,1),green)
 resizeNotice=function(view)
-	if view.Y<420 then
-		local left=math.min(252,view.X-24)+24
-		notice.AnchorPoint=Vector2.new(0,0);notice.Position=UDim2.fromOffset(left,12);notice.Size=UDim2.fromOffset(math.max(1,view.X-left-12),96)
-	elseif view.X<700 then
-		notice.AnchorPoint=Vector2.new(0.5,0);notice.Position=UDim2.new(0.5,0,0,246);notice.Size=UDim2.fromOffset(view.X-24,80)
-	else
-		notice.AnchorPoint=Vector2.new(1,1);notice.Position=UDim2.new(1,-12,1,-104);notice.Size=UDim2.fromOffset(math.min(640,view.X-402),72)
-	end
-	if player.PlayerGui:GetAttribute("ScavengerBossVisible") and (view.X<650 or view.Y<420) then
-		notice.Position=notice.Position+UDim2.fromOffset(0,110)
-	end
+	local short=view.Y<420
+	local bossVisible=pg:GetAttribute("ScavengerBossVisible")
+	local top=bossVisible and (view.X<650 and 126 or view.X<940 and 82) or 62
+	notice.Position=UDim2.fromOffset(12,top)
+	notice.Size=UDim2.fromOffset(math.min(short and 220 or 278,view.X-hud.Size.X.Offset-32),short and 42 or 54)
 end
 resize()
-local msg=label(notice,"Message",UDim2.fromOffset(12,6),UDim2.new(1,-24,1,-12),"");msg.TextXAlignment=Enum.TextXAlignment.Center
+local msg=label(notice,"Message",UDim2.fromOffset(8,3),UDim2.new(1,-16,1,-6),"",text,"body",12)
+msg.TextTruncate=Enum.TextTruncate.AtEnd
 local noticeUntil=0
+local function showNotice(message,tint,duration)
+	msg.Text=message;msg.TextColor3=tint;noticeUntil=os.clock()+duration
+end
+local missions=require(net:WaitForChild("MissionUI")).Start({Gui=gui,
+	Request=function(mode,id,hidden)net.Action:FireServer("Mission",mode,id,hidden)end,
+	Notify=function(message)
+		if noticeUntil<=os.clock() then showNotice(message,green,4) end
+	end,
+})
 local itemIcons={}
 local iconPollAt=0
 local function section(value)
@@ -248,12 +275,11 @@ render=function(d,openLoot)
 	-- A removed container must not close a backpack the player selected manually.
 	if tab=="Chest" and not d.Container then tab="Backpack";setVisible(false) end
 	local maximum=d.Capacity or C.CarryLimit;local full=d.Count>=maximum
-	carried.Text=string.format("BACKPACK  %d / %d slots",d.Count,maximum)
-	carriedValue.Text="Loot value: "..d.UnsecuredValue.." Cash"
-	secured.Text=(d.ScavengerCash or 0).." "..currency
+	local lootValue=d.CarriedLootValue or d.UnsecuredValue
+	carriedValue.Text=tostring(lootValue)
 	capacity.Text=string.format("%d / %d slots%s",d.Count,maximum,full and " · FULL" or "")
-	total.Text="Carried value: "..d.UnsecuredValue.." "..currency
-	if not total.Visible then capacity.Text=capacity.Text.." · Loot value: "..d.UnsecuredValue.." Cash" end
+	total.Text="Loot value "..lootValue.."  ·  "..currency.." "..d.ScavengerCash
+	if not total.Visible then capacity.Text=capacity.Text.." · Loot value "..lootValue.."\n"..currency.." "..d.ScavengerCash end
 	if not bag.Visible then return end
 	bagTitle.Text=tab=="Chest" and ("LOOT / "..d.Container.Name) or "YOUR BACKPACK"
 	chestTab.Text=d.Container and "Shared loot" or "No loot open"
@@ -294,19 +320,34 @@ render=function(d,openLoot)
 end
 net.Update.OnClientEvent:Connect(function(d)
 	extraction.Apply(d)
+	local previous=data
 	if data and (data.Round~=d.Round or data.Phase~=d.Phase or data.Status~=d.Status) then
 		if pending then pending=nil;feedbackUntil=0 end
 		if not d.Message then
 			local transition=d.Status=="Eliminated" and "Eliminated. Unsecured loot dropped; your loadout is safe." or
 				(d.Status=="Extracted" and "Extraction complete. Carried loot secured." or
 				(d.Phase=="Results" and "Round ended. Next round soon."))
-			if transition then tell(transition,d.Status=="Eliminated" and red or green);msg.Text=transition;msg.TextColor3=feedbackColor;noticeUntil=os.clock()+7 end
+			if transition then tell(transition,d.Status=="Eliminated" and red or green);showNotice(transition,feedbackColor,7) end
 		end
 	end
-	if d.Message then tell(d.Message);msg.Text=d.Message;msg.TextColor3=amber;noticeUntil=os.clock()+7 end
+	if d.Message then tell(d.Message);showNotice(d.Message,amber,7) end
 	local result=d.ActionResult
 	if pending and result and result.Id==pending.Id then
-		pending=nil;tell(result.Message,result.Ok and green or red);msg.Text=result.Message;msg.TextColor3=result.Ok and green or red;noticeUntil=os.clock()+7
+		pending=nil;tell(result.Message,result.Ok and green or red);showNotice(result.Message,feedbackColor,7)
+	end
+	if previous and d.Status=="Active" and d.Phase=="Active" and noticeUntil<=os.clock() then
+		local maximum=d.Capacity or C.CarryLimit
+		local near=math.ceil(maximum*.8)
+		local lootChange=(d.CarriedLootValue or d.UnsecuredValue)-(previous.CarriedLootValue or previous.UnsecuredValue)
+		local message
+		if d.Extraction and (previous.Round~=d.Round or not previous.Extraction or previous.Extraction.Id~=d.Extraction.Id) then
+			message="Extraction assigned · "..d.Extraction.Name
+		elseif d.Count>=near and previous.Count<near then
+			message=string.format("Backpack %d/%d slots",d.Count,maximum)
+		elseif previous.Round==d.Round and previous.Status=="Active" and lootChange~=0 then
+			message=string.format("Loot value %+d",lootChange)
+		end
+		if message then showNotice(message,d.Count>=near and previous.Count<near and amber or green,3) end
 	end
 	render(d,d.OpenLoot)
 	onboarding.Apply(d)
@@ -346,6 +387,8 @@ stage,hideStaging=require(net:WaitForChild("StagingUI")).start(gui,player,{
 	Help=function()hideStaging(false);onboarding.Open()end,
 	Settings=function()openFromStaging("ScavengerSettingsRequested")end,
 })
+pg:GetAttributeChangedSignal("ScavengerMissionsRequested"):Connect(missions.Open)
+pg:GetAttributeChangedSignal("ScavengerHelpRequested"):Connect(onboarding.Open)
 require(net:WaitForChild("WorldUI")).start(gui)
 Run.RenderStepped:Connect(function()
 	if bag.Visible and #itemIcons>0 and os.clock()>=iconPollAt then
@@ -357,34 +400,43 @@ Run.RenderStepped:Connect(function()
 	end
 	if bag.Visible and gui.Enabled then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
 	notice.Visible=not inventoryBlocked() and not bag.Visible and os.clock()<noticeUntil
+		and not ((gui.AbsoluteSize.Y<420 or gui.AbsoluteSize.X<500) and pg:GetAttribute("ScavengerObjectiveExpanded"))
 	local resultsPanel=gui:FindFirstChild("ExtractionResults")
 	if pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerBoardOpen") or (resultsPanel and resultsPanel.Visible) then notice.Visible=false end
-	if not data then
-		if os.clock()-connectingSince>8 then timer.Text="Connection delayed";feedback.Text="Inventory is still loading. Close and reopen to refresh." end
-		return
-	end
+	if not data then return end
 	if pending and os.clock()>=pending.Until then
 		pending=nil;tell("Server response delayed. Refreshing inventory; check the list before retrying.",red);render(data);net.Action:FireServer("Sync")
 	elseif not pending and feedbackUntil>0 and os.clock()>=feedbackUntil then feedbackUntil=0;render(data) end
-	local remaining=math.max(0,math.ceil(data.Deadline-workspace:GetServerTimeNow()-0.000001))
-	timer.Text=data.Phase=="Results" and "ROUND ENDED" or string.format("%s · %d:%02d",data.Phase=="Active" and "Round" or data.Phase,math.floor(remaining/60),remaining%60)
-	timer.TextColor3=data.Phase=="Active" and remaining<=30 and amber or text
-	local extracting=data.Phase=="Active" and data.Status=="Active" and remaining>0 and data.ExtractUntil~=nil
-	progress.Visible=extracting;fill.Size=UDim2.fromScale(extracting and math.clamp(1-(data.ExtractUntil-workspace:GetServerTimeNow())/C.ExtractSeconds,0,1) or 0,1)
+	local serverNow=workspace:GetServerTimeNow()
+	local remaining=math.max(0,math.ceil(data.Deadline-serverNow-.000001))
+	local active=data.Phase=="Active" and data.Status=="Active"
+	-- The minimap CanvasGroup needs sibling rendering for its circular mask.
+	local layerOrder=active and Enum.ZIndexBehavior.Sibling or Enum.ZIndexBehavior.Global
+	if gui.ZIndexBehavior~=layerOrder then gui.ZIndexBehavior=layerOrder end
+	local extracting=active and remaining>0 and data.ExtractUntil~=nil
+	progress.Visible=extracting
+	fill.Size=UDim2.fromScale(extracting and math.clamp(1-(data.ExtractUntil-serverNow)/C.ExtractSeconds,0,1) or 0,1)
 	bagProgress.Visible=extracting;bagFill.Size=fill.Size
 	local staging=stage(data,remaining,bag.Visible or inventoryBlocked() or (resultsPanel and resultsPanel.Visible),
 		os.clock()<noticeUntil and msg.Text or nil)
-	hud.Visible=not bag.Visible and not staging and not inventoryBlocked()
+	hud.Visible=active and not bag.Visible and not staging and not inventoryBlocked()
 	if staging then notice.Visible=false end
-	local replacesObjective=notice.Visible and gui.AbsoluteSize.X<700
-	if pg:GetAttribute("ScavengerNoticeVisible")~=replacesObjective then pg:SetAttribute("ScavengerNoticeVisible",replacesObjective) end
+	if pg:GetAttribute("ScavengerNoticeVisible")~=notice.Visible then pg:SetAttribute("ScavengerNoticeVisible",notice.Visible) end
+	local exit=active and data.Extraction and data.Extraction.Round==data.Round and data.Extraction
+	local showExit=not not (extracting or exit)
+	local showGas=active and remaining<=60
+	if showExit~=hint.Visible or showGas~=gas.Visible then
+		hint.Visible=showExit;gas.Visible=showGas
+		gas.Position=UDim2.fromOffset(8,showExit and 62 or 44)
+		layoutField(gui.AbsoluteSize)
+	end
+	local clockText=string.format("%d:%02d",math.floor(remaining/60),remaining%60)
+	if timer.Text~=clockText then timer.Text=clockText end
+	timer.TextColor3=showGas and amber or text
 	if extracting then
-		hint.Text="EXTRACTING: "..math.max(0,math.ceil(data.ExtractUntil-workspace:GetServerTimeNow())).."s — finish before 00:00"
-		if bag.Visible and not pending then feedback.Text=hint.Text.." · Loot: "..data.UnsecuredValue.." Cash";feedback.TextColor3=green end
-	elseif data.Status=="Active" and data.Phase=="Active" and remaining<=60 then hint.Text="TOXIC GAS · finish extraction before 00:00"
-	elseif data.Status=="Active" then hint.Text=data.Extraction and ("EXTRACT: "..data.Extraction.Name.." · one life") or "Reach your assigned extraction · one life"
-	elseif data.Status=="Waiting" then hint.Text="Waiting for deployment"
-	else hint.Text=data.Status.." · next round soon" end
+		hint.Text="EXTRACTING  "..math.max(0,math.ceil(data.ExtractUntil-serverNow)).."s"
+		if bag.Visible and not pending then feedback.Text=hint.Text.." · Finish before 00:00";feedback.TextColor3=green end
+	elseif exit then hint.Text="EXIT  "..exit.Name end
 end)
 -- Reliable initial snapshot even if the first server update preceded this LocalScript.
 net.Action:FireServer("Sync")

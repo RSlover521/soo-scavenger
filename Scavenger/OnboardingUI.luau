@@ -25,11 +25,25 @@ function M.Start(options)
 	local function button(parent,name,text,callback)
 		return UI.button(parent,name,UDim2.new(),UDim2.new(),text,callback)
 	end
-	local objective=frame("CurrentObjective",gui);objective.AnchorPoint=Vector2.new(0,1);objective.Visible=false
-	local heading=label(objective,"Heading",8,18,12,green);heading.Font=Enum.Font.GothamBold
-	local primary=label(objective,"Primary",28,40,16);primary.Font=Enum.Font.GothamBold
-	local detail=label(objective,"Detail",70,80,12)
-	local optional=label(objective,"Optional",154,36,12,muted)
+	local objective=UI.make("Frame",gui,"CurrentObjective",{
+		AnchorPoint=Vector2.new(0,1),Visible=false,BackgroundColor3=color.Surface,BackgroundTransparency=.25,BorderSizePixel=0,
+	})
+	UI.line(objective,"Accent",UDim2.new(),UDim2.fromOffset(20,1),green)
+	local heading=label(objective,"Heading",5,15,11,green);heading.Font=UI.font("mono")
+	local primary=label(objective,"Primary",21,32,14);primary.Font=UI.font("heading")
+	primary.TextTruncate=Enum.TextTruncate.AtEnd
+	local optional=label(objective,"Optional",54,15,11,muted);optional.Font=UI.font("mono")
+	local details=UI.scroll(objective,"Details",UDim2.fromOffset(12,75),UDim2.new(1,-24,1,-80));details.Visible=false
+	UI.make("UIListLayout",details,"List",{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder})
+	local detail=UI.label(details,"Detail",UDim2.new(),UDim2.new(1,-8,0,0),"",white,"body",12)
+	local milestones=UI.label(details,"Milestones",UDim2.new(),UDim2.new(1,-8,0,0),"",muted,"body",12)
+	detail.AutomaticSize=Enum.AutomaticSize.Y
+	milestones.AutomaticSize=Enum.AutomaticSize.Y;milestones.LayoutOrder=1
+	local expanded=false
+	local expand=button(objective,"Expand","")
+	expand.Position=UDim2.new(1,-44,0,0);expand.Size=UDim2.fromOffset(44,44);expand.BackgroundTransparency=1
+	local cue=UI.label(expand,"Cue",UDim2.fromOffset(0,4),UDim2.new(1,0,0,15),"+",green,"mono",12)
+	cue.TextXAlignment=Enum.TextXAlignment.Center
 	local helpToggle
 	local help=frame("ScavengerBasics",gui);help.AnchorPoint=Vector2.new(.5,.5);help.Position=UDim2.fromScale(.5,.5);help.Visible=false;help.SelectionGroup=true
 	local setReview,refresh,close
@@ -51,7 +65,7 @@ function M.Start(options)
 		if open then UI.reveal(help,UI.Alpha.Modal) end
 	end
 	helpToggle=button(gui,"ScavengerHelp","Help [F1]",function()setReview(not reviewing)end);helpToggle.Size=UDim2.fromOffset(88,44)
-	local helpTitle=label(help,"Title",12,30,18,green);helpTitle.Text="SCAVENGER BASICS";helpTitle.Font=Enum.Font.GothamBold
+	local helpTitle=label(help,"Title",12,30,20,white);helpTitle.Text="SCAVENGER BASICS";helpTitle.Font=UI.font("display")
 	close=button(help,"Close","×",function()setReview(false)end);close.Position=UDim2.new(1,-52,0,4);close.Size=UDim2.fromOffset(44,44);close.Modal=true
 	local instructions=UI.scroll(help,"Instructions",UDim2.fromOffset(12,52),UDim2.new(1,-24,1,-116));instructions.AutomaticCanvasSize=Enum.AutomaticSize.None
 	local basics=label(instructions,"Basics",0,456,14);basics.Position=UDim2.new();basics.Size=UDim2.new(1,-8,0,456)
@@ -75,8 +89,8 @@ function M.Start(options)
 	resultsClose.Modal=true
 	local function inputHint()
 		local last=UIS:GetLastInputType()
-		if tostring(last):find("Gamepad") then return "Approach a container and hold X when its search prompt appears.","Open Map with Y or the Map button." end
-		if tostring(last):find("Touch") then return "Approach a container and hold its on-screen search prompt.","Tap Map to find your destination." end
+		if tostring(last):find("Gamepad") then return "Approach a container and hold X to search.","Open Map with Y or from the field menu." end
+		if tostring(last):find("Touch") then return "Approach a container and hold its on-screen search prompt.","Open Map from Menu." end
 		return "Approach a container and hold E when its search prompt appears.","Press M or select Map to find your destination."
 	end
 	local function blocked()
@@ -84,41 +98,37 @@ function M.Start(options)
 	end
 	local function resize()
 		local v=gui.AbsoluteSize;if v.X<=0 or v.Y<=0 then return end
-		local short=v.Y<420 or (v.Y<520 and v.X>=520)
-		local side=short and v.X>=440
-		local left=side and 316 or 12
-		local width=math.min(354,v.X-left-12)
+		local short=v.Y<420
+		local narrow=v.X<500
+		local dockTop=short or narrow
 		local bottom=v.Y-72
-		local summaryBottom=(v.X<650 and v.Y>=420 and pg:GetAttribute("ScavengerBossVisible")) and 324 or 214
-		local available=bottom-(side and 8 or summaryBottom+4)
-		local height=math.clamp(available,0,196)
-		objective.Position=UDim2.fromOffset(left,bottom)
+		local bossVisible=pg:GetAttribute("ScavengerBossVisible")
+		local toast=not expanded and pg:GetAttribute("ScavengerNoticeVisible")
+		local top=dockTop and ((bossVisible and (v.X<650 and 126 or v.X<940 and 82) or 62)+(toast and (short and 46 or 58) or 0)) or 126
+		local floor=short and v.Y-12 or v.Y-106
+		local height=expanded and math.clamp(floor-top,72,228) or 72
+		local width=math.min(256,narrow and v.X-178 or short and math.floor(v.X*.38) or v.X-106)
+		objective.Position=UDim2.fromOffset(12,dockTop and top+height or floor)
 		objective.Size=UDim2.fromOffset(width,height)
-		objective.ClipsDescendants=true
-		heading.Visible=height>=68
-		primary.Position=UDim2.fromOffset(12,heading.Visible and 28 or 2)
-		primary.Size=UDim2.new(1,-24,0,math.min(40,height))
-		detail.Visible=height>=132 and width>=200
-		optional.Visible=height>=192 and width>=200
+		details.Visible=expanded and height>=100
+		local onKeyboard=not UIS.TouchEnabled and not tostring(UIS:GetLastInputType()):find("Gamepad")
+		cue.Text=(expanded and "−" or "+")..(onKeyboard and " G" or "")
 		local receiptLeft=short and v.X>=650 and 316 or 12
 		results.Position=UDim2.fromOffset(receiptLeft,short and v.Y-12 or bottom)
 		results.Size=UDim2.fromOffset(math.min(354,v.X-receiptLeft-12),math.min(264,v.Y-24))
 		marketHint.Position=UDim2.new(0,12,1,-89)
 		helpToggle.Position=UDim2.new(0,v.X<400 and 120 or 168,1,-56);help.Size=UDim2.fromOffset(math.min(500,v.X-24),math.min(546,v.Y-16))
-		-- Shared with MapClient so a phone's minimap can shrink above this panel.
-		local reserved=results.Visible and results or objective
-		pg:SetAttribute("ScavengerObjectiveTop",reserved.Visible and (reserved.Position.Y.Offset-reserved.Size.Y.Offset) or -1)
-		if pg:GetAttribute("ScavengerMissionTrackerVisible") then pg:SetAttribute("ScavengerObjectiveTop",pg:GetAttribute("ScavengerMissionTrackerTop")) end
 	end
-	local lastHelpKey,lastHelpWidth
 	local lastHelpKey,lastHelpWidth
 	refresh=function()
 		local active=data and data.Phase=="Active" and data.Status=="Active";local spectating=player:GetAttribute("SOOSpectating")
 		if reviewing and (blocked() or spectating) then setReview(false) end
 		results.Visible=not blocked() and not reviewing and result~=nil and result.Id~=dismissed and not active
-		helpToggle.Visible=not blocked() and not spectating and not reviewing and not results.Visible and not pg:GetAttribute("ScavengerStagingVisible")
+		helpToggle.Visible=not active and not blocked() and not spectating and not reviewing and not results.Visible and not pg:GetAttribute("ScavengerStagingVisible")
 		if pg:GetAttribute("ScavengerResultsOpen")~=results.Visible then pg:SetAttribute("ScavengerResultsOpen",results.Visible) end
-		objective.Visible=not blocked() and not reviewing and not results.Visible and data~=nil and not pg:GetAttribute("ScavengerMissionTrackerVisible") and not pg:GetAttribute("ScavengerStagingVisible") and not pg:GetAttribute("ScavengerNoticeVisible")
+		objective.Visible=not not active and not spectating and not blocked() and not reviewing and not results.Visible
+		local detailsOpen=objective.Visible and expanded
+		if pg:GetAttribute("ScavengerObjectiveExpanded")~=detailsOpen then pg:SetAttribute("ScavengerObjectiveExpanded",detailsOpen) end
 		local tutorial=data and data.Tutorial or {};local hint,mapHint=inputHint()
 		helpToggle.Text=tostring(UIS:GetLastInputType()):find("Gamepad") and "Help [↑]" or tostring(UIS:GetLastInputType()):find("Touch") and "Help" or "Help [F1]"
 		local key=tostring(data and data.Queued)..":"..tostring(tutorial.Stage)..":"..tostring(tutorial.Revision)..":"..tostring(data and data.Round)..":"..tostring(data and data.Status)..":"..tostring(data and data.CarriedLootValue)..":"..tostring(data and data.UnsecuredValue)..":"..tostring(spectating)..":"..tostring(UIS:GetLastInputType())..":"..tostring(math.floor(os.clock()<completedUntil and completedUntil or 0))
@@ -126,30 +136,36 @@ function M.Start(options)
 			renderedKey=key
 			basics.Text="Search for valuable items, survive, and reach your extraction point to secure your loot.\n\n1. SCAVENGE\n"..hint.." Select Take to add an item to your backpack. Each item shows its sell value.\n\n2. CHOOSE YOUR RISK\nYour backpack contains unsecured loot. Extract successfully to keep your earnings. The school contains more valuable loot but may be more dangerous. Extract now, or keep searching. Combat is optional.\n\n3. EXTRACT\n"..mapHint.." Follow your assigned green extraction marker. At your destination, use Begin extraction and stay in range until the countdown finishes. Your assignment is private. Extraction is mandatory: you have 10 minutes, and the countdown must finish before 00:00. Starting in time is not enough. Toxic gas eliminates anyone left anywhere on the map, including buildings, underground rooms and extraction points. Unsecured loot is lost; purchased supplies, loadout and secured stash stay protected.\n\n4. PREPARE\nSpend Scavenger Cash on ammunition and medical supplies in the Market between rounds. Purchased supplies retained after extraction are not sold for loot earnings."
 			for _,entry in ipairs(data and data.Objectives or {}) do basics.Text=basics.Text.."\n\n"..(entry.Completed and "✓ " or "OPTIONAL: ")..entry.Text.." · "..tostring(entry.Progress).." / "..tostring(entry.Target)..((entry.RewardCash or 0)>0 and (" · "..tostring(entry.RewardCash).." Cash reward") or "") end
-			heading.Text="CURRENT OBJECTIVE";primary.Text="Scavenge, survive, and extract.";detail.Text="Collect valuables, then reach your assigned extraction to secure your earnings. Help reviews the basics."
+			heading.Text="OBJECTIVE";primary.Text="Search for loot containers."
+			detail.Text="Collect valuables and secure them at your assigned exit before 00:00."
 			if active then
-				if tutorial.Stage=="Find" then heading.Text="WELCOME TO SOO SCAVENGER";primary.Text="Find and search a loot chest.";detail.Text="Search for valuable items, survive, and reach your extraction point to secure your loot.\n"..hint
-				elseif tutorial.Stage=="Collect" then primary.Text="Collect an item from a loot chest.";detail.Text="Select items to add them to your backpack. Use Take beside an item. Opening a chest alone does not collect loot."
+				if data.ExtractUntil then
+					primary.Text="Stay in the extraction zone.";detail.Text="Hold your position until extraction completes."
+				elseif tutorial.Stage=="Find" and not tutorial.Skipped then
+					primary.Text="Find and search a loot chest.";detail.Text=hint
+				elseif tutorial.Stage=="Collect" then primary.Text="Collect an item from the chest.";detail.Text="Select Take beside an item to add it to your backpack."
 				elseif tutorial.Stage=="Extract" then
 					primary.Text="Reach your extraction point."
-					detail.Text="Your backpack contains unsecured loot. Finish extraction before 00:00 to keep your earnings. Toxic gas reaches every location.\n"..mapHint.." Follow your green marker."
-					if (data.CarriedLootValue or data.UnsecuredValue or 0)<=0 then primary.Text="Collect loot, then reach extraction.";detail.Text="Your backpack has no loot earnings to secure. Search a chest and collect loot, then follow your private green extraction marker." end
-				elseif tutorial.Completed or tutorial.Skipped then primary.Text="Scavenge, survive, and extract.";detail.Text="Your carried loot is unsecured. Follow your private green extraction marker when ready. "..mapHint end
-				if tutorial.Stage=="Extract" then
-					optional.Text="Loot: "..tostring(data.CarriedLootValue or data.UnsecuredValue or 0).." Cash. Extract, or search the riskier school for better loot."
-				else
-					local nextObjective
-					for _,entry in ipairs(data.Objectives or {}) do if not entry.Completed then nextObjective=entry;break end end
-					optional.Text=nextObjective and ("Optional: "..nextObjective.Text.."  "..tostring(nextObjective.Progress).." / "..tostring(nextObjective.Target)) or "Extracting secures your loot. Cash buys supplies in the Market."
+					detail.Text="Follow the green marker and finish before 00:00. "..mapHint
+					if (data.CarriedLootValue or data.UnsecuredValue or 0)<=0 then primary.Text="Collect loot, then reach extraction." end
+				elseif (data.CarriedLootValue or data.UnsecuredValue)>0 then primary.Text="Secure your loot at extraction." end
+				local lines,complete={},0
+				local objectives=data.Objectives or {}
+				for _,entry in ipairs(objectives) do
+					if entry.Completed then complete+=1 end
+					table.insert(lines,string.format("%d/%d  %s",entry.Progress,entry.Target,entry.Text))
 				end
-			else
-				primary.Text="Prepare for your next round."
-				if tutorial.Outcome=="timeout" then detail.Text="Toxic gas overtook the map. Extraction failed; unsecured loot lost. Protected inventory is safe. Tutorial resumes next round."
-				elseif data and data.Status=="Eliminated" then detail.Text="You were eliminated. Your unsecured loot was dropped; your loadout is safe. Tutorial progress resumes next round."
-				elseif tutorial.Outcome=="extract_empty" then detail.Text="You extracted safely with no loot earnings. Search a chest and collect an item next round."
-				elseif data and data.Queued==false then detail.Text="Visit the Market to prepare, then select Join next round. You can stay in the lobby as long as you like."
-				else detail.Text="Waiting for deployment. Search loot chests, collect valuables, and use your private extraction to secure earnings." end
-				optional.Text=spectating and "Watch the remaining players. Market becomes available after spectating." or "Spend Scavenger Cash on ammunition and medical supplies in the Market."
+				optional.Text=#objectives>0 and string.format("OPTIONAL  %d/%d",complete,#objectives) or ""
+				local missions=data.Missions
+				if missions and not missions.Hidden and not tutorial.Reviewing and (tutorial.Completed or tutorial.Skipped) then
+					for _,entry in ipairs(missions.Entries or {}) do
+						if entry.Id==missions.Tracked then
+							table.insert(lines,string.format("Tracked: %s  %d/%d",entry.Name,entry.Progress,entry.Target))
+							break
+						end
+					end
+				end
+				milestones.Text=table.concat(lines,"\n")
 			end
 			if os.clock()<completedUntil then heading.Text=completionText;heading.TextColor3=green end
 			skip.Text="Skip tutorial"
@@ -180,6 +196,13 @@ function M.Start(options)
 		end
 	end
 	local controller={}
+	local function toggleDetails()
+		if not data or data.Phase~="Active" or data.Status~="Active" or blocked() or reviewing or player:GetAttribute("SOOSpectating") then return end
+		expanded=not expanded
+		resize()
+	end
+	connect(expand.Activated,toggleDetails)
+	connect(pg:GetAttributeChangedSignal("ScavengerObjectivesRequested"),toggleDetails)
 	function controller.Open()
 		if not blocked() and not player:GetAttribute("SOOSpectating") then setReview(true) end
 	end
@@ -187,14 +210,13 @@ function M.Start(options)
 		local tutorial=d.Tutorial or {};local stage=tutorial.Stage
 		if previousStage and stage~=previousStage and (stage=="Collect" or stage=="Extract" or stage=="Complete") then
 			completedUntil=os.clock()+4;completionText=stage=="Collect" and "✓ CHEST SEARCHED" or stage=="Extract" and "✓ ITEM COLLECTED" or "✓ TUTORIAL COMPLETE"
-			if stage=="Extract" and tutorial.LastItemValue then completionText="✓ COLLECTED · "..tostring(tutorial.LastItemValue).." CASH VALUE" end
 		end
 		previousStage=stage
 		for _,entry in ipairs(d.Objectives or {}) do
 			if entry.Completed and objectiveStates[entry.Id]==false then completedUntil=os.clock()+4;completionText="✓ OPTIONAL OBJECTIVE COMPLETE" end
 			objectiveStates[entry.Id]=entry.Completed==true
 		end
-		if d.Phase=="Active" and d.Status=="Active" and (not data or data.Round~=d.Round or data.Status~="Active") then result=nil;dismissed=nil end
+		if d.Phase=="Active" and d.Status=="Active" and (not data or data.Round~=d.Round or data.Status~="Active") then result=nil;dismissed=nil;expanded=false end
 		if d.Results and (d.Phase~="Active" or d.Status~="Active") then result=d.Results end
 		data=d;renderedKey=nil;refresh()
 	end
@@ -203,6 +225,7 @@ function M.Start(options)
 	connect(UIS.InputBegan,function(input,processed)
 		if reviewing and (input.KeyCode==Enum.KeyCode.Escape or input.KeyCode==Enum.KeyCode.ButtonB) then setReview(false);return end
 		if processed then return end
+		if input.KeyCode==Enum.KeyCode.G then toggleDetails();return end
 		if results.Visible and not player:GetAttribute("SOOSpectating") then
 			if input.KeyCode==Enum.KeyCode.N then dismissed=result and result.Id;results.Visible=false;pg:SetAttribute("ScavengerResultsOpen",false);releaseReceiptCursor();options.OpenMarket();return
 			elseif input.KeyCode==Enum.KeyCode.Escape or input.KeyCode==Enum.KeyCode.ButtonB then dismissed=result and result.Id;return end
@@ -213,7 +236,7 @@ function M.Start(options)
 		if reviewing then setReview(false) end
 		releaseReceiptCursor()
 		for _,connection in ipairs(connections) do connection:Disconnect() end
-		pg:SetAttribute("ScavengerObjectiveTop",-1);pg:SetAttribute("ScavengerHelpOpen",false);pg:SetAttribute("ScavengerResultsOpen",false)
+		pg:SetAttribute("ScavengerHelpOpen",false);pg:SetAttribute("ScavengerResultsOpen",false);pg:SetAttribute("ScavengerObjectiveExpanded",false)
 		objective:Destroy();help:Destroy();helpToggle:Destroy();results:Destroy()
 	end
 	refresh();return controller

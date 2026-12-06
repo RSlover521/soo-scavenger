@@ -69,11 +69,13 @@ local function switchTab(tabName: string)
 	end
 end
 
-playersTabBtn.MouseButton1Click:Connect(function()
+local playersSelected = SCAVENGER and playersTabBtn.Activated or playersTabBtn.MouseButton1Click
+local settingsSelected = SCAVENGER and settingsTabBtn.Activated or settingsTabBtn.MouseButton1Click
+playersSelected:Connect(function()
 	switchTab("Players")
 end)
 
-settingsTabBtn.MouseButton1Click:Connect(function()
+settingsSelected:Connect(function()
 	switchTab("Settings")
 end)
 
@@ -304,20 +306,33 @@ end
 -----------------------------------------
 local isVisible = false
 local mouseUnlockConnection = nil
+local fieldBlockers={"ScavengerInventoryOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerHelpOpen","ScavengerMissionsOpen","ScavengerResultsOpen","ScavengerWeaponShopOpen"}
+local function inField()
+	return SCAVENGER and player:GetAttribute("ScavengerStatus")=="Active" and not player:GetAttribute("SOOSpectating")
+end
+local function boardBlocked()
+	if not screenGui.Enabled or GuiService.MenuIsOpen then return true end
+	for _,attribute in ipairs(fieldBlockers) do
+		if playerGui:GetAttribute(attribute) then return true end
+	end
+	return false
+end
 
-local menuClose
+local menuClose,fieldFirst
+local oldMouse,oldIcon,oldSelection
+local sawBoard=false
 local function showBoard()
 	if isVisible then return end
 	if SCAVENGER then
-		for _,attribute in ipairs({"ScavengerInventoryOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerHelpOpen","ScavengerMissionsOpen","ScavengerResultsOpen","ScavengerWeaponShopOpen"}) do
-			if playerGui:GetAttribute(attribute) then return end
-		end
-		if not screenGui.Enabled then return end
+		if boardBlocked() then return end
+		oldMouse=UserInputService.MouseBehavior;oldIcon=UserInputService.MouseIconEnabled;oldSelection=GuiService.SelectedObject
 		playerGui:SetAttribute("ScavengerBoardOpen",true)
+		sawBoard=true
 	end
 	isVisible = true
 	container.Visible = true
 	if UI then UI.reveal(container,container.BackgroundTransparency) end
+	if inField() and tostring(UserInputService:GetLastInputType()):find("Gamepad") then GuiService.SelectedObject=fieldFirst end
 	refreshAllPlayers()
 	-- Force mouse unlocked and visible every frame (first-person camera overrides it otherwise)
 	UserInputService.MouseIconEnabled = true
@@ -332,27 +347,31 @@ local function hideBoard()
 	container.Visible = false
 	if UI then
 		playerGui:SetAttribute("ScavengerBoardOpen",false)
-		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(container) then GuiService.SelectedObject=nil end
+		if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(container) then
+			GuiService.SelectedObject=oldSelection and oldSelection.Parent and oldSelection or nil
+		end
 	end
 
--- Permanently hide the TABtext ScreenGui the first time the StatBoard is opened
-local tabTextGui = playerGui:FindFirstChild("TABtext")
-if tabTextGui and tabTextGui:IsA("ScreenGui") then
-	local tabConnection
-	tabConnection = container:GetPropertyChangedSignal("Visible"):Connect(function()
-		if container.Visible then
-			tabTextGui.Enabled = false
-			tabConnection:Disconnect()
+	if not SCAVENGER then
+		local tabTextGui = playerGui:FindFirstChild("TABtext")
+		if tabTextGui and tabTextGui:IsA("ScreenGui") then
+			local tabConnection
+			tabConnection = container:GetPropertyChangedSignal("Visible"):Connect(function()
+				if container.Visible then
+					tabTextGui.Enabled = false
+					tabConnection:Disconnect()
+				end
+			end)
 		end
-	end)
-end
+	end
 	-- Stop the RenderStepped override
 	if mouseUnlockConnection then
 		mouseUnlockConnection:Disconnect()
 		mouseUnlockConnection = nil
 	end
 	-- Restore FPS mouse lock state
-	UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+	UserInputService.MouseBehavior = SCAVENGER and oldMouse or Enum.MouseBehavior.LockCenter
+	if SCAVENGER then UserInputService.MouseIconEnabled=oldIcon;return end
 	-- Re-hide mouse icon if the blaster GUI is active
 	local blasterGui = playerGui:FindFirstChild("BlasterGui")
 	if blasterGui and blasterGui:IsA("ScreenGui") and blasterGui.Enabled then
@@ -381,12 +400,133 @@ local function toggleBoard()
 end
 if SCAVENGER then script.Destroying:Connect(function() playerGui:SetAttribute("ScavengerBoardOpen",false) end) end
 
+local refreshField
+if SCAVENGER then
+	local starterGui=game:GetService("StarterGui")
+	local playerList=Enum.CoreGuiType.PlayerList
+	local playerListWasEnabled
+	local originalSize,originalPosition=container.Size,container.Position
+	local originalInsets=screenGui.ScreenInsets
+	local originalOrder,originalOpacity,originalActive=screenGui.DisplayOrder,container.BackgroundTransparency,container.Active
+	local originalBar=tabBar.Size
+	local originalPlayerPosition,originalPlayerSize=playersTab.Position,playersTab.Size
+	local originalSettingsPosition,originalSettingsSize=settingsTab.Position,settingsTab.Size
+	local sections=UI.make("Frame",container,"FieldSections",{BackgroundTransparency=1,Visible=false})
+	local links={
+		{"Backpack","ScavengerBackpackRequested"},{"Market","ScavengerMarketRequested"},{"Gear","ScavengerGearRequested"},
+		{"Missions","ScavengerMissionsRequested"},{"Map","ScavengerMapRequested"},{"Help","ScavengerHelpRequested"},
+		{"Goals","ScavengerObjectivesRequested"},
+	}
+	local buttons={}
+	for index,link in ipairs(links) do
+		local name,attribute=link[1],link[2]
+		buttons[index]=UI.button(sections,name,UDim2.new(),UDim2.new(),name,function()
+			hideBoard()
+			playerGui:SetAttribute(attribute,(playerGui:GetAttribute(attribute) or 0)+1)
+		end)
+		buttons[index].SelectionOrder=index
+		buttons[index].TextSize=13
+	end
+	fieldFirst=buttons[1]
+	local open=UI.button(screenGui,"FieldMenuButton",UDim2.fromOffset(12,12),UDim2.fromOffset(74,44),"Menu",toggleBoard)
+	open.Visible=false
+	local hint=UI.label(screenGui,"FieldMenuHint",UDim2.fromOffset(12,12),UDim2.fromOffset(112,24),"HOLD TAB · MENU",color.Text,"mono",11)
+	hint.Visible=false
+	local hintShown,hintUntil=false,0
+	local legacyWasEnabled
+	local wasActive
+	refreshField=function()
+		local active=inField()
+		if active~=wasActive then
+			wasActive=active
+			screenGui.DisplayOrder=active and 24 or originalOrder
+			container.BackgroundTransparency=active and .08 or originalOpacity
+			container.Active=active or originalActive
+		end
+		if active and playerListWasEnabled==nil then
+			playerListWasEnabled=starterGui:GetCoreGuiEnabled(playerList)
+			starterGui:SetCoreGuiEnabled(playerList,false)
+		elseif not active and playerListWasEnabled~=nil then
+			starterGui:SetCoreGuiEnabled(playerList,playerListWasEnabled)
+			playerListWasEnabled=nil
+		end
+		local insets=active and Enum.ScreenInsets.CoreUISafeInsets or originalInsets
+		if screenGui.ScreenInsets~=insets then screenGui.ScreenInsets=insets end
+		local available=active and not isVisible and not boardBlocked()
+		local controller=tostring(UserInputService:GetLastInputType()):find("Gamepad")~=nil
+		open.Visible=available and UserInputService.TouchEnabled and not controller
+		mobileToggle.Visible=not active and UserInputService.TouchEnabled
+		if available and not open.Visible and not hintShown then
+			hintShown=true;hintUntil=os.clock()+6;task.delay(6,function() if hint.Parent then refreshField() end end)
+		end
+		hint.Text=controller and "MENU · ↓" or "HOLD TAB · MENU"
+		hint.Visible=available and not open.Visible and os.clock()<hintUntil
+		local legacyHint=playerGui:FindFirstChild("TABtext")
+		if legacyHint and legacyHint:IsA("ScreenGui") then
+			if active or sawBoard then
+				if legacyWasEnabled==nil then legacyWasEnabled=legacyHint.Enabled end
+				legacyHint.Enabled=false
+			elseif legacyWasEnabled~=nil then
+				legacyHint.Enabled=legacyWasEnabled
+				legacyWasEnabled=nil
+			end
+		end
+		sections.Visible=active
+		if not active then
+			container.Size=originalSize;container.Position=originalPosition;tabBar.Size=originalBar
+			playersTab.Position=originalPlayerPosition;playersTab.Size=originalPlayerSize
+			settingsTab.Position=originalSettingsPosition;settingsTab.Size=originalSettingsSize
+			return
+		end
+		local view=screenGui.AbsoluteSize
+		if view.X<=0 or view.Y<=0 then return end
+		local width=math.min(720,view.X-24)
+		local columns=width>=620 and 7 or 4
+		local rows=math.ceil(#buttons/columns)
+		local cellWidth=math.floor((width-20-(columns-1)*6)/columns)
+		local navHeight=rows*50
+		container.Size=UDim2.fromOffset(width,math.min(520,view.Y-16))
+		container.Position=UDim2.fromScale(.5,.5)
+		tabBar.Size=UDim2.new(1,-52,0,44)
+		sections.Position=UDim2.fromOffset(10,50);sections.Size=UDim2.new(1,-20,0,navHeight)
+		for index,b in ipairs(buttons) do
+			b.Size=UDim2.fromOffset(cellWidth,44)
+			b.Position=UDim2.fromOffset((index-1)%columns*(cellWidth+6),math.floor((index-1)/columns)*50)
+			b.NextSelectionUp=buttons[index-columns] or playersTabBtn
+			b.NextSelectionDown=buttons[index+columns]
+		end
+		playersTab.Position=UDim2.fromOffset(0,54+navHeight);playersTab.Size=UDim2.new(1,0,1,-60-navHeight)
+		settingsTab.Position=playersTab.Position;settingsTab.Size=playersTab.Size
+	end
+	for _,attribute in ipairs(fieldBlockers) do playerGui:GetAttributeChangedSignal(attribute):Connect(refreshField) end
+	playerGui:GetAttributeChangedSignal("ScavengerBoardOpen"):Connect(function() task.defer(refreshField) end)
+	for _,attribute in ipairs({"ScavengerStatus","SOOSpectating"}) do
+		player:GetAttributeChangedSignal(attribute):Connect(function()
+			if not inField() then hideBoard() end
+			refreshField()
+		end)
+	end
+	screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(refreshField)
+	screenGui:GetPropertyChangedSignal("Enabled"):Connect(function() if not screenGui.Enabled then hideBoard() end;refreshField() end)
+	UserInputService.LastInputTypeChanged:Connect(refreshField)
+	GuiService.MenuOpened:Connect(function() if inField() then hideBoard();refreshField() end end)
+	GuiService.MenuClosed:Connect(refreshField)
+	UserInputService.WindowFocusReleased:Connect(function() if inField() then hideBoard() end end)
+	script.Destroying:Connect(function()
+		if playerListWasEnabled~=nil then starterGui:SetCoreGuiEnabled(playerList,playerListWasEnabled) end
+	end)
+	refreshField()
+end
+
 -----------------------------------------
 -- INPUT HANDLING
 -----------------------------------------
 -- Tab key: hold to show, release to hide (PC)
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if input.KeyCode == Enum.KeyCode.Tab then
+		if SCAVENGER and UserInputService:GetFocusedTextBox() then return end
+		showBoard()
+	elseif not gameProcessed and inField() and input.KeyCode==Enum.KeyCode.DPadDown and not isVisible then
 		showBoard()
 	end
 end)
@@ -403,7 +543,7 @@ local function isTouchDevice()
 end
 
 if isTouchDevice() then
-	mobileToggle.Visible = true
+	mobileToggle.Visible = not inField()
 end
 
 mobileToggle.MouseButton1Click:Connect(function()
@@ -412,7 +552,8 @@ end)
 
 -- Also show mobile button if touch becomes available later
 UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(function()
-	if isTouchDevice() then
+	if refreshField then refreshField()
+	elseif isTouchDevice() then
 		mobileToggle.Visible = true
 	end
 end)

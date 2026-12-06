@@ -26,10 +26,16 @@ function GuiController.new(blaster: Tool)
 
 	local blasterGui = blasterGuiTemplate:Clone()
 	if UI then
-		UI.authored(blasterGui.Blaster)
-		UI.trim(blasterGui.Blaster)
-		UI.type(blasterGui.Blaster.Ammo.AmmoLabel,"mono",26,UI.Color.Text)
-		UI.type(blasterGui.Blaster.Ammo.MagazineLabel,"mono",15,UI.Color.Accent)
+		local readout=blasterGui.Blaster
+		readout.BackgroundColor3=UI.Color.Surface
+		readout.BackgroundTransparency=.25
+		readout.BorderSizePixel=0
+		readout.IconLabel.Size=UDim2.fromOffset(30,30)
+		readout.IconLabel.ScaleType=Enum.ScaleType.Fit
+		readout.Ammo.AmmoLabel.Size=UDim2.fromOffset(0,30)
+		readout.Ammo.MagazineLabel.Size=UDim2.fromOffset(0,30)
+		UI.type(readout.Ammo.AmmoLabel,"mono",24,UI.Color.Text)
+		UI.type(readout.Ammo.MagazineLabel,"mono",14,UI.Color.Muted)
 	end
 	blasterGui.Blaster.IconLabel.Image = blaster.TextureId
 	blasterGui.Blaster.Ammo.MagazineLabel.Text = `/{magazineSize}`
@@ -78,12 +84,22 @@ function GuiController:initialize()
 			self:updateAlignment()
 		end)
 	)
+	if UI then
+		table.insert(self.connections,UserInputService:GetPropertyChangedSignal("TouchEnabled"):Connect(function()
+			self:updateAlignment()
+		end))
+	end
 
 	self:updateScale()
 	self:updateAlignment()
 end
 
 function GuiController:updateScale()
+	if UI then
+		self.blasterGui.UIScale.Scale=1
+		self:updateAlignment()
+		return
+	end
 	-- Update UI size. This is the same logic used by the default touch controls
 	local minScreenSize = math.min(self.blasterGui.AbsoluteSize.X, self.blasterGui.AbsoluteSize.Y)
 	local isSmallScreen = minScreenSize < Constants.UI_SMALL_SCREEN_THRESHOLD
@@ -92,6 +108,19 @@ end
 
 function GuiController:updateAlignment()
 	local lastInputCategory = InputCategorizer.getLastInputCategory()
+	if UI then
+		local readout=self.blasterGui.Blaster
+		if UserInputService.TouchEnabled or lastInputCategory==InputCategorizer.InputCategory.Touch then
+			local view=self.blasterGui.AbsoluteSize
+			local narrowPortrait=view.X<500 and view.X<view.Y
+			readout.AnchorPoint=Vector2.new(narrowPortrait and 1 or .5,1)
+			readout.Position=UDim2.new(narrowPortrait and 1 or .5,narrowPortrait and -12 or 0,1,narrowPortrait and -282 or -68)
+		else
+			readout.AnchorPoint=Vector2.new(1,1)
+			readout.Position=UDim2.new(1,-12,1,self.blasterGui.AbsoluteSize.X<460 and -68 or -12)
+		end
+		return
+	end
 	if lastInputCategory == InputCategorizer.InputCategory.Touch then
 		-- Align the blaster UI to the center of the screen, since the touch controls cover the bottom right corner
 		self.blasterGui.Blaster.AnchorPoint = Vector2.new(0.5, 1)
@@ -118,7 +147,20 @@ function GuiController:updateAmmoText()
 		end
 	end
 
-	self.blasterGui.Blaster.Ammo.AmmoLabel.Text = string.format(AMMO_TEXT_FORMAT_STRING, zeroText, ammoText)
+	local current = self.blasterGui.Blaster.Ammo.AmmoLabel
+	local value=string.format(AMMO_TEXT_FORMAT_STRING, zeroText, ammoText)
+	if UI and current.Text~=value then
+		if self.ammoTween then self.ammoTween:Cancel();self.ammoTween=nil end
+		if self.reloading or self.ammo==0 then
+			current.TextColor3=UI.Color.Warning
+		elseif self.enabled then
+			current.TextColor3=UI.Color.Accent
+			self.ammoTween=UI.tween(current,.16,{TextColor3=UI.Color.Text})
+		else
+			current.TextColor3=UI.Color.Text
+		end
+	end
+	current.Text=value
 end
 
 function GuiController:setAmmo(ammo: number)
@@ -189,6 +231,7 @@ end
 
 function GuiController:destroy()
 	self:disable()
+	if self.ammoTween then self.ammoTween:Cancel() end
 	disconnectAndClear(self.connections)
 	self.blasterGui:Destroy()
 	self.reticleGui:Destroy()

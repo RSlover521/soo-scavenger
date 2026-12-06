@@ -14,7 +14,7 @@ do
 	services.ContextActionService={BindActionAtPriority=function()fireBlocked=true end,UnbindAction=function()fireBlocked=false end}
 	env.Enum.UserInputType={MouseButton1='MouseButton1',MouseButton2='MouseButton2'};env.Enum.ContextActionResult={Sink='Sink'}
 	services.TextService={GetTextSize=function(_,text,size,_,bounds)return {Y=math.ceil(#text*size*.5/bounds.X)*size}end}
-	env.Enum.KeyCode.F1='F1';env.Enum.KeyCode.DPadUp='DPadUp';env.Enum.KeyCode.ButtonB='ButtonB'
+	env.Enum.KeyCode.F1='F1';env.Enum.KeyCode.G='G';env.Enum.KeyCode.DPadUp='DPadUp';env.Enum.KeyCode.ButtonB='ButtonB'
 	local screen=ui('ScreenGui');screen.Name='ScavengerHUD';screen.Parent=pg
 	local tutorial=loadSource('OnboardingUI.luau',{Instance={new=ui},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
 	local requests={};local marketRequests=0
@@ -27,20 +27,23 @@ do
 	end
 	local function send(stage,overrides)controller.Apply(snapshot(stage,overrides))end
 	send('Find')
-	check('onboarding welcomes a first deployed player with mission and first action',panel.Visible and panel.Heading.Text=='WELCOME TO SOO SCAVENGER' and panel.Primary.Text=='Find and search a loot chest.' and panel.Detail.Text:find('Search for valuable items, survive, and reach your extraction point to secure your loot.',1,true)~=nil)
-	check('keyboard tutorial teaches the actual proximity prompt key',panel.Detail.Text:find('hold E',1,true)~=nil)
+	check('first deployment shows a compact objective and optional progress',panel.Visible and panel.Heading.Text=='OBJECTIVE' and panel.Primary.Text=='Find and search a loot chest.' and panel.Optional.Text=='OPTIONAL  0/1' and not panel.Details.Visible)
+	input.InputBegan:Fire({KeyCode='G'},false)
+	check('objective keyboard shortcut expands contextual help and milestone details',panel.Details.Visible and panel.Details.Detail.Text:find('hold E',1,true) and panel.Details.Milestones.Text:find('0/3',1,true))
 	input.Last='Gamepad1';Run.RenderStepped:Fire()
-	check('gamepad tutorial describes controller prompt input',panel.Detail.Text:find('hold X',1,true)~=nil)
+	check('gamepad tutorial describes controller prompt input',panel.Details.Detail.Text:find('hold X',1,true)~=nil)
 	input.Last='Touch';input.TouchEnabled=true;Run.RenderStepped:Fire()
-	check('touch tutorial describes on-screen prompt input',panel.Detail.Text:find('on-screen search prompt',1,true)~=nil)
+	check('touch tutorial describes on-screen prompt input',panel.Details.Detail.Text:find('on-screen search prompt',1,true)~=nil)
+	panel.Expand.Activated:Fire()
+	check('touch objective control collapses extra instructions',not panel.Details.Visible and panel.Primary.Visible)
 	input.Last='Keyboard';input.TouchEnabled=false
 	send('Collect')
-	check('chest open advances only to collect instructions',panel.Primary.Text=='Collect an item from a loot chest.' and panel.Detail.Text:find('Opening a chest alone does not collect loot.',1,true)~=nil)
+	check('chest open advances to a short collect instruction',panel.Primary.Text=='Collect an item from the chest.' and panel.Details.Detail.Text:find('Select Take',1,true)~=nil)
 	send('Extract',{Tutorial={Stage='Extract',Revision=3,LastItemValue=900}})
-	check('collected server item value has visible completion feedback',panel.Heading.Text=='✓ COLLECTED · 900 CASH VALUE')
-	check('extract stage explains risk actual payable value and school choice',panel.Primary.Text=='Reach your extraction point.' and panel.Detail.Text:find('unsecured loot',1,true)~=nil and panel.Optional.Text:find('900 Cash',1,true)~=nil and panel.Optional.Text:find('school',1,true)~=nil)
+	check('collecting a server item briefly updates objective heading',panel.Heading.Text=='✓ ITEM COLLECTED')
+	check('extract stage directs players to the existing private marker',panel.Primary.Text=='Reach your extraction point.' and panel.Details.Detail.Text:find('green marker',1,true)~=nil)
 	send('Extract',{CarriedLootValue=0,UnsecuredValue=5000})
-	check('lost or consumed loot gives actionable recovery and excludes bought supplies',panel.Primary.Text=='Collect loot, then reach extraction.' and panel.Optional.Text:find('0 Cash',1,true)~=nil)
+	check('lost or consumed loot gives actionable recovery and excludes bought supplies',panel.Primary.Text=='Collect loot, then reach extraction.')
 	pg:SetAttribute('ScavengerInventoryOpen',true);Run.RenderStepped:Fire()
 	check('inventory hides onboarding panel and help access',not panel.Visible and not screen.ScavengerHelp.Visible)
 	pg:SetAttribute('ScavengerInventoryOpen',false);pg:SetAttribute('ScavengerMapOpen',true);Run.RenderStepped:Fire()
@@ -53,8 +56,8 @@ do
 	review.Skip.Activated:Fire()
 	check('skip sends only preference control and restores cursor',requests[#requests]=='Skip' and not review.Visible and input.MouseBehavior=='LockCenter' and not input.MouseIconEnabled and not fireBlocked)
 	send('Complete',{Tutorial={Stage='Complete',Revision=4,Completed=true}})
-	check('completed tutorial returns concise reminder and valid button text',panel.Primary.Text=='Scavenge, survive, and extract.' and review.Skip.Text=='Tutorial complete' and type(review.Skip.Text)=='string' and not review.Skip.Active)
-	screen.ScavengerHelp.Activated:Fire();Run.RenderStepped:Fire();review.Replay.Activated:Fire()
+	check('completed tutorial returns concise reminder and valid button text',panel.Primary.Text=='Secure your loot at extraction.' and review.Skip.Text=='Tutorial complete' and type(review.Skip.Text)=='string' and not review.Skip.Active)
+	controller.Open();Run.RenderStepped:Fire();review.Replay.Activated:Fire()
 	check('experienced player can request server replay from help',requests[#requests]=='Replay' and not review.Visible)
 	input.Last='Gamepad1';input.InputBegan:Fire({KeyCode='DPadUp'},false);Run.RenderStepped:Fire()
 	check('gamepad help shortcut selects a usable modal control',review.Visible and services.GuiService.SelectedObject==review.Close and screen.ScavengerHelp.Text=='Help [↑]')
@@ -66,9 +69,9 @@ do
 	send('Find',{Tutorial={Stage='Find',Skipped=true}})
 	check('skipped snapshot renders a string and disables duplicate skip',review.Skip.Text=='Tutorial skipped' and not review.Skip.Active)
 	send('Extract',{Status='Eliminated'})
-	check('death feedback preserves tutorial and explains lost unsecured loot',panel.Detail.Text:find('unsecured loot was dropped',1,true)~=nil and panel.Detail.Text:find('resumes next round',1,true)~=nil)
+	check('field objectives hide after elimination',not panel.Visible)
 	send('Extract',{Phase='Results',Status='Eliminated',Tutorial={Stage='Extract',Outcome='timeout'}})
-	check('timeout feedback takes precedence over ordinary death without success receipt',panel.Detail.Text:find('Toxic gas',1,true)~=nil and panel.Detail.Text:find('Extraction failed',1,true)~=nil and not results.Visible)
+	check('timeout hides field objectives without inventing an extraction receipt',not panel.Visible and not results.Visible)
 	local receipt={Id='1:extract',Reason='extract',LootValue=1900,CashEarned=1900,LootCount=2,ItemsRetained=1,ObjectiveCash=0}
 	me:SetAttribute('SOOSpectating',true);send('Complete',{Status='Extracted',Results=receipt})
 	check('extraction renders server receipt without invented bonus',results.Visible and results.Title.Text=='EXTRACTION SUCCESSFUL' and results.CashEarned.Text=='1900 CASH EARNED' and results.Receipt.Rewards.Text:find('Purchased items retained: 1',1,true)~=nil and results.Receipt.Rewards.Text:find('Objective reward',1,true)==nil)
@@ -88,10 +91,18 @@ do
 	for _,view in ipairs({{X=1280,Y=662},{X=800,Y=550},{X=320,Y=510},{X=568,Y=262},{X=480,Y=320}})do
 		screen.AbsoluteSize=view;Run.RenderStepped:Fire()
 		check('objective authored bounds fit safe viewport '..view.X..'x'..view.Y,panel.Position.X.Offset>=0 and panel.Position.X.Offset+panel.Size.X.Offset<=view.X and panel.Position.Y.Offset-panel.Size.Y.Offset>=0 and panel.Position.Y.Offset<=view.Y)
-		check('objective clears summary and bottom action buttons at '..view.X..'x'..view.Y,
-			(panel.Position.X.Offset>=304 or panel.Position.Y.Offset-panel.Size.Y.Offset>=236) and panel.Position.Y.Offset<=view.Y-56)
+		check('collapsed objective uses only its compact 72px readout at '..view.X..'x'..view.Y,panel.Size.Y.Offset==72 and not panel.Details.Visible)
+		if view.X<500 then
+			check('narrow objective clears the field map and touch combat area',panel.Position.X.Offset+panel.Size.X.Offset<view.X-158 and panel.Position.Y.Offset<view.Y/2)
+		end
 	end
+	screen.AbsoluteSize={X=568,Y=262};pg:SetAttribute('ScavengerBossVisible',true)
+	send('Complete',{Tutorial={Stage='Complete',Completed=true}, Missions={Tracked='one', Entries={{Id='one',Name='First Discovery',Progress=1,Target=2}}}})
+	pg:SetAttribute('ScavengerObjectivesRequested',1);Run.RenderStepped:Fire()
+	check('the menu expands the same tracker and displays tracked mission progress',panel.Details.Visible and panel.Details.Milestones.Text:find('First Discovery  1/2',1,true) and panel.Position.Y.Offset<=262)
+	send('Complete',{Tutorial={Stage='Complete',Completed=true}, Missions={Tracked='one',Hidden=true, Entries={{Id='one',Name='First Discovery',Progress=1,Target=2}}}})
+	check('the saved mission tracker preference is respected in objective details',not panel.Details.Milestones.Text:find('First Discovery',1,true))
 	pg:SetAttribute('ScavengerMarketOpen',true);Run.RenderStepped:Fire()
-	check('market hides onboarding and releases reserved map space',not panel.Visible and pg:GetAttribute('ScavengerObjectiveTop')==-1)
+	check('market hides the field objective tracker',not panel.Visible)
 	controller.Destroy();check('onboarding destruction disconnects frame and input callbacks',Run.RenderStepped:Count()==0 and input.InputBegan:Count()==0)
 end

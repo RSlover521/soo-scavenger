@@ -259,6 +259,7 @@ local function defaultFeedback()
 	return "Scavenger weapons stay owned across rounds and rejoins."
 end
 
+local shopBlocked
 if SCAVENGER then
 	local color=UI.Color
 	BG_COLOR=color.Background;CARD_COLOR=color.Raised;ACCENT_COLOR=color.Button
@@ -279,16 +280,20 @@ if SCAVENGER then
 	shopSizeConstraint.MaxSize=Vector2.new(560,560)
 	toggleSizeConstraint.MaxSize=Vector2.new(144,44);toggleButton.Size=UDim2.fromOffset(144,44);toggleButton.Position=UDim2.new(1,-12,0,12);toggleButton.AnchorPoint=Vector2.new(1,0)
 	toggleButton.BackgroundTransparency=0;toggleButton.BackgroundColor3=ACCENT_COLOR;toggleButton.Font=Enum.Font.GothamBold;toggleButton.TextScaled=false;toggleButton.TextSize=14;toggleButton.TextStrokeTransparency=1;toggleCorner.CornerRadius=UDim.new(0,UI.Radius.Sharp)
-	-- Cash is already visible in the Scavenger summary and in the shop header.
+	-- Scavenger Cash is shown inside the shop.
 	coinsCounter.Visible=false
 	local blockers={"ScavengerInventoryOpen","ScavengerMissionsOpen","ScavengerHelpOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerBoardOpen","ScavengerResultsOpen","ScavengerStagingVisible"}
-	local function updateToggle()
+	shopBlocked=function()
 		for _,attribute in ipairs(blockers) do
-			if player.PlayerGui:GetAttribute(attribute) then toggleButton.Visible=false;return end
+			if player.PlayerGui:GetAttribute(attribute) then return true end
 		end
-		toggleButton.Visible=true
+		return false
+	end
+	local function updateToggle()
+		toggleButton.Visible=player:GetAttribute("ScavengerStatus")~="Active" and not shopBlocked()
 	end
 	for _,attribute in ipairs(blockers) do player.PlayerGui:GetAttributeChangedSignal(attribute):Connect(updateToggle) end
+	player:GetAttributeChangedSignal("ScavengerStatus"):Connect(updateToggle)
 	updateToggle()
 	UI.focus(closeButton);UI.focus(toggleButton)
 	UI.line(titleBar,"Accent",UDim2.new(),UDim2.fromOffset(32,2),color.Accent)
@@ -486,7 +491,7 @@ local selection=SCAVENGER and game:GetService("GuiService")
 local previousSelection
 
 local function setShopVisible(visible)
-	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (not toggleButton.Visible or not toggleGui.Enabled))) then return end
+	if visible and (player:GetAttribute("SOOSpectating") or (SCAVENGER and (shopBlocked() or not toggleGui.Enabled))) then return end
 	if SCAVENGER and shopFrame.Visible==visible then return end
 	shopFrame.Visible = visible
 	local playerGui = player:FindFirstChild("PlayerGui")

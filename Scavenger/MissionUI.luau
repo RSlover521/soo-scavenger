@@ -25,7 +25,8 @@ function M.Start(options)
 		return b
 	end
 	local panel=frame(gui,"Missions");panel.AnchorPoint=Vector2.new(.5,.5);panel.Position=UDim2.fromScale(.5,.5);panel.Visible=false;panel.SelectionGroup=true
-	label(panel,"Title",12,28,20,green).Text="GUIDED MISSIONS"
+	local title=label(panel,"Title",12,28,22,white)
+	UI.type(title,"display",22,white);title.Text="GUIDED MISSIONS"
 	label(panel,"Subtitle",44,36,12,muted).Text="One-time goals · Rewards add to your Scavenger Cash"
 	local close=button(panel,"Close","×",function()setOpen(false)end);close.Position=UDim2.new(1,-56,0,4);close.Size=UDim2.fromOffset(44,44);close.Modal=true
 	local list=Instance.new("ScrollingFrame");list.Name="List";list.Position=UDim2.fromOffset(12,84);list.Size=UDim2.new(1,-24,1,-192)
@@ -35,20 +36,14 @@ function M.Start(options)
 	local preference=button(panel,"TrackerPreference","Hide tracker",function()
 		local missions=data and data.Missions;if missions then options.Request("Track",missions.Tracked,not missions.Hidden) end
 	end);preference.Position=UDim2.new(0,12,1,-104);preference.Size=UDim2.new(1,-24,0,44)
-	-- Continue the existing bottom navigation after Market and Help. Narrow
-	-- phones use a shared compact row with readable text and 44px targets.
 	local nav=button(gui,"OpenMissions","Missions [L]",function()setOpen(not panel.Visible)end)
-	local tracker=frame(gui,"MissionTracker");tracker.AnchorPoint=Vector2.new(0,1);tracker.Visible=false
-	local trackedName=label(tracker,"Name",8,24,14,green);local trackedDetail=label(tracker,"Progress",48,44,12)
-	local minimize=button(tracker,"Minimize","−",function()
-		if data and data.Missions then options.Request("Track",data.Missions.Tracked,true) end
-	end);minimize.Position=UDim2.new(1,-48,0,2);minimize.Size=UDim2.fromOffset(44,44)
-	trackedName.Size=UDim2.new(1,-64,0,24)
-	local toast=frame(gui,"MissionNotice");toast.Visible=false;local toastText=label(toast,"Text",8,40,12,green)
-	local function tell(text)feedback.Text=text;toastText.Text=text;noticeUntil=os.clock()+4;noticeKind="Updated" end
+	local function tell(text)
+		feedback.Text=text;noticeUntil=os.clock()+4;noticeKind="Updated"
+		if options.Notify then options.Notify(text) end
+	end
 	local function blocked()
 		return not gui.Enabled or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or
-			pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerHelpOpen") or pg:GetAttribute("ScavengerBoardOpen") or pg:GetAttribute("ScavengerResultsOpen")
+			pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerHelpOpen") or pg:GetAttribute("ScavengerBoardOpen") or pg:GetAttribute("ScavengerResultsOpen") or pg:GetAttribute("ScavengerWeaponShopOpen")
 	end
 	setOpen=function(open)
 		if open and blocked() then return end
@@ -90,10 +85,9 @@ function M.Start(options)
 		panel.Size=UDim2.fromOffset(math.min(580,v.X-16),math.min(650,v.Y-12))
 		local navLeft=v.X<400 and 216 or 264
 		local navWidth=math.max(44,math.min(116,v.X-navLeft-12));nav.Position=UDim2.new(0,navLeft,1,-56);nav.Size=UDim2.fromOffset(navWidth,44)
-		nav.TextSize=13;nav.Visible=not blocked() and not panel.Visible and not pg:GetAttribute("ScavengerStagingVisible")
-		local missions=data and data.Missions;local tutorial=data and data.Tutorial or {}
-		local teaching=tutorial.Reviewing or (not tutorial.Completed and not tutorial.Skipped)
-		local tracked
+		local active=data and data.Phase=="Active" and data.Status=="Active"
+		nav.TextSize=13;nav.Visible=not active and not blocked() and not panel.Visible and not pg:GetAttribute("ScavengerStagingVisible")
+		local missions=data and data.Missions
 		for i,entry in ipairs(missions and missions.Entries or {}) do
 			local r=row(entry,i);r.Name.Text=entry.Name;r.Rarity.Text=string.upper(entry.Rarity).."  ·  $"..entry.Reward.." Cash"
 			r.Description.Text=entry.Description
@@ -103,18 +97,8 @@ function M.Start(options)
 			r.Claim.Text=entry.Claimed and "Reward claimed" or pending and pending.Id==entry.Id and "Saving…" or entry.Completed and "Claim Reward" or "In progress"
 			r.Claim.AutoButtonColor=r.Claim.Active;r.Claim.TextTransparency=r.Claim.Active and 0 or .45
 			r.Track.Text=missions.Tracked==entry.Id and "Tracking" or "Track"
-			if missions.Tracked==entry.Id then tracked=entry end
 		end
 		preference.Text=missions and missions.Hidden and "Show tracker" or "Hide tracker"
-		tracker.Visible=not blocked() and not pg:GetAttribute("ScavengerNoticeVisible") and not panel.Visible and not teaching and missions~=nil and not missions.Hidden and tracked~=nil and data.Status=="Active" and
-			(v.Y>=420 or v.X>=700) and not ((v.X<650 or v.Y<420) and pg:GetAttribute("ScavengerBossVisible"))
-		local left=v.Y<420 and v.X>=520 and 316 or 12
-		local width=v.Y<420 and math.min(280,v.X-left-180) or math.min(354,v.X-left-12)
-		tracker.Position=UDim2.fromOffset(left,v.Y-72);tracker.Size=UDim2.fromOffset(math.max(1,width),100)
-		if tracked then trackedName.Text=tracked.Name;trackedDetail.Text=tracked.Progress.." / "..tracked.Target.." · "..(tracked.Claimed and "Reward claimed" or tracked.Completed and "Completed — claim in Missions" or tracked.Description).."\nMissions [L] to change · $"..tracked.Reward.." Cash" end
-		pg:SetAttribute("ScavengerMissionTrackerVisible",tracker.Visible);pg:SetAttribute("ScavengerMissionTrackerTop",tracker.Visible and tracker.Position.Y.Offset-100 or -1)
-		toast.Position=UDim2.fromOffset(12,244);toast.Size=UDim2.fromOffset(math.min(292,v.X-24),56)
-		toast.Visible=not blocked() and not panel.Visible and os.clock()<noticeUntil and (v.X>=650 or not teaching) and v.Y>=550
 		nav.Text=noticeKind and os.clock()<noticeUntil and "Missions +" or UIS.TouchEnabled and "Missions" or "Missions [L]"
 		if panel.Visible then UIS.MouseBehavior=Enum.MouseBehavior.Default;UIS.MouseIconEnabled=true end
 		if pending and os.clock()-pending.At>8 then pending=nil;feedback.Text="Claim still awaiting confirmation. Reopen Missions to check before retrying." end
@@ -147,8 +131,7 @@ function M.Start(options)
 	end)
 	function controller.Destroy()
 		setOpen(false);for _,c in ipairs(connections) do c:Disconnect() end
-		pg:SetAttribute("ScavengerMissionTrackerVisible",false);pg:SetAttribute("ScavengerMissionTrackerTop",-1)
-		panel:Destroy();tracker:Destroy();toast:Destroy();nav:Destroy()
+		panel:Destroy();nav:Destroy()
 	end
 	refresh();return controller
 end
