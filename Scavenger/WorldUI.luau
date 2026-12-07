@@ -6,7 +6,8 @@ function World.start(gui)
 	local service = game:GetService("ProximityPromptService")
 	local input = game:GetService("UserInputService")
 	local connections, shown = {}, {}
-	local watched = setmetatable({}, {__mode = "k"})
+	-- Keep each prompt's Lua reference until DescendantRemoving releases it.
+	local watched = {}
 	local pg = gui.Parent
 	local blockers = {"ScavengerStagingVisible","ScavengerInventoryOpen","ScavengerMapOpen","ScavengerMarketOpen","ScavengerHelpOpen","ScavengerBoardOpen","ScavengerMissionsOpen","ScavengerResultsOpen","ScavengerWeaponShopOpen"}
 	local function refreshVisibility()
@@ -62,7 +63,7 @@ function World.start(gui)
 		})
 		local panel = UI.panel(billboard, "Prompt", UDim2.new(), UDim2.fromScale(1, 1))
 		local code = inputType == Enum.ProximityPromptInputType.Gamepad and prompt.GamepadKeyCode or prompt.KeyboardKeyCode
-		local key = inputType == Enum.ProximityPromptInputType.Touch and "HOLD" or input:GetStringForKeyCode(code)
+		local key = inputType == Enum.ProximityPromptInputType.Touch and (prompt.HoldDuration > 0 and "HOLD" or "TAP") or input:GetStringForKeyCode(code)
 		if key == "" then key = code.Name end
 		local press = UI.button(panel, "Input", UDim2.fromOffset(6, 8), UDim2.fromOffset(52, 44), key)
 		press.Selectable = false

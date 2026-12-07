@@ -1,0 +1,12 @@
+{
+  "beforeSha256": "bc9b7ac23054f46677561d9c1a5d35600946242ae679272574bfd2786f03a568",
+  "afterSha256": "cc7c0ccdae25264da3a6bbabbd2e97df5354bc1aee950a2ceae447ea95b71345",
+  "oldTotal": 3715,
+  "newTotal": 4980,
+  "unchangedScriptSources": 111,
+  "nonEnvironmentInstances": 1655,
+  "outsideScopeDifferences": {
+    "before": [],
+    "after": []
+  }
+}

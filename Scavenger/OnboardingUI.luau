@@ -89,9 +89,9 @@ function M.Start(options)
 	resultsClose.Modal=true
 	local function inputHint()
 		local last=UIS:GetLastInputType()
-		if tostring(last):find("Gamepad") then return "Approach a container and hold X to search.","Open Map with Y or from the field menu." end
-		if tostring(last):find("Touch") then return "Approach a container and hold its on-screen search prompt.","Open Map from Menu." end
-		return "Approach a container and hold E when its search prompt appears.","Press M or select Map to find your destination."
+		if tostring(last):find("Gamepad") then return "Approach a chest and press X to search.","Open Map with Y or from the field menu." end
+		if tostring(last):find("Touch") then return "Approach a chest and tap its on-screen search prompt.","Open Map from Menu." end
+		return "Approach a chest and press E when its search prompt appears.","Press M or select Map to find your destination."
 	end
 	local function blocked()
 		return not gui.Enabled or pg:GetAttribute("ScavengerWeaponShopOpen") or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen")

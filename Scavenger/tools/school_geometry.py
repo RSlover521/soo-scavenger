@@ -23,6 +23,7 @@ LOWER = (CORE, NORTH_WEST, NORTH_EAST, SOUTH_WEST, SOUTH_EAST, SOUTH_LOBBY,
          EAST_CONNECTOR, EAST_WING, EAST_LOBBY)
 UPPER = (CORE, SOUTH_WEST, SOUTH_EAST)
 STAIRS = ((-270, 257), (12, 257))
+STAIR_SHAFT_DEPTH = 32
 
 FINISHES = {
     'brick': (848, (126, 73, 61)),
@@ -250,6 +251,7 @@ def build():
         run = 1.75
         risers = 12
         flight = run * risers
+        back = z + STAIR_SHAFT_DEPTH
         mid = (base + top) / 2
         lower_x, upper_x = x, x + 10
         for i in range(risers):
@@ -259,7 +261,7 @@ def build():
             tread(group, 'Lower flight tread', lower_x, lower_x + 9, first, p, q, 1.3)
             tread(group, 'Upper flight tread', upper_x, upper_x + 9, second, z + flight - (i + 1) * run,
                   z + flight - i * run, 1.3)
-        tread(group, 'Half landing', x, x + 19, mid, z + flight, z + 28, SLAB)
+        tread(group, 'Half landing', x, x + 19, mid, z + flight, back, SLAB)
         for side in (x + .22, x + 8.79, x + 10.22, x + 18.79):
             up = lower_x < side < lower_x + 9
             start, end = (base, mid) if up else (top, mid)
@@ -274,16 +276,16 @@ def build():
                 center_y = start + (end - start) * t
                 box(group, 'Railing upright', side - .20, side + .20, center_y - .25,
                     center_y + 3.85, center_z - .19, center_z + .19, 'metal')
-        guard('Stairwells', 'X', z + 27.8, x, x + 19, mid)
-        guard('Stairwells', 'Z', x + .2, z + 21, z + 27.8, mid)
-        guard('Stairwells', 'Z', x + 18.8, z + 21, z + 27.8, mid)
+        guard(group, 'X', back - .2, x, x + 19, mid)
+        guard(group, 'Z', x + .2, z + flight, back - .2, mid)
+        guard(group, 'Z', x + 18.8, z + flight, back - .2, mid)
         # Guard the edges of the hole at the upper level. Arrival is the front
         # edge of the upper flight; the lower-flight half gets a guard.
         if floor + 1 == top_floor:
             guard(group, 'X', z + .15, lower_x, lower_x + 9, top)
-        guard(group, 'X', z + 27.85, x, x + 19, top)
-        guard(group, 'Z', x + .15, z, z + 28, top)
-        guard(group, 'Z', x + 18.85, z, z + 28, top)
+        guard(group, 'X', back - .15, x, x + 19, top)
+        guard(group, 'Z', x + .15, z, back, top)
+        guard(group, 'Z', x + 18.85, z, back, top)
 
     def guard(group, axis, fixed, start, end, base):
         strip(group, 'Solid guard', axis, fixed, start, end, base, base + 3.55, .34, 'green')
@@ -297,7 +299,7 @@ def build():
             box('Entrances', 'Concrete canopy column', c - 1.25, c + 1.25, COURT,
                 GROUND + 12.1, approach_z - 1.2, approach_z + 1.2, 'concrete')
 
-    holes = tuple((x, x + 19, z, z + 28) for x, z in STAIRS)
+    holes = tuple((x, x + 19, z, z + STAIR_SHAFT_DEPTH) for x, z in STAIRS)
     for area in LOWER:
         slab('Ground Floor/Structure', 'Foundation slab', area, -131.0, GROUND, 'floor')
         slab('Second Floor/Structure', 'Floor and ceiling slab', area, LEVELS[1] - SLAB,
@@ -312,6 +314,7 @@ def build():
         facade(plate, floor)
         base, top = LEVELS[floor:floor + 2]
         group = ('Ground Floor', 'Second Floor', 'Third Floor')[floor]
+        south_partition_end = 391.6 if floor == 0 else 399.6
         # Preserve the east-west cross hall and the central north-south spine.
         for axis, at, a, b, doors, label in (
             ('X', 210, -281.6, -146, ((-251, 10), (-209, 11), (-161, 9)), 'North classroom'),
@@ -321,8 +324,8 @@ def build():
             ('Z', -228, 138.4, 209.425, ((167, 9),), 'West classroom'),
             ('Z', -172, 138.4, 209.425, ((168, 10),), 'West classroom'),
             ('Z', -26, 138.4, 209.425, ((174, 9),), 'East classroom'),
-            ('Z', -225, 251.575, 399.6, ((274, 10), (330, 11), (380, 10)), 'West wing'),
-            ('Z', -8, 251.575, 399.6, ((289, 10), (333, 12), (374, 10)), 'South wing'),
+            ('Z', -225, 251.575, south_partition_end, ((274, 10), (330, 11), (380, 10)), 'West wing'),
+            ('Z', -8, 251.575, south_partition_end, ((289, 10), (333, 12), (374, 10)), 'South wing'),
             ('X', 326, -281.6, -225.575, ((-255, 11),), 'West wing'),
             ('X', 358, -224.425, -178.4, ((-192, 10),), 'West wing'),
             ('X', 331, -61.6, -8.575, ((-40, 10),), 'South wing'),
@@ -384,10 +387,11 @@ def build():
     roof = LEVELS[3]
     banded_wall('Roofs', 'X', 254.75, -271, -250, roof, roof + 11.9, 1.5,
                 'brick', [(-259.4, -250.9, roof, roof + 10.2, 'door')])
-    strip('Roofs', 'Roof stair enclosure', 'X', 286.25, -271, -250, roof, roof + 11.9, 1.5, 'brick')
+    roof_stair_back = STAIRS[0][1] + STAIR_SHAFT_DEPTH
+    strip('Roofs', 'Roof stair enclosure', 'X', roof_stair_back + 1.25, -271, -250, roof, roof + 11.9, 1.5, 'brick')
     for x in (-270.25, -250.75):
-        strip('Roofs', 'Roof stair enclosure', 'Z', x, 255.5, 285.5, roof, roof + 11.9, 1.5, 'brick')
-    slab('Roofs', 'Roof stair canopy', (-271.6, -249.4, 253.4, 287.6), roof + 11.9,
+        strip('Roofs', 'Roof stair enclosure', 'Z', x, 255.5, roof_stair_back + .5, roof, roof + 11.9, 1.5, 'brick')
+    slab('Roofs', 'Roof stair canopy', (-271.6, -249.4, 253.4, roof_stair_back + 2.6), roof + 11.9,
          roof + 13.2, 'roof')
     slab('Roofs', 'Bell mounting plate', (-117.2, -112.8, 248.8, 251.2),
          roof, -68.70081, 'concrete')

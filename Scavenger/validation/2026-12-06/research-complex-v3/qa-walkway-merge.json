@@ -1,0 +1,531 @@
+{
+  "source": "School Reconstruction QA.rbxl",
+  "sourceSha256": "3296dbc81c76da568d565ead69fc51dbd90dafd65435a78a07459885960ac74b",
+  "support": {
+    "C06": {
+      "heightGap": -0.00002136826515197754,
+      "floor": "Workspace.Model.Mesh_0.014",
+      "bottom": "351, -130.51809692382812, 230"
+    },
+    "M02": {
+      "heightGap": -0.000006109476089477539,
+      "floor": "Workspace.School Reconstruction.Entrances.South aid landing",
+      "bottom": "-168, -127.80490112304688, 355"
+    },
+    "Northwest treads": {
+      "gaps": [],
+      "samples": 1755,
+      "maxRayLength": 4.99749755859375
+    },
+    "East stair-to-paving seam": {
+      "gaps": [],
+      "samples": 3888,
+      "maxRayLength": 1.811492919921875
+    },
+    "Medical ledge": {
+      "gaps": [],
+      "samples": 2397,
+      "maxRayLength": 1.45489501953125
+    }
+  },
+  "walks": {
+    "South medical ledge": [
+      {
+        "horizontal": 0.066741943359375,
+        "pass": true,
+        "elevation": -0.000025033950805664062
+      },
+      {
+        "horizontal": 0.000244140625,
+        "pass": true,
+        "elevation": -0.000017404556274414062
+      }
+    ],
+    "East apron north edge": [
+      {
+        "horizontal": 0.3634033203125,
+        "pass": true,
+        "elevation": 0.041478872299194336
+      },
+      {
+        "horizontal": 0.3591054379940033,
+        "pass": true,
+        "elevation": 0.041478872299194336
+      },
+      {
+        "horizontal": 0.35828712582588196,
+        "pass": true,
+        "elevation": -0.0000021457672119140625
+      }
+    ],
+    "Northwest stair entry": [
+      {
+        "horizontal": 0.20943450927734375,
+        "pass": true,
+        "elevation": -0.0000021457672119140625
+      }
+    ],
+    "East apron south edge": [
+      {
+        "horizontal": 0.3634033203125,
+        "pass": true,
+        "elevation": 0.041478872299194336
+      },
+      {
+        "horizontal": 0.20452755689620972,
+        "pass": true,
+        "elevation": 0.041478872299194336
+      },
+      {
+        "horizontal": 0.14951486885547638,
+        "pass": true,
+        "elevation": -0.0000021457672119140625
+      }
+    ],
+    "Southwest door": [
+      {
+        "horizontal": 0.267791748046875,
+        "pass": true,
+        "elevation": -0.0000021457672119140625
+      }
+    ],
+    "East cache paving": [
+      {
+        "horizontal": 0.366607666015625,
+        "pass": true,
+        "elevation": 0.000020742416381835938
+      }
+    ],
+    "Southeast door": [
+      {
+        "horizontal": 0.151153564453125,
+        "pass": true,
+        "elevation": -0.0000021457672119140625
+      }
+    ]
+  },
+  "routes": {
+    "Administration": {
+      "status": "Success",
+      "waypoints": 52
+    },
+    "Northeast hall connection": {
+      "status": "Success",
+      "waypoints": 49
+    },
+    "South main hall connection": {
+      "status": "Success",
+      "waypoints": 21
+    },
+    "North main entrance": {
+      "status": "Success",
+      "waypoints": 8
+    },
+    "Northeast entrance": {
+      "status": "Success",
+      "waypoints": 8
+    },
+    "East stair up 1": {
+      "status": "Success",
+      "waypoints": 19
+    },
+    "Cache C12": {
+      "status": "Success",
+      "waypoints": 82
+    },
+    "Restrooms": {
+      "status": "Success",
+      "waypoints": 44
+    },
+    "East extraction": {
+      "status": "Success",
+      "waypoints": 122
+    },
+    "Cache M02": {
+      "status": "Success",
+      "waypoints": 41
+    },
+    "Cache M01": {
+      "status": "Success",
+      "waypoints": 41
+    },
+    "West stair down 1": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "Northwest entrance": {
+      "status": "Success",
+      "waypoints": 8
+    },
+    "Cache C11": {
+      "status": "Success",
+      "waypoints": 102
+    },
+    "Cache C10": {
+      "status": "Success",
+      "waypoints": 33
+    },
+    "Staff lounge": {
+      "status": "Success",
+      "waypoints": 51
+    },
+    "Systems lab": {
+      "status": "Success",
+      "waypoints": 40
+    },
+    "West stair up 1": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "East stair down 1": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "Cache C07": {
+      "status": "Success",
+      "waypoints": 36
+    },
+    "Cache C06": {
+      "status": "Success",
+      "waypoints": 119
+    },
+    "Collaboration hall": {
+      "status": "Success",
+      "waypoints": 89
+    },
+    "Southeast hall connection": {
+      "status": "Success",
+      "waypoints": 28
+    },
+    "East gallery": {
+      "status": "Success",
+      "waypoints": 85
+    },
+    "Materials lab": {
+      "status": "Success",
+      "waypoints": 32
+    },
+    "Southwest entrance": {
+      "status": "Success",
+      "waypoints": 8
+    },
+    "North main hall connection": {
+      "status": "Success",
+      "waypoints": 23
+    },
+    "East stair down 2": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "Project workshop": {
+      "status": "Success",
+      "waypoints": 32
+    },
+    "Conference": {
+      "status": "Success",
+      "waypoints": 49
+    },
+    "East hall connection": {
+      "status": "Success",
+      "waypoints": 105
+    },
+    "East stair up 2": {
+      "status": "Success",
+      "waypoints": 19
+    },
+    "Roof stair": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "Cache C09": {
+      "status": "Success",
+      "waypoints": 6
+    },
+    "Library": {
+      "status": "Success",
+      "waypoints": 71
+    },
+    "Court extraction": {
+      "status": "Success",
+      "waypoints": 84
+    },
+    "South main entrance": {
+      "status": "Success",
+      "waypoints": 9
+    },
+    "West entrance": {
+      "status": "Success",
+      "waypoints": 9
+    },
+    "West stair down 2": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "Roof bell": {
+      "status": "Success",
+      "waypoints": 36
+    },
+    "Southwest hall connection": {
+      "status": "Success",
+      "waypoints": 58
+    },
+    "Roof stair return": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "Northwest hall connection": {
+      "status": "Success",
+      "waypoints": 53
+    },
+    "Interior deployment escape": {
+      "status": "Success",
+      "waypoints": 22
+    },
+    "East entrance": {
+      "status": "Success",
+      "waypoints": 10
+    },
+    "Southeast entrance": {
+      "status": "Success",
+      "waypoints": 11
+    },
+    "West stair up 2": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "West hall connection": {
+      "status": "Success",
+      "waypoints": 44
+    },
+    "Cache C08": {
+      "status": "Success",
+      "waypoints": 37
+    }
+  },
+  "cacheApproaches": {
+    "C07": {
+      "clear": true,
+      "prompt": true,
+      "floor": "North court landing"
+    },
+    "C08": {
+      "clear": true,
+      "prompt": true,
+      "floor": "South court landing"
+    },
+    "M01": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Mesh_0"
+    },
+    "C09": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Cross hall flooring"
+    },
+    "C06": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Mesh_0.014"
+    },
+    "M02": {
+      "clear": true,
+      "prompt": true,
+      "floor": "South aid landing"
+    },
+    "C12": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Cross hall flooring"
+    },
+    "C11": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Cross hall flooring"
+    },
+    "C10": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Foundation slab"
+    }
+  },
+  "spawns": {
+    "east-south": true,
+    "east-north": true,
+    "west-south": true,
+    "west-north": true,
+    "school-hall": true
+  },
+  "extractionAnchors": 2,
+  "preservation": {
+    "beforeSha256": "5e265de5d6f74d733388402c6c7a1aba2f916c3fb960cbd4f0a2b039b85e504c",
+    "afterSha256": "53f4ab71c17ebb68bbe3edd2455ba1a058515da98990de178e754417664b6255",
+    "oldTotal": 5203,
+    "newTotal": 5204,
+    "unchangedScriptSources": 111,
+    "nonEnvironmentInstances": 2828,
+    "outsideScopeDifferences": {
+      "before": [
+        [
+          "Workspace.AlderbankCampus.PavementAndSiteWalls.EastWalkCacheLanding",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Base",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Bottom",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Front",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Back",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Side",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Side",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Lid",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Latch",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Base",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Bottom",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Front",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Back",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Side",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Side",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Lid",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Latch",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.CrossVertical",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.CrossHorizontal",
+          1
+        ]
+      ],
+      "after": [
+        [
+          "Workspace.AlderbankCampus.PavementAndSiteWalls.EastWalkCacheLanding",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Base",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Bottom",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Front",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Back",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Side",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Side",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Lid",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.C06.Latch",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Base",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Bottom",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Front",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Back",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Side",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Side",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Lid",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.Latch",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.CrossVertical",
+          1
+        ],
+        [
+          "Workspace.ScavengerMap.Containers.M02.CrossHorizontal",
+          1
+        ]
+      ]
+    },
+    "preservedInstanceIdentifiers": 5203,
+    "nonzeroBaselineIdentifiers": 5203,
+    "removedPathsAndClasses": [],
+    "fitOutDescendantsBefore": 1321,
+    "fitOutDescendantsAfter": 1321
+  }
+}

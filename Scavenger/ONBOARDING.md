@@ -136,7 +136,7 @@ or published game. Use two or more clients for privacy and spectator checks.
 
 1. Fresh session/profile: deploy and read the welcome, mission and single Find
    objective. Discover a real chest without developer guidance; time the journey.
-2. Open a chest using E-hold, touch prompt and gamepad X. Check Collect guidance
+2. Open a chest by pressing E, tapping the touch prompt or pressing gamepad X. Check Collect guidance
    appears inside the loot window and normal item values remain readable.
 3. Close without taking. Reopen; the stage stays Collect. Take one item and check
    its value, completion feedback and risk/extraction guidance after closing.

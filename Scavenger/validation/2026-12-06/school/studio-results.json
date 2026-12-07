@@ -1,0 +1,810 @@
+{
+  "date": "2026-12-06",
+  "place": "SOO Scavenger.rbxl",
+  "workspaceModel": "Workspace.School Reconstruction",
+  "baselineSha256": "140282B071A74E83C6BB6F4F5A817129DB2764796600C7FDE06BBE641C7AFFA6",
+  "verifiedAndInstalledSha256": "BC9B7AC23054F46677561D9C1A5D35600946242AE679272574BFD2786F03A568",
+  "method": {
+    "savedPlace": "The existing project file is byte-identical to the integrated copy tested in Roblox Studio. Test actors and test scripts were added in Play mode only.",
+    "visual": "Inherited views in Studio plus eight replacement views after matching the supplied reference. The assembled school and its perimeter were also inspected together.",
+    "perimeter": "3,705 vertical ray samples outside the school precinct on an 8-stud grid. 3,702 matched within a quarter stud or were misses in both versions. Three previously missing rays hit retained site surfaces. No hits were lost. This is a sample, not exhaustive collision equivalence.",
+    "traversal": "Integrated Studio server. The Humanoid tests drove R15 rigs with no jumping, outside the ordinary player session. The northwest run was repeated after disabling the final redundant overlap.",
+    "interactions": "A disposable Studio server Script called the existing loot and extraction entry points with the client avatar physically positioned for each interaction. Server-side line-of-sight and distance checks ran. The inventory transfer used the existing client action. InputHoldBegin and keyboard-only prompt trials did not trigger the chest reliably.",
+    "assets": "Studio Quick Import uploaded 36 off-sale mesh assets while testing the disposable copy. The final place uses 35 retained-perimeter fragments and discards the degenerate fragment. The experience was not published."
+  },
+  "architecture": {
+    "anchoredParts": 1981,
+    "downwardShadowlessSurfaceLights": 50,
+    "entrances": 8,
+    "stairwells": 2,
+    "fullyRetiredSchoolMeshes": 176,
+    "retainedLegacySiteMeshes": 106,
+    "trimmedSiteMeshes": 35,
+    "visualOnlyCollisionOverrides": [
+      "Mesh_0.002",
+      "Mesh_0.003",
+      "Mesh_0.005",
+      "Mesh_0.027"
+    ],
+    "mapRoofProxyParts": 24
+  },
+  "deployment": {
+    "exits": 2,
+    "player": "-5.377197265625, 124.3740234375, 86.406005859375",
+    "spawns": {
+      "east-south": {
+        "exit": 1,
+        "floor": true,
+        "reason": "nil"
+      },
+      "east-north": {
+        "exit": 1,
+        "floor": true,
+        "reason": "nil"
+      },
+      "west-south": {
+        "exit": 1,
+        "floor": true,
+        "reason": "nil"
+      },
+      "west-north": {
+        "exit": 1,
+        "floor": true,
+        "reason": "nil"
+      },
+      "school-hall": {
+        "exit": 2,
+        "floor": true,
+        "reason": "nil"
+      }
+    }
+  },
+  "paths": {
+    "Northwest doorway": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 8
+    },
+    "School to court-exit": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 83
+    },
+    "Cache approach M02": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 39
+    },
+    "Southwest classrooms": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 46
+    },
+    "Southeast doorway": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 11
+    },
+    "Gym": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 92
+    },
+    "East stair up 1": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 19
+    },
+    "School to C06": {
+      "status": "NoPath",
+      "jumps": 0,
+      "waypoints": 0
+    },
+    "Southwest doorway": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 8
+    },
+    "South main to central hall": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 20
+    },
+    "Northeast to central hall": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 56
+    },
+    "Cache approach C08": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 36
+    },
+    "West classroom": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 38
+    },
+    "West stair down 1": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 20
+    },
+    "West stair up 1": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 20
+    },
+    "east-north to school": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 128
+    },
+    "East doorway": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 11
+    },
+    "East stair down 1": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 20
+    },
+    "West to central hall": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 43
+    },
+    "School to east-exit": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 121
+    },
+    "east-south to school": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 124
+    },
+    "Cache approach C09": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 2
+    },
+    "Roof door to bell": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 36
+    },
+    "Roof flight": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 21
+    },
+    "West doorway": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 9
+    },
+    "East annex hall": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 78
+    },
+    "East stair down 2": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 20
+    },
+    "west-south to school": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 87
+    },
+    "Cache approach C07": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 44
+    },
+    "west-north to school": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 75
+    },
+    "North main doorway": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 8
+    },
+    "Cache approach M01": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 48
+    },
+    "Cache approach C12": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 79
+    },
+    "Cache approach C11": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 99
+    },
+    "Cache approach C10": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 38
+    },
+    "North main to central hall": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 27
+    },
+    "East stair up 2": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 19
+    },
+    "Southeast classrooms": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 49
+    },
+    "South main doorway": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 9
+    },
+    "East to central hall": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 106
+    },
+    "Northwest to central hall": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 53
+    },
+    "Interior spawn escape": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 25
+    },
+    "Library": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 69
+    },
+    "West stair down 2": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 20
+    },
+    "Southwest to central hall": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 60
+    },
+    "Northeast doorway": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 10
+    },
+    "Southeast to central hall": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 39
+    },
+    "West stair up 2": {
+      "status": "Success",
+      "jumps": 0,
+      "waypoints": 20
+    }
+  },
+  "additionalC06ApproachPaths": [
+    [
+      "324, -128.4499969482422, 230",
+      "Success",
+      113
+    ],
+    [
+      "325, -129.1999969482422, 226",
+      "Success",
+      113
+    ],
+    [
+      "330, -129.1999969482422, 224",
+      "Success",
+      115
+    ],
+    [
+      "334, -129.1999969482422, 227",
+      "Success",
+      116
+    ],
+    [
+      "336, -129.1999969482422, 230",
+      "Success",
+      118
+    ]
+  ],
+  "humanoidWalks": {
+    "South main entrance": [
+      {
+        "horizontal": 0.06,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "East second to third": [
+      {
+        "horizontal": 0.14,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.06,
+        "pass": true,
+        "vertical": 0.04
+      }
+    ],
+    "Roof to third": [
+      {
+        "horizontal": 0.15,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.15,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "West ground to second": [
+      {
+        "horizontal": 0.14,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0.04
+      }
+    ],
+    "North main entrance": [
+      {
+        "horizontal": 0.12,
+        "pass": true,
+        "vertical": 0.04
+      }
+    ],
+    "Northeast entrance": [
+      {
+        "horizontal": 0.12,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "East third to second": [
+      {
+        "horizontal": 0.15,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.15,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "East second to ground": [
+      {
+        "horizontal": 0.34,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.01,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.15,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "Third to roof": [
+      {
+        "horizontal": 0.14,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.06,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "Southwest entrance": [
+      {
+        "horizontal": 0.09,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "West second to third": [
+      {
+        "horizontal": 0.05,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0.04
+      }
+    ],
+    "Southeast entrance": [
+      {
+        "horizontal": 0.15,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "West entrance": [
+      {
+        "horizontal": 0.09,
+        "pass": true,
+        "vertical": 0.04
+      }
+    ],
+    "East entrance": [
+      {
+        "horizontal": 0.41,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "Northwest entrance": [
+      {
+        "horizontal": 0.26,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "West second to ground": [
+      {
+        "horizontal": 0.34,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.15,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "East ground to second": [
+      {
+        "horizontal": 0.05,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0.04
+      }
+    ],
+    "West third to second": [
+      {
+        "horizontal": 0.09,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.15,
+        "pass": true,
+        "vertical": 0
+      }
+    ]
+  },
+  "lootAndMedicalCaches": {
+    "C07": {
+      "opened": true,
+      "openAngle": -75,
+      "promptEnabled": true
+    },
+    "C08": {
+      "opened": true,
+      "openAngle": -75,
+      "promptEnabled": true
+    },
+    "M01": {
+      "opened": true,
+      "openAngle": -75,
+      "promptEnabled": true
+    },
+    "C09": {
+      "opened": true,
+      "openAngle": -75,
+      "promptEnabled": true
+    },
+    "C06": {
+      "opened": true,
+      "openAngle": -75,
+      "promptEnabled": true
+    },
+    "C10": {
+      "opened": true,
+      "openAngle": -75,
+      "promptEnabled": true
+    },
+    "C11": {
+      "opened": true,
+      "openAngle": -75,
+      "promptEnabled": true
+    },
+    "C12": {
+      "opened": true,
+      "openAngle": -75,
+      "promptEnabled": true
+    },
+    "M02": {
+      "opened": true,
+      "openAngle": -75,
+      "promptEnabled": true
+    }
+  },
+  "clientTransfer": {
+    "accepted": true,
+    "item": "Field Bandage",
+    "origin": "M02",
+    "inventoryCount": 1
+  },
+  "assignedExtraction": {
+    "assigned": "court-exit",
+    "statusTransitions": [
+      "Extracted"
+    ],
+    "started": true,
+    "round": 4,
+    "nextRound": 4,
+    "successful": true
+  },
+  "localRenderSampleMsP95": {
+    "legacyHall": 67.6,
+    "isolatedReplacementHall": 67.7,
+    "framesPerHall": 160,
+    "proposedTarget": 33,
+    "deviceAndServerReleaseBudgetVerified": false
+  },
+  "deterministicSuite": {
+    "checksPassed": 1085,
+    "compiledLuauFiles": 89
+  },
+  "assetManifest": [
+    {
+      "fragment": "CampusSite011",
+      "mesh": "rbxassetid://73200444935315",
+      "sourceName": "Mesh_15"
+    },
+    {
+      "fragment": "CampusSite012",
+      "mesh": "rbxassetid://119240336254532",
+      "sourceName": "Mesh_0.033"
+    },
+    {
+      "fragment": "CampusSite014",
+      "mesh": "rbxassetid://103039212262806",
+      "sourceName": "Mesh_0.027"
+    },
+    {
+      "fragment": "CampusSite017",
+      "mesh": "rbxassetid://121382921363041",
+      "sourceName": "Mesh_0.024"
+    },
+    {
+      "fragment": "CampusSite019",
+      "mesh": "rbxassetid://99181082447170",
+      "sourceName": "Mesh_0.001"
+    },
+    {
+      "fragment": "CampusSite020",
+      "mesh": "rbxassetid://89687689493676",
+      "sourceName": "Mesh_0.002"
+    },
+    {
+      "fragment": "CampusSite021",
+      "mesh": "rbxassetid://128684543261542",
+      "sourceName": "Mesh_0.003"
+    },
+    {
+      "fragment": "CampusSite023",
+      "mesh": "rbxassetid://118365200530834",
+      "sourceName": "Mesh_0.005"
+    },
+    {
+      "fragment": "CampusSite028",
+      "mesh": "rbxassetid://115205514365722",
+      "sourceName": "Mesh_0.011"
+    },
+    {
+      "fragment": "CampusSite029",
+      "mesh": "rbxassetid://95391083829936",
+      "sourceName": "Mesh_0.013"
+    },
+    {
+      "fragment": "CampusSite031",
+      "mesh": "rbxassetid://97731429444096",
+      "sourceName": "Mesh_0.015"
+    },
+    {
+      "fragment": "CampusSite035",
+      "mesh": "rbxassetid://76345267065567",
+      "sourceName": "Mesh_2"
+    },
+    {
+      "fragment": "CampusSite049",
+      "mesh": "rbxassetid://93176206609502",
+      "sourceName": "Mesh_2197"
+    },
+    {
+      "fragment": "CampusSite057",
+      "mesh": "rbxassetid://124479804345529",
+      "sourceName": "Mesh_2175"
+    },
+    {
+      "fragment": "CampusSite059",
+      "mesh": "rbxassetid://101145841576314",
+      "sourceName": "Mesh_2171"
+    },
+    {
+      "fragment": "CampusSite063",
+      "mesh": "rbxassetid://130639201913833",
+      "sourceName": "Mesh_2167"
+    },
+    {
+      "fragment": "CampusSite066",
+      "mesh": "rbxassetid://116535619016162",
+      "sourceName": "Mesh_2163"
+    },
+    {
+      "fragment": "CampusSite068",
+      "mesh": "rbxassetid://96510005192967",
+      "sourceName": "Mesh_2122"
+    },
+    {
+      "fragment": "CampusSite078",
+      "mesh": "rbxassetid://81751541972050",
+      "sourceName": "Mesh_293"
+    },
+    {
+      "fragment": "CampusSite089",
+      "mesh": "rbxassetid://91361327309452",
+      "sourceName": "Mesh_271"
+    },
+    {
+      "fragment": "CampusSite114",
+      "mesh": "rbxassetid://77799169053785",
+      "sourceName": "Mesh_239"
+    },
+    {
+      "fragment": "CampusSite124",
+      "mesh": "rbxassetid://135229074291673",
+      "sourceName": "Mesh_222"
+    },
+    {
+      "fragment": "CampusSite127",
+      "mesh": "rbxassetid://79756061749801",
+      "sourceName": "Mesh_25"
+    },
+    {
+      "fragment": "CampusSite142",
+      "mesh": "rbxassetid://74060330616088",
+      "sourceName": "Mesh_1"
+    },
+    {
+      "fragment": "CampusSite143",
+      "mesh": "rbxassetid://137042946339666",
+      "sourceName": "Mesh_12"
+    },
+    {
+      "fragment": "CampusSite144",
+      "mesh": "rbxassetid://121291165024053",
+      "sourceName": "Mesh_14"
+    },
+    {
+      "fragment": "CampusSite146",
+      "mesh": "rbxassetid://93965025604653",
+      "sourceName": "Mesh_0"
+    },
+    {
+      "fragment": "CampusSite155",
+      "mesh": "rbxassetid://93229345696424",
+      "sourceName": "Mesh_2196"
+    },
+    {
+      "fragment": "CampusSite160",
+      "mesh": "rbxassetid://96186806132691",
+      "sourceName": "Mesh_2178"
+    },
+    {
+      "fragment": "CampusSite194",
+      "mesh": "rbxassetid://118981353014864",
+      "sourceName": "Mesh_227"
+    },
+    {
+      "fragment": "CampusSite196",
+      "mesh": "rbxassetid://105829842744607",
+      "sourceName": "Mesh_23"
+    },
+    {
+      "fragment": "CampusSite198",
+      "mesh": "rbxassetid://95713656168188",
+      "sourceName": "Mesh_32"
+    },
+    {
+      "fragment": "CampusSite240",
+      "mesh": "rbxassetid://92732282805236",
+      "sourceName": "Mesh_2140"
+    },
+    {
+      "fragment": "CampusSite264",
+      "mesh": "rbxassetid://101026444102852",
+      "sourceName": "Mesh_226"
+    },
+    {
+      "fragment": "CampusSite265",
+      "mesh": "rbxassetid://70755712295547",
+      "sourceName": "Mesh_3"
+    }
+  ]
+}

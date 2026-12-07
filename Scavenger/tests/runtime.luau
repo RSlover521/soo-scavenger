@@ -226,6 +226,7 @@ local function setBag(s,bag) s.Unsecured=bag;s.BackpackItems=L.Instances(bag) en
 local function snapshot(pl) return net.Update.Updates[pl] end
 p.Character:PivotTo(cf(chest.Base.Position));q.Character:PivotTo(cf(chest.Base.Position))
 check('opening chest displays loot without awarding any items',S.Loot(p,chest) and L.Count(state.Unsecured)==0 and #snapshot(p).Container.Items==2)
+check('supplied chest shows its category and keeps a gold light after opening',snapshot(p).Container.Title=='Scavenged Valuables' and chest.Base.LootGlow:IsA('PointLight') and chest.Base.LootGlow.Enabled)
 local first=snapshot(p).Container.Items[1];local second=snapshot(p).Container.Items[2];local containerId=snapshot(p).Container.Id
 check('duplicate definitions have unique instance IDs and authoritative display values',first.Id==second.Id and first.InstanceId~=second.InstanceId and first.Name==C.Items[first.Id].Name and first.Value==C.Items[first.Id].Value)
 check('another player can inspect the same shared chest',S.Loot(q,chest) and #snapshot(q).Container.Items==2)
@@ -234,6 +235,7 @@ check('all chest viewers receive the remaining shared contents',#snapshot(q).Con
 check('another player cannot replay the claimed instance',not S.TakeItem(q,containerId,first.InstanceId) and L.Count(S.States[q].Unsecured)==0)
 check('remaining instance can be taken by another player',S.TakeItem(q,containerId,second.InstanceId) and L.Count(S.States[q].Unsecured)==1 and #snapshot(p).Container.Items==0)
 check('empty chest is inspectable and cannot duplicate items',S.Loot(p,chest) and chest:GetAttribute('Looted') and chest.Base.Search.Enabled and #snapshot(p).Container.Items==0 and not S.TakeItem(p,containerId,second.InstanceId))
+check('empty chest turns off its light',not chest.Base.LootGlow.Enabled)
 check('distant chest rejected',not S.Loot(p,map.Containers.C10))
 setBag(state,{gem=C.CarryLimit});p.Character:PivotTo(cf(map.Containers.C04.Base.Position))
 check('full backpack can inspect a chest',S.Loot(p,map.Containers.C04) and snapshot(p).Count==C.CarryLimit and snapshot(p).Capacity==C.CarryLimit)
@@ -393,6 +395,7 @@ Run.IsStudio=function()return true end
 for _,old in ipairs(Players:GetPlayers()) do old.Parent=nil end
 queue={};S.States={}; -- The module closes over its original table; load a fresh module instead.
 S=loadSource('Service.luau',{script=modules.Service});S.Init()
+check('service removes old overhead signs when it binds chest prompts',not chest.Base:FindFirstChild('Label') and not map.Containers.M01.Base:FindFirstChild('Label'))
 local a=player();joinQueue(a);advance(0.6)
 check('loaded waiting player publishes Waiting instead of Loading',S.States[a].Status=='Waiting' and a:GetAttribute('ScavengerStatus')=='Waiting' and a:GetAttribute('ScavengerDataReady')==true)
 local safeTool=object('Tool','SafeAreaLoadout',a.Backpack)
@@ -401,9 +404,12 @@ check('safe-area reset preserves normal loadout too',a.Backpack:FindFirstChild('
 advance(C.IntermissionSeconds)
 local sa=S.States[a]
 local requestChest=map.Containers.C03
+a.Character:PivotTo(cf(map.Containers.C10.Base.Position))
+requestChest.Base.Search.Triggered:Fire(a)
+check('chest prompt rejects a distant player on a single press',sa.OpenContainer==nil)
 a.Character:PivotTo(cf(requestChest.Base.Position))
-requestChest.Base.Search.PromptButtonHoldBegan:Fire(a);advance(C.SearchSeconds);requestChest.Base.Search.Triggered:Fire(a)
-check('real search handler opens selection without collecting',snapshot(a).OpenLoot and #snapshot(a).Container.Items==2 and L.Count(sa.Unsecured)==0)
+requestChest.Base.Search.Triggered:Fire(a)
+check('real search handler opens selection on a single press without collecting',requestChest.Base.Search.HoldDuration==0 and snapshot(a).OpenLoot and #snapshot(a).Container.Items==2 and L.Count(sa.Unsecured)==0)
 local requestLoot=snapshot(a).Container
 net.Action.OnServerEvent:Fire(a,'Take',requestLoot.Id,requestLoot.Items[1].InstanceId,'take:one',{Value=999999,Count=999})
 check('take remote ignores forged values and uses server definition',L.Count(sa.Unsecured)==1 and L.Value(sa.Unsecured)==C.Items[requestLoot.Items[1].Id].Value)

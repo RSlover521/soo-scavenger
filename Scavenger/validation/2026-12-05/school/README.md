@@ -1,5 +1,7 @@
 # Scavenger school reconstruction
 
+This report records the December 5 staging work. The December 6 cutover installed the replacement in `Workspace.School Reconstruction` and updated the live map proxy. [Studio cutover results](../../2026-12-06/school/studio-results.json)
+
 The replacement is saved as native Roblox geometry under `ServerStorage.School Reconstruction` in [SOO Scavenger.rbxl](../../../../SOO%20Scavenger.rbxl). It uses the existing map coordinates. The live school is still the legacy import. Switching to the replacement requires separating school surfaces from the combined school and perimeter assets.
 
 ## Feature branch based on the Alderbank remaster

@@ -1,0 +1,17 @@
+{
+  "beforeSha256": "cc7c0ccdae25264da3a6bbabbd2e97df5354bc1aee950a2ceae447ea95b71345",
+  "afterSha256": "56a14d5108c8dfd4373deefd001cff29b7afa0198958ad83d6077a36810e1b9d",
+  "oldTotal": 4980,
+  "newTotal": 5199,
+  "unchangedScriptSources": 111,
+  "nonEnvironmentInstances": 2828,
+  "outsideScopeDifferences": {
+    "before": [],
+    "after": []
+  },
+  "preservedInstanceIdentifiers": 4980,
+  "nonzeroBaselineIdentifiers": 4980,
+  "removedPathsAndClasses": [],
+  "fitOutDescendantsBefore": 1321,
+  "fitOutDescendantsAfter": 1321
+}

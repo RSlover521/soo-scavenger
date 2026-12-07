@@ -87,6 +87,8 @@ function Service.Send(player,message,openLoot,actionResult)
 		s.OpenContainer=nil;container=nil
 	end
 	local loot=container and contents[container]
+	local chestTitle=loot and loot.Kind=="Chest" and
+		(container:GetAttribute("LootTable")=="Medical" and "Medical Supplies" or "Scavenged Valuables") or nil
 	local ownedWeapons, knownWeapons = {}, {}
 	for name in pairs(C.Marketplace.StarterLoaded) do knownWeapons[name] = true end
 	for name in pairs(s.OwnedWeapons) do knownWeapons[name] = true end
@@ -103,7 +105,7 @@ function Service.Send(player,message,openLoot,actionResult)
 		Tutorial=Tutorial.Snapshot(s),Objectives=Objectives.Snapshot(s),Results=s.Results or false,
 		Missions=Missions.Snapshot(s),
 		CanDrop=not not (active(player) and C.DiscardDroppedItems),
-		Container=loot and {Id=loot.Id,Kind=loot.Kind,Name=container:GetAttribute("Area") or container.Name,Items=L.DescribeInstances(loot.Items)} or false,
+		Container=loot and {Id=loot.Id,Kind=loot.Kind,Name=container:GetAttribute("Area") or container.Name,Title=chestTitle,Items=L.DescribeInstances(loot.Items)} or false,
 		OpenLoot=openLoot,ActionResult=actionResult,ScavengerCash=s.ScavengerCash,CurrencyName=C.Economy.CurrencyName,
 		SessionOnly=s.SessionOnly,SaveStatus=player:GetAttribute("ScavengerSaveStatus"),Message=message,ExtractUntil=s.ExtractUntil,
 		Extraction=active(player) and s.Extraction and {Id=s.Extraction.Id,Name=s.Extraction.Name,Position=s.Extraction.Position,Round=Service.RoundId} or false})
@@ -379,14 +381,23 @@ local function renderContainer(model,empty)
 	model:SetAttribute("Looted",empty)
 	model.Base.Search.Enabled=Service.Phase=="Active"
 	model.Base.Search.MaxActivationDistance=C.InteractDistance
-	model.Base.Search.HoldDuration=C.SearchSeconds
 	model.Base.Search.ActionText="Inspect loot"
 	if contents[model].Kind=="PlayerDrop" then
 		model.Base.Search.ObjectText="Player Loot: "..L.InstanceCount(contents[model].Items).." items"
 		return
 	end
 	model.Lid.CFrame=model.Base.CFrame * ((empty or contents[model].Opened) and CFrame.new(0,2.3,1.7)*CFrame.Angles(math.rad(-105),0,0) or CFrame.new(0,1.25,0))
-	model.Base.Label.TextLabel.Text=empty and "SEARCHED / EMPTY" or (model:GetAttribute("ContainerType")=="Medical" and "MEDICAL SUPPLIES" or "SCAVENGED VALUABLES")
+	local glow=model.Base:FindFirstChild("LootGlow")
+	if not glow then
+		glow=Instance.new("PointLight")
+		glow.Name="LootGlow"
+		glow.Color=Color3.fromRGB(255,205,106)
+		glow.Range=7
+		glow.Brightness=0.65
+		glow.Enabled=false
+		glow.Parent=model.Base
+	end
+	glow.Enabled=model.Base.Search.Enabled and not empty
 end
 local function detachDrop(model,message)
 	local base=model:FindFirstChild("Base") or model.PrimaryPart
@@ -792,7 +803,11 @@ function Service.EndRound()
 	reservations={};usedSpawns={}
 	clearDrops()
 	for _,s in pairs(states) do s.OpenContainer=nil end
-	for _,m in ipairs(map.Containers:GetChildren()) do m.Base.Search.Enabled=false end
+	for _,m in ipairs(map.Containers:GetChildren()) do
+		m.Base.Search.Enabled=false
+		local glow=m.Base:FindFirstChild("LootGlow")
+		if glow then glow.Enabled=false end
+	end
 	SSS.Shop.RoundPhase:Fire("end");broadcast()
 	-- Eliminated players retain their original dead character during the match;
 	-- create their next character only after spectator state has been cleared.
@@ -857,7 +872,15 @@ function Service.Init()
 	local traderText=traderLabel and traderLabel:FindFirstChildOfClass("TextLabel")
 	if traderText then traderText.Text="SAFE AREA / SUPPLY MARKET\nBUY SUPPLIES · SELL SECURED LOOT" end
 	map.Trader.Trade.ActionText="Open marketplace";map.Trader.Trade.ObjectText="Supplies & secured loot"
-	for _,m in ipairs(map.Containers:GetChildren()) do bindSearch(m.Base.Search,function(p)Service.Loot(p,m)end) end
+	for _,m in ipairs(map.Containers:GetChildren()) do
+		local sign=m.Base:FindFirstChild("Label")
+		if sign and sign:IsA("BillboardGui") then sign:Destroy() end
+		local prompt=m.Base.Search
+		prompt.HoldDuration=0
+		prompt.Triggered:Connect(function(p)
+			if prompt.Enabled then Service.Loot(p,m) end
+		end)
+	end
 	for _,z in ipairs(map.Extractions:GetChildren()) do z.Beacon.Extract.Triggered:Connect(function(p)Service.StartExtract(p,z)end) end
 	map.Trader.Trade.Triggered:Connect(function(p)
 		if not p:GetAttribute("SOOSpectating") and alive(p) and near(p,map.Trader,C.InteractDistance,true) then Service.Send(p,nil,nil,{OpenMarket=true}) end

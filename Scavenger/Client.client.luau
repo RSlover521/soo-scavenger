@@ -117,6 +117,10 @@ bagTitle.TextWrapped=false;bagTitle.TextTruncate=Enum.TextTruncate.AtEnd
 close=button(bag,"Close",UDim2.new(1,-60,0,4),UDim2.fromOffset(44,44),"×",function()setVisible(false)end);close.Modal=true
 local backpackTab=button(bag,"BackpackTab",UDim2.fromOffset(16,52),UDim2.new(0.5,-20,0,44),"Backpack",function()tab="Backpack";if data then render(data) end end)
 local chestTab=button(bag,"ChestTab",UDim2.new(0.5,4,0,52),UDim2.new(0.5,-20,0,44),"Loot",function()if data and data.Container then tab="Chest";render(data) end end)
+chestTab.TextWrapped=true
+local function updateChestTabText(container)
+	chestTab.Text=container and ((not bagTitle.Visible and container.Title) or "Shared loot") or "No loot open"
+end
 local capacity=label(bag,"Capacity",UDim2.fromOffset(16,100),UDim2.new(1,-32,0,26),"Loading inventory…",amber)
 local total=label(bag,"Total",UDim2.fromOffset(16,128),UDim2.new(1,-32,0,24),"");total.TextSize=14
 local scroll=UI.scroll(bag,"Items",UDim2.fromOffset(16,160),UDim2.new(1,-32,1,-302))
@@ -196,6 +200,7 @@ resizeContents=function(compact)
 	feedback.Position=UDim2.new(0,16,1,compact and -30 or -88)
 	feedback.Size=UDim2.new(1,-32,0,compact and 26 or 56)
 	if data then
+		updateChestTabText(data.Container)
 		local maximum=data.Capacity or C.CarryLimit
 		capacity.Text=string.format("%d / %d slots%s",data.Count,maximum,data.Count>=maximum and " · FULL" or "")
 		if compact then capacity.Text=capacity.Text.." · Loot value "..(data.CarriedLootValue or data.UnsecuredValue).."\n"..currency.." "..data.ScavengerCash end
@@ -281,8 +286,9 @@ render=function(d,openLoot)
 	total.Text="Loot value "..lootValue.."  ·  "..currency.." "..d.ScavengerCash
 	if not total.Visible then capacity.Text=capacity.Text.." · Loot value "..lootValue.."\n"..currency.." "..d.ScavengerCash end
 	if not bag.Visible then return end
-	bagTitle.Text=tab=="Chest" and ("LOOT / "..d.Container.Name) or "YOUR BACKPACK"
-	chestTab.Text=d.Container and "Shared loot" or "No loot open"
+	bagTitle.Text=tab=="Chest" and (d.Container.Title or "LOOT / "..d.Container.Name) or "YOUR BACKPACK"
+	bagTitle.TextSize=tab=="Chest" and d.Container.Title and 20 or 24
+	updateChestTabText(d.Container)
 	chestTab.Active=not not d.Container;chestTab.AutoButtonColor=not not d.Container
 	UI.state(backpackTab,true,tab=="Backpack");UI.state(chestTab,not not d.Container,tab=="Chest")
 	local position=scroll.CanvasPosition

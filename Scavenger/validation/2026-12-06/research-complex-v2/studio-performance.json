@@ -1,0 +1,33 @@
+{
+  "method": "Solo Roblox Studio Play client. Matched stationary library view, sampled RenderStepped at 1148 × 584 with Automatic graphics quality.",
+  "framesPerRun": 180,
+  "baseline": {
+    "p50": 19.240999594330788,
+    "p95": 24.22880008816719,
+    "loaded": 2051,
+    "quality": "Enum.SavedQualitySetting.Automatic",
+    "viewport": "1148, 584",
+    "fps": 51.798711725047504
+  },
+  "finalFirstSample": {
+    "p50": 23.286400362849236,
+    "p95": 32.84069895744324,
+    "loaded": 3316,
+    "quality": "Enum.SavedQualitySetting.Automatic",
+    "viewport": "1148, 584",
+    "fps": 40.43278257879198
+  },
+  "finalRepeats": [
+    {
+      "p50": 22.912200540304184,
+      "p95": 29.346700757741928,
+      "fps": 42.669836510557566
+    },
+    {
+      "p50": 29.57490086555481,
+      "p95": 38.03740069270134,
+      "fps": 33.37331456989886
+    }
+  ],
+  "localTargetP95Ms": 33
+}

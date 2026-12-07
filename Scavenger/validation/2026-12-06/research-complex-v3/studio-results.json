@@ -1,0 +1,944 @@
+{
+  "environment": "Roblox Studio Play, saved local place",
+  "sha256": "56a14d5108c8dfd4373deefd001cff29b7afa0198958ad83d6077a36810e1b9d",
+  "geometry": {
+    "stairs": {
+      "East2": {
+        "landing": true,
+        "treads": true,
+        "arrival": "Third floor or lower roof slab"
+      },
+      "West1": {
+        "landing": true,
+        "treads": true,
+        "arrival": "Floor and ceiling slab"
+      },
+      "West3": {
+        "landing": true,
+        "treads": true,
+        "arrival": "Upper roof and ceiling slab"
+      },
+      "West2": {
+        "landing": true,
+        "treads": true,
+        "arrival": "Third floor or lower roof slab"
+      },
+      "East1": {
+        "landing": true,
+        "treads": true,
+        "arrival": "Floor and ceiling slab"
+      }
+    },
+    "lights": {
+      "Ground Floor": 28,
+      "Second Floor": 21,
+      "Third Floor": 13
+    },
+    "floors": {
+      "1/-245/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "3/-245/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "2/-245/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "2/-110/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "1/-110/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "2/-110/159": {
+        "support": "North lobby flooring",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "1/-110/159": {
+        "support": "North lobby flooring",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "1/-15/159": {
+        "support": "Foundation slab",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "1/-245/275": {
+        "support": "Foundation slab",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "2/-245/275": {
+        "support": "Floor and ceiling slab",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "3/14/366": {
+        "support": "Third floor or lower roof slab",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "1/-266/366": {
+        "support": "Foundation slab",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "3/-15/366": {
+        "support": "Third floor or lower roof slab",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "3/14/159": {
+        "support": "Third floor or lower roof slab",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "1/-110/275": {
+        "support": "South lobby flooring",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "1/14/159": {
+        "support": "Foundation slab",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "2/14/159": {
+        "support": "Floor and ceiling slab",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "3/-15/275": {
+        "support": "Third floor or lower roof slab",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "3/-245/275": {
+        "support": "Third floor or lower roof slab",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "2/-15/275": {
+        "support": "Floor and ceiling slab",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "1/-15/275": {
+        "support": "Foundation slab",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "2/-266/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "3/-266/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "3/-266/366": {
+        "support": "Third floor or lower roof slab",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "2/-266/366": {
+        "support": "Floor and ceiling slab",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "3/-15/159": {
+        "support": "Third floor or lower roof slab",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "3/-110/275": {
+        "support": "South lobby flooring",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "3/-110/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "3/-110/159": {
+        "support": "North lobby flooring",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "2/14/366": {
+        "support": "Floor and ceiling slab",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "1/14/366": {
+        "support": "Foundation slab",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "3/-245/366": {
+        "support": "Third floor or lower roof slab",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "1/-15/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "2/-15/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "3/-15/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "3/-245/159": {
+        "support": "Third floor or lower roof slab",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "2/-110/275": {
+        "support": "South lobby flooring",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "1/-245/159": {
+        "support": "Foundation slab",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "2/-245/159": {
+        "support": "Floor and ceiling slab",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "1/14/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "2/-15/366": {
+        "support": "Floor and ceiling slab",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "3/14/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Upper roof and ceiling slab"
+      },
+      "2/14/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "2/-245/366": {
+        "support": "Floor and ceiling slab",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "1/-245/366": {
+        "support": "Foundation slab",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "2/-15/159": {
+        "support": "Floor and ceiling slab",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "1/-266/230": {
+        "support": "Cross hall flooring",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "2/-266/159": {
+        "support": "Floor and ceiling slab",
+        "ceiling": "Third floor or lower roof slab"
+      },
+      "1/-266/159": {
+        "support": "Foundation slab",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "1/-15/366": {
+        "support": "Foundation slab",
+        "ceiling": "Floor and ceiling slab"
+      },
+      "3/-266/159": {
+        "support": "Third floor or lower roof slab",
+        "ceiling": "Upper roof and ceiling slab"
+      }
+    },
+    "portals": {
+      "1/true/358/-192": [],
+      "2/true/200/76": [],
+      "1/false/-225/274": [],
+      "3/true/358/-192": [],
+      "2/true/358/-192": [],
+      "1/true/200/76": [],
+      "2/true/256/142": [],
+      "1/true/256/142": [],
+      "1/true/210/-209": [],
+      "2/true/210/-209": [],
+      "3/true/210/-251": [],
+      "1/false/19/112": [],
+      "2/true/328/113": [],
+      "2/false/-172/168": [],
+      "1/false/-172/168": [],
+      "2/false/165/278": [],
+      "1/false/165/278": [],
+      "2/true/251/-17": [],
+      "2/true/251/21.5": [],
+      "1/true/251/21.5": [],
+      "1/true/210/-251": [],
+      "2/true/210/-251": [],
+      "2/true/251/-260.5": [],
+      "1/true/251/-260.5": [],
+      "3/true/251/-17": [],
+      "2/false/-26/174": [],
+      "3/false/-26/174": [],
+      "roof/entry": [],
+      "2/true/200/170": [],
+      "3/true/331/-40": [],
+      "1/false/-8/289": [],
+      "3/true/251/-57": [],
+      "1/true/326/-255": [],
+      "2/false/-8/289": [],
+      "2/false/-225/380": [],
+      "1/false/-26/174": [],
+      "3/true/326/-255": [],
+      "2/false/-219.5/105": [],
+      "3/false/-8/374": [],
+      "3/false/-8/338.5": [],
+      "3/false/-8/289": [],
+      "3/false/-225/380": [],
+      "1/true/200/170": [],
+      "3/false/-225/274": [],
+      "3/false/-172/168": [],
+      "1/true/251/-57": [],
+      "2/true/331/-40": [],
+      "1/true/331/-40": [],
+      "1/true/210/28": [],
+      "2/true/210/28": [],
+      "3/true/251/26.5": [],
+      "1/true/210/-13": [],
+      "2/true/210/-13": [],
+      "3/true/210/-13": [],
+      "1/true/251/-205": [],
+      "2/true/251/-205": [],
+      "1/true/256/228": [],
+      "2/true/210/-161": [],
+      "1/false/-8/338.5": [],
+      "2/false/-8/338.5": [],
+      "2/true/256/80": [],
+      "1/true/256/80": [],
+      "2/true/210/-63": [],
+      "3/true/210/-63": [],
+      "3/false/-228/167": [],
+      "1/true/251/-160": [],
+      "2/true/251/-160": [],
+      "3/true/251/-160": [],
+      "3/true/251/-205": [],
+      "3/true/251/-260.5": [],
+      "3/true/210/28": [],
+      "3/true/210/-161": [],
+      "3/true/210/-209": [],
+      "2/false/195/176": [],
+      "2/false/165/339": [],
+      "1/false/165/339": [],
+      "2/false/127/176": [],
+      "1/true/210/-63": [],
+      "2/false/-225/330": [],
+      "1/false/-225/330": [],
+      "2/true/256/228": [],
+      "3/false/-225/330": [],
+      "2/true/358/24": [],
+      "3/true/358/24": [],
+      "2/false/19/112": [],
+      "1/true/358/24": [],
+      "1/true/200/223": [],
+      "2/true/200/223": [],
+      "1/false/-225/380": [],
+      "2/false/-8/374": [],
+      "2/true/251/-57": [],
+      "2/true/326/-255": [],
+      "1/true/210/-161": [],
+      "1/false/-219.5/105": [],
+      "2/false/-228/167": [],
+      "1/false/-228/167": [],
+      "1/false/127/176": [],
+      "2/false/-225/274": [],
+      "1/false/-8/374": [],
+      "1/true/328/113": [],
+      "1/false/195/176": [],
+      "1/true/251/-17": []
+    }
+  },
+  "humanoidWalks": {
+    "South crossover 1": [
+      {
+        "horiz": 0.1,
+        "pass": true,
+        "vert": 0
+      }
+    ],
+    "South crossover 3": [
+      {
+        "horiz": 0.1,
+        "pass": true,
+        "vert": 0
+      }
+    ],
+    "East2 down": [
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.08,
+        "pass": true,
+        "vert": 0.04
+      }
+    ],
+    "West1 up": [
+      {
+        "horiz": 0.09,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.27,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.04,
+        "pass": true,
+        "vert": 0.04
+      }
+    ],
+    "South hall door 1": [
+      {
+        "horiz": 0.08,
+        "pass": true,
+        "vert": 0
+      }
+    ],
+    "East2 up": [
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.11,
+        "pass": true,
+        "vert": 0.04
+      }
+    ],
+    "West2 up": [
+      {
+        "horiz": 0.09,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.27,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.04,
+        "pass": true,
+        "vert": 0.04
+      }
+    ],
+    "West2 down": [
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.08,
+        "pass": true,
+        "vert": 0.04
+      }
+    ],
+    "South crossover 2": [
+      {
+        "horiz": 0.1,
+        "pass": true,
+        "vert": 0
+      }
+    ],
+    "West3 down": [
+      {
+        "horiz": 0.59,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.25,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.08,
+        "pass": true,
+        "vert": 0.04
+      }
+    ],
+    "East1 up": [
+      {
+        "horiz": 0.09,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.27,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.04,
+        "pass": true,
+        "vert": 0.04
+      }
+    ],
+    "South hall door 2": [
+      {
+        "horiz": 0.14,
+        "pass": true,
+        "vert": 0
+      }
+    ],
+    "South hall door 3": [
+      {
+        "horiz": 0.14,
+        "pass": true,
+        "vert": 0
+      }
+    ],
+    "West1 down": [
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.08,
+        "pass": true,
+        "vert": 0.04
+      }
+    ],
+    "West3 up": [
+      {
+        "horiz": 0.2,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.23,
+        "pass": true,
+        "vert": 0
+      }
+    ],
+    "East1 down": [
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.26,
+        "pass": true,
+        "vert": 0
+      },
+      {
+        "horiz": 0.08,
+        "pass": true,
+        "vert": 0.04
+      }
+    ]
+  },
+  "compatibility": {
+    "routes": {
+      "Administration": {
+        "status": "Success",
+        "waypoints": 52
+      },
+      "Northeast hall connection": {
+        "status": "Success",
+        "waypoints": 50
+      },
+      "South main hall connection": {
+        "status": "Success",
+        "waypoints": 21
+      },
+      "North main entrance": {
+        "status": "Success",
+        "waypoints": 8
+      },
+      "Northeast entrance": {
+        "status": "Success",
+        "waypoints": 10
+      },
+      "East stair up 1": {
+        "status": "Success",
+        "waypoints": 19
+      },
+      "Cache C12": {
+        "status": "Success",
+        "waypoints": 82
+      },
+      "Restrooms": {
+        "status": "Success",
+        "waypoints": 44
+      },
+      "East extraction": {
+        "status": "Success",
+        "waypoints": 122
+      },
+      "Cache M02": {
+        "status": "Success",
+        "waypoints": 41
+      },
+      "Cache M01": {
+        "status": "Success",
+        "waypoints": 41
+      },
+      "West stair down 1": {
+        "status": "Success",
+        "waypoints": 20
+      },
+      "Northwest entrance": {
+        "status": "Success",
+        "waypoints": 8
+      },
+      "Cache C11": {
+        "status": "Success",
+        "waypoints": 102
+      },
+      "Cache C10": {
+        "status": "Success",
+        "waypoints": 33
+      },
+      "Staff lounge": {
+        "status": "Success",
+        "waypoints": 51
+      },
+      "Systems lab": {
+        "status": "Success",
+        "waypoints": 40
+      },
+      "West stair up 1": {
+        "status": "Success",
+        "waypoints": 20
+      },
+      "East stair down 1": {
+        "status": "Success",
+        "waypoints": 20
+      },
+      "Cache C07": {
+        "status": "Success",
+        "waypoints": 36
+      },
+      "Cache C06": {
+        "status": "Success",
+        "waypoints": 119
+      },
+      "Collaboration hall": {
+        "status": "Success",
+        "waypoints": 89
+      },
+      "Southeast hall connection": {
+        "status": "Success",
+        "waypoints": 53
+      },
+      "East gallery": {
+        "status": "Success",
+        "waypoints": 85
+      },
+      "Materials lab": {
+        "status": "Success",
+        "waypoints": 32
+      },
+      "Southwest entrance": {
+        "status": "Success",
+        "waypoints": 8
+      },
+      "North main hall connection": {
+        "status": "Success",
+        "waypoints": 23
+      },
+      "East stair down 2": {
+        "status": "Success",
+        "waypoints": 20
+      },
+      "Project workshop": {
+        "status": "Success",
+        "waypoints": 32
+      },
+      "Conference": {
+        "status": "Success",
+        "waypoints": 49
+      },
+      "East hall connection": {
+        "status": "Success",
+        "waypoints": 105
+      },
+      "East stair up 2": {
+        "status": "Success",
+        "waypoints": 19
+      },
+      "Roof stair": {
+        "status": "Success",
+        "waypoints": 20
+      },
+      "Cache C09": {
+        "status": "Success",
+        "waypoints": 6
+      },
+      "Library": {
+        "status": "Success",
+        "waypoints": 71
+      },
+      "Court extraction": {
+        "status": "Success",
+        "waypoints": 84
+      },
+      "South main entrance": {
+        "status": "Success",
+        "waypoints": 9
+      },
+      "West entrance": {
+        "status": "Success",
+        "waypoints": 9
+      },
+      "West stair down 2": {
+        "status": "Success",
+        "waypoints": 20
+      },
+      "Roof bell": {
+        "status": "Success",
+        "waypoints": 36
+      },
+      "Southwest hall connection": {
+        "status": "Success",
+        "waypoints": 59
+      },
+      "Roof stair return": {
+        "status": "Success",
+        "waypoints": 20
+      },
+      "Northwest hall connection": {
+        "status": "Success",
+        "waypoints": 53
+      },
+      "Interior deployment escape": {
+        "status": "Success",
+        "waypoints": 22
+      },
+      "East entrance": {
+        "status": "Success",
+        "waypoints": 11
+      },
+      "Southeast entrance": {
+        "status": "Success",
+        "waypoints": 11
+      },
+      "West stair up 2": {
+        "status": "Success",
+        "waypoints": 20
+      },
+      "West hall connection": {
+        "status": "Success",
+        "waypoints": 44
+      },
+      "Cache C08": {
+        "status": "Success",
+        "waypoints": 37
+      }
+    },
+    "conflicts": [
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Upholstered bench.Plinth",
+        "-132, -124.42649841308594, 215",
+        "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Upholstered bench.Plinth",
+        "-89, -124.42649841308594, 215",
+        "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Upholstered bench.Plinth",
+        "-132, -124.42649841308594, 246",
+        "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Planter.Ceramic pot",
+        "-141, -124.19849395751953, 218",
+        "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Planter.Ceramic pot",
+        "-84, -124.18049621582031, 245",
+        "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Waste bin.Body",
+        "-140, -124.02649688720703, 245",
+        "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.East gallery.Refreshments dispenser.Housing",
+        "196, -121.6865005493164, 252",
+        "Workspace.School Reconstruction.Ground Floor.Structure.East hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.East gallery.Refreshments dispenser.Housing",
+        "202, -121.6865005493164, 252",
+        "Workspace.School Reconstruction.Ground Floor.Structure.East hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.East gallery.Waste bin.Body",
+        "207.39999389648438, -124.02649688720703, 252",
+        "Workspace.School Reconstruction.Ground Floor.Structure.East hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.East gallery.Upholstered bench.Plinth",
+        "248, -124.42649841308594, 252",
+        "Workspace.School Reconstruction.Ground Floor.Structure.East hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Ground Floor.East gallery.Planter.Ceramic pot",
+        "258, -124.12649536132812, 251",
+        "Workspace.School Reconstruction.Ground Floor.Structure.East hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Upholstered bench.Plinth",
+        "-132, -105.02629852294922, 215",
+        "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Upholstered bench.Plinth",
+        "-89, -105.02629852294922, 215",
+        "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Upholstered bench.Plinth",
+        "-132, -105.02629852294922, 246",
+        "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Planter.Ceramic pot",
+        "-141, -104.79829406738281, 218",
+        "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Planter.Ceramic pot",
+        "-84, -104.7802963256836, 245",
+        "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Waste bin.Body",
+        "-140, -104.62629699707031, 245",
+        "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Upholstered bench.Plinth",
+        "-132, -85.6260986328125, 215",
+        "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Upholstered bench.Plinth",
+        "-89, -85.6260986328125, 215",
+        "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Upholstered bench.Plinth",
+        "-132, -85.6260986328125, 246",
+        "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Planter.Ceramic pot",
+        "-141, -85.3980941772461, 218",
+        "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Planter.Ceramic pot",
+        "-84, -85.38009643554688, 245",
+        "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+      ],
+      [
+        "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Waste bin.Body",
+        "-140, -85.2260971069336, 245",
+        "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+      ]
+    ],
+    "probes": {
+      "C07": {
+        "clear": true,
+        "prompt": true,
+        "floor": "North court landing"
+      },
+      "C08": {
+        "clear": true,
+        "prompt": true,
+        "floor": "South court landing"
+      },
+      "M01": {
+        "clear": true,
+        "prompt": true,
+        "floor": "Mesh_0"
+      },
+      "C09": {
+        "clear": true,
+        "prompt": true,
+        "floor": "Cross hall flooring"
+      },
+      "C06": {
+        "clear": true,
+        "prompt": true,
+        "floor": "Mesh_2128"
+      },
+      "M02": {
+        "clear": true,
+        "prompt": true,
+        "floor": "South aid landing"
+      },
+      "C12": {
+        "clear": true,
+        "prompt": true,
+        "floor": "Cross hall flooring"
+      },
+      "C11": {
+        "clear": true,
+        "prompt": true,
+        "floor": "Cross hall flooring"
+      },
+      "C10": {
+        "clear": true,
+        "prompt": true,
+        "floor": "Foundation slab"
+      }
+    },
+    "exits": 2,
+    "spawnChecks": {
+      "east-south": true,
+      "east-north": true,
+      "west-south": true,
+      "west-north": true,
+      "school-hall": true
+    },
+    "load": {
+      "solid": 207,
+      "signFaces": 28,
+      "schoolInstances": 3535,
+      "coincidentParts": 0,
+      "lights": 16,
+      "models": 114,
+      "parts": 1092
+    },
+    "streaming": true
+  }
+}

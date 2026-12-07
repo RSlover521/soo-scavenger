@@ -1,0 +1,657 @@
+{
+  "method": "Roblox Studio Play server on the installed save's byte-identical QA copy",
+  "paths": {
+    "Administration": {
+      "status": "Success",
+      "waypoints": 60
+    },
+    "Northeast hall connection": {
+      "status": "Success",
+      "waypoints": 49
+    },
+    "South main hall connection": {
+      "status": "Success",
+      "waypoints": 21
+    },
+    "North main entrance": {
+      "status": "Success",
+      "waypoints": 8
+    },
+    "Northeast entrance": {
+      "status": "Success",
+      "waypoints": 8
+    },
+    "East stair up 1": {
+      "status": "Success",
+      "waypoints": 22
+    },
+    "Cache C12": {
+      "status": "Success",
+      "waypoints": 84
+    },
+    "Restrooms": {
+      "status": "Success",
+      "waypoints": 44
+    },
+    "East extraction": {
+      "status": "Success",
+      "waypoints": 122
+    },
+    "Cache M02": {
+      "status": "Success",
+      "waypoints": 41
+    },
+    "Cache M01": {
+      "status": "Success",
+      "waypoints": 47
+    },
+    "West stair down 1": {
+      "status": "Success",
+      "waypoints": 23
+    },
+    "Northwest entrance": {
+      "status": "Success",
+      "waypoints": 8
+    },
+    "Cache C11": {
+      "status": "Success",
+      "waypoints": 93
+    },
+    "Cache C10": {
+      "status": "Success",
+      "waypoints": 33
+    },
+    "Staff lounge": {
+      "status": "Success",
+      "waypoints": 51
+    },
+    "Systems lab": {
+      "status": "Success",
+      "waypoints": 40
+    },
+    "West stair up 1": {
+      "status": "Success",
+      "waypoints": 23
+    },
+    "East stair down 1": {
+      "status": "Success",
+      "waypoints": 23
+    },
+    "Cache C07": {
+      "status": "Success",
+      "waypoints": 38
+    },
+    "Cache C06": {
+      "status": "Success",
+      "waypoints": 114
+    },
+    "Collaboration hall": {
+      "status": "Success",
+      "waypoints": 89
+    },
+    "Southeast hall connection": {
+      "status": "Success",
+      "waypoints": 40
+    },
+    "East gallery": {
+      "status": "Success",
+      "waypoints": 80
+    },
+    "Materials lab": {
+      "status": "Success",
+      "waypoints": 32
+    },
+    "Southwest entrance": {
+      "status": "Success",
+      "waypoints": 8
+    },
+    "North main hall connection": {
+      "status": "Success",
+      "waypoints": 25
+    },
+    "East stair down 2": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "Project workshop": {
+      "status": "Success",
+      "waypoints": 32
+    },
+    "Conference": {
+      "status": "Success",
+      "waypoints": 49
+    },
+    "East hall connection": {
+      "status": "Success",
+      "waypoints": 105
+    },
+    "East stair up 2": {
+      "status": "Success",
+      "waypoints": 19
+    },
+    "Roof stair": {
+      "status": "Success",
+      "waypoints": 23
+    },
+    "Cache C09": {
+      "status": "Success",
+      "waypoints": 6
+    },
+    "Library": {
+      "status": "Success",
+      "waypoints": 71
+    },
+    "Court extraction": {
+      "status": "Success",
+      "waypoints": 85
+    },
+    "South main entrance": {
+      "status": "Success",
+      "waypoints": 9
+    },
+    "West entrance": {
+      "status": "Success",
+      "waypoints": 9
+    },
+    "West stair down 2": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "Roof bell": {
+      "status": "Success",
+      "waypoints": 36
+    },
+    "Southwest hall connection": {
+      "status": "Success",
+      "waypoints": 38
+    },
+    "Roof stair return": {
+      "status": "Success",
+      "waypoints": 20
+    },
+    "Northwest hall connection": {
+      "status": "Success",
+      "waypoints": 53
+    },
+    "Interior deployment escape": {
+      "status": "Success",
+      "waypoints": 24
+    },
+    "East entrance": {
+      "status": "Success",
+      "waypoints": 11
+    },
+    "Southeast entrance": {
+      "status": "Success",
+      "waypoints": 11
+    },
+    "West stair up 2": {
+      "status": "Success",
+      "waypoints": 23
+    },
+    "West hall connection": {
+      "status": "Success",
+      "waypoints": 44
+    },
+    "Cache C08": {
+      "status": "Success",
+      "waypoints": 37
+    }
+  },
+  "characterWalks": {
+    "Library aisle": [
+      {
+        "horizontal": 0.21,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.09,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.36,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "South main entrance": [
+      {
+        "horizontal": 0.75,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "East second to third": [
+      {
+        "horizontal": 0.55,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.39,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.36,
+        "pass": true,
+        "vertical": 0.03
+      }
+    ],
+    "Southwest entrance": [
+      {
+        "horizontal": 0.28,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "West ground to second": [
+      {
+        "horizontal": 0.55,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.39,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.36,
+        "pass": true,
+        "vertical": 0.03
+      }
+    ],
+    "North main entrance": [
+      {
+        "horizontal": 0.24,
+        "pass": true,
+        "vertical": 0.04
+      }
+    ],
+    "Northeast entrance": [
+      {
+        "horizontal": 0.01,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "East third to second": [
+      {
+        "horizontal": 0.59,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.27,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.23,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "Northwest entrance": [
+      {
+        "horizontal": 0.01,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "West entrance": [
+      {
+        "horizontal": 0.03,
+        "pass": true,
+        "vertical": 0.04
+      }
+    ],
+    "Conference aisle": [
+      {
+        "horizontal": 0.46,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.38,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.06,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "East second to ground": [
+      {
+        "horizontal": 0.59,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.27,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.23,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "West second to ground": [
+      {
+        "horizontal": 0.59,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.27,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.23,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "Roof to third": [
+      {
+        "horizontal": 0.42,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.26,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.26,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "West second to third": [
+      {
+        "horizontal": 0.02,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.38,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.38,
+        "pass": true,
+        "vertical": 0.03
+      }
+    ],
+    "Third to roof": [
+      {
+        "horizontal": 0.02,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.38,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.38,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "East entrance": [
+      {
+        "horizontal": 0.5,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "Southeast entrance": [
+      {
+        "horizontal": 0.21,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "Laboratory aisle": [
+      {
+        "horizontal": 0.62,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0,
+        "pass": true,
+        "vertical": 0
+      }
+    ],
+    "East ground to second": [
+      {
+        "horizontal": 0.61,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.39,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.35,
+        "pass": true,
+        "vertical": 0.03
+      }
+    ],
+    "West third to second": [
+      {
+        "horizontal": 0.59,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.48,
+        "pass": true,
+        "vertical": 0
+      },
+      {
+        "horizontal": 0.53,
+        "pass": true,
+        "vertical": 0
+      }
+    ]
+  },
+  "spawnChecks": {
+    "east-south": true,
+    "east-north": true,
+    "west-south": true,
+    "west-north": true,
+    "school-hall": true
+  },
+  "extractionAnchors": 2,
+  "cacheApproaches": {
+    "C07": {
+      "clear": true,
+      "prompt": true,
+      "floor": "North court landing"
+    },
+    "C08": {
+      "clear": true,
+      "prompt": true,
+      "floor": "South court landing"
+    },
+    "M01": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Mesh_0"
+    },
+    "C09": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Cross hall flooring"
+    },
+    "C06": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Mesh_2128"
+    },
+    "M02": {
+      "clear": true,
+      "prompt": true,
+      "floor": "South aid landing"
+    },
+    "C12": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Cross hall flooring"
+    },
+    "C11": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Cross hall flooring"
+    },
+    "C10": {
+      "clear": true,
+      "prompt": true,
+      "floor": "Foundation slab"
+    }
+  },
+  "streamingEnabled": true,
+  "fitOut": {
+    "solid": 207,
+    "signFaces": 28,
+    "schoolInstances": 3316,
+    "coincidentParts": 0,
+    "lights": 16,
+    "models": 114,
+    "parts": 1092
+  },
+  "overlapContacts": [
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Upholstered bench.Plinth",
+      "position": "-132, -124.42649841308594, 215",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Upholstered bench.Plinth",
+      "position": "-89, -124.42649841308594, 215",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Upholstered bench.Plinth",
+      "position": "-132, -124.42649841308594, 246",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Planter.Ceramic pot",
+      "position": "-141, -124.19849395751953, 218",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Planter.Ceramic pot",
+      "position": "-84, -124.18049621582031, 245",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.Hall and wayfinding.Waste bin.Body",
+      "position": "-140, -124.02649688720703, 245",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.East gallery.Refreshments dispenser.Housing",
+      "position": "196, -121.6865005493164, 252",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.East hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.East gallery.Refreshments dispenser.Housing",
+      "position": "202, -121.6865005493164, 252",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.East hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.East gallery.Waste bin.Body",
+      "position": "207.39999389648438, -124.02649688720703, 252",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.East hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.East gallery.Upholstered bench.Plinth",
+      "position": "248, -124.42649841308594, 252",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.East hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Ground Floor.East gallery.Planter.Ceramic pot",
+      "position": "258, -124.12649536132812, 251",
+      "existingPart": "Workspace.School Reconstruction.Ground Floor.Structure.East hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Upholstered bench.Plinth",
+      "position": "-132, -105.02629852294922, 215",
+      "existingPart": "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Upholstered bench.Plinth",
+      "position": "-89, -105.02629852294922, 215",
+      "existingPart": "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Upholstered bench.Plinth",
+      "position": "-132, -105.02629852294922, 246",
+      "existingPart": "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Planter.Ceramic pot",
+      "position": "-141, -104.79829406738281, 218",
+      "existingPart": "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Planter.Ceramic pot",
+      "position": "-84, -104.7802963256836, 245",
+      "existingPart": "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Second Floor.Hall and wayfinding.Waste bin.Body",
+      "position": "-140, -104.62629699707031, 245",
+      "existingPart": "Workspace.School Reconstruction.Second Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Upholstered bench.Plinth",
+      "position": "-132, -85.6260986328125, 215",
+      "existingPart": "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Upholstered bench.Plinth",
+      "position": "-89, -85.6260986328125, 215",
+      "existingPart": "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Upholstered bench.Plinth",
+      "position": "-132, -85.6260986328125, 246",
+      "existingPart": "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Planter.Ceramic pot",
+      "position": "-141, -85.3980941772461, 218",
+      "existingPart": "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Planter.Ceramic pot",
+      "position": "-84, -85.38009643554688, 245",
+      "existingPart": "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+    },
+    {
+      "part": "Workspace.School Reconstruction.Research Complex V2.Third Floor.Hall and wayfinding.Waste bin.Body",
+      "position": "-140, -85.2260971069336, 245",
+      "existingPart": "Workspace.School Reconstruction.Third Floor.Structure.Cross hall flooring"
+    }
+  ]
+}

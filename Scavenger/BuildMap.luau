@@ -27,8 +27,7 @@ for _,def in ipairs(C.Containers) do
 		part(model,"CrossVertical",Vector3.new(0.3,1.2,0.1),cf*CFrame.new(0,0,-1.59),Color3.fromRGB(57,139,103))
 		part(model,"CrossHorizontal",Vector3.new(1.2,0.3,0.1),cf*CFrame.new(0,0,-1.6),Color3.fromRGB(57,139,103))
 	end
-	label(base,medical and "MEDICAL SUPPLIES" or "SCAVENGED VALUABLES",medical and Color3.fromRGB(142,233,179) or Color3.fromRGB(255,208,128))
-	local prompt=Instance.new("ProximityPrompt");prompt.Name="Search";prompt.ActionText="Search";prompt.ObjectText=def.Area;prompt.HoldDuration=C.SearchSeconds;prompt.MaxActivationDistance=C.InteractDistance;prompt.RequiresLineOfSight=false;prompt.Enabled=false;prompt.Parent=base
+	local prompt=Instance.new("ProximityPrompt");prompt.Name="Search";prompt.ActionText="Search";prompt.ObjectText=def.Area;prompt.MaxActivationDistance=C.InteractDistance;prompt.RequiresLineOfSight=false;prompt.Enabled=false;prompt.Parent=base
 end
 for _,def in ipairs(Locations.Extractions) do
 	local m=Instance.new("Model");m.Name=def.Id;m.Parent=exits

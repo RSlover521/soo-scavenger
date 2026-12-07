@@ -5,7 +5,7 @@
 ## Your first run
 
 1. **Prepare in the lobby.** You start with a free Deagle. Open **Deployment**, select **Join next round**, and confirm. Up to four scavengers deploy for a ten-minute round. While queued, you may spectate until a slot opens in a future round.
-2. **Search a chest.** Approach a loot container and hold **E** (or use the touch prompt / gamepad **X**). Select **Take** for each item you want; searching alone doesn't collect anything. Chests are shared, so another player may get there first.
+2. **Search a chest.** Approach a loot chest and press **E** (or use the touch prompt / gamepad **X**). Select **Take** for each item you want; searching alone doesn't collect anything. Chests are shared, so another player may get there first.
 3. **Manage your backpack.** Press **V** to view your 24 slots, item values, and medical supplies. Bandages and first aid kits can heal you. The school offers more valuable loot and greater danger; combat is optional.
 4. **Find your exit.** Press **M** to open the map and follow your assigned **green extraction marker**. Your destination is private, so use your own marker.
 5. **Finish extraction before 00:00.** Extraction is mandatory. At your assigned exit, use **Begin extraction** and stay in range until the countdown finishes, within the 10-minute round deadline. Scavenged loot is automatically converted into Cash; the results show your actual earnings. Purchased supplies remain in your backpack.
@@ -21,7 +21,7 @@ You have **10 minutes to complete extraction**. At 00:00, lethal toxic gas overt
 
 | Action | Keyboard |
 | --- | --- |
-| Search a container | Hold **E** |
+| Search a chest | **E** |
 | Backpack | **V** |
 | Map | **M** |
 | Supply marketplace | **N** |
