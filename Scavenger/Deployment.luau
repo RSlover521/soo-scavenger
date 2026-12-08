@@ -29,7 +29,7 @@ end
 function D.Exits(spawn,exits,opposites,minDistance)
 	local result={}
 	for _,exit in ipairs(exits) do
-		if exit.Enabled~=false and not exit.Interior and
+		if exit.Enabled~=false and not exit.Interior and not exit.Guaranteed and
 			(spawn.Interior and (exit.Position-spawn.Position).Magnitude>=minDistance or
 			(not spawn.Interior and opposites[spawn.Region]~=nil and exit.Region==opposites[spawn.Region])) then
 			table.insert(result,exit)

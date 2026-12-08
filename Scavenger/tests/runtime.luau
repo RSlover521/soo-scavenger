@@ -71,7 +71,7 @@ end
 local function object(class,name,parent)
 	local o=setmetatable({props={ClassName=class,Name=name or class},children={},attrs={},signals={}},mt)
 	o.ChildAdded=signal();o.DescendantAdded=signal();o.CharacterAdded=signal();o.CharacterRemoving=signal();o.Destroying=signal()
-	o.Event=signal();o.OnServerEvent=signal();o.Triggered=signal();o.PromptButtonHoldBegan=signal()
+	o.Event=signal();o.OnServerEvent=signal();o.Triggered=signal();o.PromptButtonHoldBegan=signal();o.PromptButtonHoldEnded=signal()
 	o.HealthChanged=signal();o.Died=signal()
 	if class=='Humanoid' then o.MaxHealth=100;o.Health=100 end
 	if class=='Part' or class=='SpawnLocation' then o.CFrame=cf() end
@@ -183,8 +183,8 @@ for _,d in ipairs(C.Containers) do
 	object('Part','Lid',model);object('ProximityPrompt','Search',base)
 	object('BillboardGui','Label',base);object('TextLabel','TextLabel',base.Label)
 end
-for i,d in ipairs(Locations.Extractions) do
-	local z=object('Model','Exit'..i,map.Extractions)
+for _,d in ipairs(Locations.Extractions) do
+	local z=object('Model',d.LegacyName or d.Id,map.Extractions)
 	object('Part','Pad',z).CFrame=cf(d.Position)
 	object('Part','Beacon',z).CFrame=cf(d.Position+vector(0,3,0));object('ProximityPrompt','Extract',z.Beacon)
 end
@@ -228,7 +228,8 @@ local function setBag(s,bag) s.Unsecured=bag;s.BackpackItems=L.Instances(bag) en
 local function snapshot(pl) return net.Update.Updates[pl] end
 p.Character:PivotTo(cf(chest.Base.Position));q.Character:PivotTo(cf(chest.Base.Position))
 check('opening chest displays loot without awarding any items',S.Loot(p,chest) and L.Count(state.Unsecured)==0 and #snapshot(p).Container.Items==2)
-check('supplied chest shows its category and keeps a gold light after opening',snapshot(p).Container.Title=='Scavenged Valuables' and chest.Base.LootGlow:IsA('PointLight') and chest.Base.LootGlow.Enabled)
+check('perimeter chest shows the low value label in the loot window',snapshot(p).Container.Title=='low value loot')
+check('supplied chest keeps a gold light after opening',chest.Base.LootGlow:IsA('PointLight') and chest.Base.LootGlow.Enabled)
 local first=snapshot(p).Container.Items[1];local second=snapshot(p).Container.Items[2];local containerId=snapshot(p).Container.Id
 check('duplicate definitions have unique instance IDs and authoritative display values',first.Id==second.Id and first.InstanceId~=second.InstanceId and first.Name==C.Items[first.Id].Name and first.Value==C.Items[first.Id].Value)
 check('another player can inspect the same shared chest',S.Loot(q,chest) and #snapshot(q).Container.Items==2)
@@ -406,12 +407,43 @@ check('safe-area reset preserves normal loadout too',a.Backpack:FindFirstChild('
 advance(C.IntermissionSeconds)
 local sa=S.States[a]
 local requestChest=map.Containers.C03
+check('treasure prompts show each loot tier after service initialization',requestChest.Base.Search.ObjectText=='low value loot' and map.Containers.C07.Base.Search.ObjectText=='medium value loot' and map.Containers.C11.Base.Search.ObjectText=='high value loot')
+for _,container in ipairs(map.Containers:GetChildren()) do
+	assert(container.Base.Search.HoldDuration==4,container.Name)
+end
+local search=requestChest.Base.Search
 a.Character:PivotTo(cf(map.Containers.C10.Base.Position))
-requestChest.Base.Search.Triggered:Fire(a)
-check('chest prompt rejects a distant player on a single press',sa.OpenContainer==nil)
+search.PromptButtonHoldBegan:Fire(a)
+advance(4)
+search.Triggered:Fire(a)
+check('chest search rejects a hold started out of range',sa.OpenContainer==nil)
 a.Character:PivotTo(cf(requestChest.Base.Position))
-requestChest.Base.Search.Triggered:Fire(a)
-check('real search handler opens selection on a single press without collecting',requestChest.Base.Search.HoldDuration==0 and snapshot(a).OpenLoot and #snapshot(a).Container.Items==2 and L.Count(sa.Unsecured)==0)
+search.PromptButtonHoldBegan:Fire(a)
+advance(1)
+search.PromptButtonHoldEnded:Fire(a)
+advance(3)
+search.Triggered:Fire(a)
+check('releasing a chest hold early cancels the search',sa.OpenContainer==nil)
+search.PromptButtonHoldBegan:Fire(a)
+advance(4)
+search.PromptButtonHoldEnded:Fire(a)
+check('releasing a completed chest hold alone does not open loot',sa.OpenContainer==nil)
+advance(.05)
+search.Triggered:Fire(a)
+check('chest opens when native completion arrives just after release',snapshot(a).OpenLoot and sa.OpenContainer==requestChest)
+S.CloseLoot(a)
+search.PromptButtonHoldBegan:Fire(a)
+advance(4)
+search.PromptButtonHoldEnded:Fire(a)
+advance(.3)
+search.Triggered:Fire(a)
+check('late completion cannot reuse an expired chest hold',sa.OpenContainer==nil)
+search.PromptButtonHoldBegan:Fire(a)
+advance(3.95)
+search.Triggered:Fire(a)
+check('chest stays closed before four seconds',sa.OpenContainer==nil)
+advance(0.05)
+check('four-second chest search opens selection without collecting',snapshot(a).OpenLoot and #snapshot(a).Container.Items==2 and L.Count(sa.Unsecured)==0)
 local requestLoot=snapshot(a).Container
 net.Action.OnServerEvent:Fire(a,'Take',requestLoot.Id,requestLoot.Items[1].InstanceId,'take:one',{Value=999999,Count=999})
 check('take remote ignores forged values and uses server definition',L.Count(sa.Unsecured)==1 and L.Value(sa.Unsecured)==C.Items[requestLoot.Items[1].Id].Value)

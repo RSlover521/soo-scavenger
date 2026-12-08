@@ -1,29 +1,36 @@
--- Local presentation only. The server validates the personal destination and channel.
+-- Local presentation only. The server validates the destination and channel.
 local P={}
 function P.Start()
 	local RS=game:GetService("ReplicatedStorage")
 	local player=game:GetService("Players").LocalPlayer
 	local package=RS:WaitForChild("Scavenger")
-	local model,proxy,current,currentPosition,snapshot;local connections={};local controller={}
-	local function clear()
-		if model then model:Destroy();model=nil end
-		if proxy then proxy:Destroy();proxy=nil end
-		current=nil;currentPosition=nil
+	local snapshot;local markers={};local connections={};local controller={}
+	local function remove(name)
+		local marker=markers[name]
+		if not marker then return end
+		marker.Model:Destroy()
+		if marker.Proxy then marker.Proxy:Destroy() end
+		markers[name]=nil
 	end
-	local function refresh()
-		local d=snapshot;local exit=d and d.Extraction
-		if not d or d.Phase~="Active" or d.Status~="Active" or not exit or exit.Round~=d.Round or player:GetAttribute("SOOSpectating") or player:GetAttribute("ScavengerStatus")~="Active" then clear();return end
-		local key=tostring(d.Round)..":"..exit.Id
+	local function clear()
+		remove("PersonalExtraction")
+		remove("GuaranteedExtraction")
+	end
+	local function render(name,exit,caption)
+		if not exit or exit.Round~=snapshot.Round then remove(name);return end
 		local registry=package:FindFirstChild("MapMarkers")
-		if current==key and currentPosition==exit.Position and model and (not registry or (proxy and proxy.Parent==registry)) then return end
-		clear();current=key;currentPosition=exit.Position
+		local marker=markers[name]
+		if marker and marker.Id==exit.Id and marker.Round==exit.Round and marker.Position==exit.Position
+			and (not registry or (marker.Proxy and marker.Proxy.Parent==registry)) then return end
+		remove(name)
+		local proxy
 		if registry then
-			proxy=Instance.new("Folder");proxy.Name="PersonalExtraction"
+			proxy=Instance.new("Folder");proxy.Name=name
 			proxy:SetAttribute("Id",exit.Id);proxy:SetAttribute("Kind","Extraction");proxy:SetAttribute("Personal",true)
 			proxy:SetAttribute("Position",exit.Position);proxy:SetAttribute("Label",exit.Name)
 			proxy:SetAttribute("Visibility","Public");proxy:SetAttribute("Enabled",true);proxy.Parent=registry
 		end
-		model=Instance.new("Model");model.Name="PersonalExtraction" -- Exists on this client only.
+		local model=Instance.new("Model");model.Name=name -- Exists on this client only.
 		local function part(name,size,offset,transparency)
 			local p=Instance.new("Part");p.Name=name;p.Anchored=true;p.CanCollide=false;p.CanTouch=false;p.CanQuery=false
 			p.Size=size;p.CFrame=CFrame.new(exit.Position+offset);p.Color=Color3.fromRGB(124,255,176)
@@ -36,11 +43,18 @@ function P.Start()
 		label.StudsOffset=Vector3.new(0,4,0);label.MaxDistance=220;label.AlwaysOnTop=true;label.Parent=beacon
 		local text=Instance.new("TextLabel");text.Size=UDim2.fromScale(1,1);text.BackgroundTransparency=0.2;text.BackgroundColor3=Color3.fromRGB(20,29,32)
 		text.TextColor3=beacon.Color;text.Font=Enum.Font.GothamBold;text.TextSize=14;text.TextWrapped=true
-		text.Text=exit.Name.."\nYOUR EXTRACTION";text.Parent=label
+		text.Text=exit.Name.."\n"..caption;text.Parent=label
 		local prompt=Instance.new("ProximityPrompt");prompt.Name="Extract";prompt.ActionText="Begin extraction";prompt.ObjectText=exit.Name
 		prompt.HoldDuration=0.5;prompt.MaxActivationDistance=10;prompt.Parent=beacon
-		prompt.Triggered:Connect(function()package.Action:FireServer("Extract")end)
+		prompt.Triggered:Connect(function()package.Action:FireServer("Extract",exit.Id)end)
 		model.Parent=workspace
+		markers[name]={Id=exit.Id,Round=exit.Round,Position=exit.Position,Model=model,Proxy=proxy}
+	end
+	local function refresh()
+		local d=snapshot
+		if not d or d.Phase~="Active" or d.Status~="Active" or player:GetAttribute("SOOSpectating") or player:GetAttribute("ScavengerStatus")~="Active" then clear();return end
+		render("PersonalExtraction",d.Extraction,"YOUR EXTRACTION")
+		render("GuaranteedExtraction",d.GuaranteedExtraction,"AVAILABLE TO ALL")
 	end
 	function controller.Apply(d)
 		if snapshot and d.Round<snapshot.Round then return end

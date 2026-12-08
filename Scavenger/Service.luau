@@ -24,6 +24,7 @@ local rng=Random.new()
 local contents={};local drops={};local holds={};local requestTimes={}
 local nextDrop=0
 local usedSpawns={};local reservations={};local extractionUsage={}
+local guaranteedExit
 local planning=false;local deploying=false;local initialized=false;local closing=false
 local resultsDeadline=0
 for id,entry in pairs(C.Marketplace.Catalog) do
@@ -79,6 +80,9 @@ local function describe(bag)
 	local list={};for id,q in pairs(bag) do table.insert(list,{Id=id,Count=q}) end
 	table.sort(list,function(a,b)return a.Id<b.Id end);return list
 end
+local function exitSnapshot(exit)
+	return exit and {Id=exit.Id,Name=exit.Name,Position=exit.Position,Round=Service.RoundId} or false
+end
 function Service.Send(player,message,openLoot,actionResult)
 	local s=states[player];if not s or not player.Parent then return end
 	for _,parent in pairs({player.Character,player:FindFirstChild("Backpack"),s.Loadout}) do
@@ -90,7 +94,7 @@ function Service.Send(player,message,openLoot,actionResult)
 	end
 	local loot=container and contents[container]
 	local chestTitle=loot and loot.Kind=="Chest" and
-		(container:GetAttribute("LootTable")=="Medical" and "Medical Supplies" or "Scavenged Valuables") or nil
+		C.LootChestTitles[container:GetAttribute("LootTable")] or nil
 	local ownedWeapons, knownWeapons = {}, {}
 	for name in pairs(C.Marketplace.StarterLoaded) do knownWeapons[name] = true end
 	for name in pairs(s.OwnedWeapons) do knownWeapons[name] = true end
@@ -98,6 +102,7 @@ function Service.Send(player,message,openLoot,actionResult)
 	table.sort(ownedWeapons)
 	player:SetAttribute("ScavengerUnsecuredValue",L.InventoryValue(s))
 	player:SetAttribute("ScavengerSecuredValue",L.Value(s.Secured))
+	local inRound=active(player)
 	update:FireClient(player,{Phase=Service.Phase,Round=Service.RoundId,Deadline=Service.Deadline,
 		Status=s.Status,Queued=s.Queued~=false,Unsecured=describe(s.Unsecured),Secured=describe(s.Secured),
 		UnsecuredValue=L.InventoryValue(s),SecuredValue=L.Value(s.Secured),
@@ -111,7 +116,8 @@ function Service.Send(player,message,openLoot,actionResult)
 		Container=loot and {Id=loot.Id,Kind=loot.Kind,Name=container:GetAttribute("Area") or container.Name,Title=chestTitle,Items=L.DescribeInstances(loot.Items)} or false,
 		OpenLoot=openLoot,ActionResult=actionResult,ScavengerCash=s.ScavengerCash,CurrencyName=C.Economy.CurrencyName,
 		SessionOnly=s.SessionOnly,SaveStatus=player:GetAttribute("ScavengerSaveStatus"),Message=message,ExtractUntil=s.ExtractUntil,
-		Extraction=active(player) and s.Extraction and {Id=s.Extraction.Id,Name=s.Extraction.Name,Position=s.Extraction.Position,Round=Service.RoundId} or false})
+		Extraction=inRound and exitSnapshot(s.Extraction),
+		GuaranteedExtraction=inRound and exitSnapshot(guaranteedExit)})
 end
 local function broadcast()
 	RS.Scavenger:SetAttribute("Phase",Service.Phase)
@@ -387,15 +393,47 @@ local function restoreLoadout(player)
 	end
 end
 local function bindSearch(prompt,callback)
+	local timingTolerance=0.1
+	local completionGrace=0.25
 	holds[prompt]={}
 	prompt.PromptButtonHoldBegan:Connect(function(p)
-		if holds[prompt] and active(p) and prompt.Enabled and near(p,prompt.Parent,C.InteractDistance,true) then holds[prompt][p]=os.clock() end
+		local pending=holds[prompt]
+		if not pending then return end
+		pending[p]=nil
+		if active(p) and prompt.Enabled and near(p,prompt.Parent,C.InteractDistance,true) then
+			pending[p]={Began=os.clock(),Round=Service.RoundId}
+		end
+	end)
+	prompt.PromptButtonHoldEnded:Connect(function(p)
+		local pending=holds[prompt]
+		local hold=pending and pending[p]
+		if not hold then return end
+		local ended=os.clock()
+		if ended-hold.Began<prompt.HoldDuration-timingTolerance then
+			pending[p]=nil
+			return
+		end
+		-- A completed hold can release before its Triggered event reaches this handler.
+		hold.Ended=ended
+		task.delay(completionGrace,function()
+			if pending[p]==hold then pending[p]=nil end
+		end)
 	end)
 	prompt.Triggered:Connect(function(p)
-		local began=holds[prompt] and holds[prompt][p]
-		if holds[prompt] then holds[prompt][p]=nil end
-		if not began or os.clock()-began<C.SearchSeconds-0.1 or os.clock()-began>20 then return end
-		callback(p)
+		local pending=holds[prompt]
+		local hold=pending and pending[p]
+		if not hold then return end
+		pending[p]=nil
+		local now=os.clock()
+		if not prompt.Enabled or hold.Round~=Service.RoundId or (hold.Ended and now-hold.Ended>completionGrace) then return end
+		local elapsed=(hold.Ended or now)-hold.Began
+		local remaining=prompt.HoldDuration-elapsed
+		if remaining>timingTolerance or elapsed>20 then return end
+		if remaining<=0 then callback(p);return end
+		-- A completed prompt can reach the server slightly early due to network timing.
+		task.delay(remaining,function()
+			if holds[prompt]==pending and prompt.Enabled and Service.RoundId==hold.Round then callback(p) end
+		end)
 	end)
 end
 local function renderContainer(model,empty)
@@ -586,7 +624,11 @@ local function eliminate(player,reason)
 end
 local function extractionValid(player,zone)
 	local s=states[player];local root=alive(player)
-	if not active(player) or s.Participated~=Service.RoundId or not zone or not s.Extraction or s.Extraction.Zone~=zone or zone.Parent~=map.Extractions or zone:GetAttribute("Disabled")==true then return false end
+	if not active(player) or s.Participated~=Service.RoundId or not zone then return false end
+	local assigned=s.Extraction and s.Extraction.Zone
+	local shared=guaranteedExit and guaranteedExit.Zone
+	if zone~=assigned and zone~=shared then return false end
+	if zone.Parent~=map.Extractions or zone:GetAttribute("Disabled")==true then return false end
 	local pad=zone:FindFirstChild("Pad");local beacon=zone:FindFirstChild("Beacon")
 	if not root or not pad or not beacon or not near(player,beacon,11,true) then return false end
 	local offset=pad.CFrame:PointToObjectSpace(root.Position)
@@ -794,13 +836,18 @@ function Service.StartRound()
 		if not exit then reservations={};return false end
 		usage[exit.Id]=(usage[exit.Id] or 0)+1;reservations[queue[i]]={Spawn=spawn,Extraction=exit}
 	end
+	guaranteedExit=nil
+	for _,exit in ipairs(exits) do
+		if exit.Guaranteed then guaranteedExit=exit;break end
+	end
 	Service.RoundId+=1;Service.Phase="Active";Service.Deadline=workspace:GetServerTimeNow()+C.RoundSeconds
 	usedSpawns={};deploying=true
 	clearDrops()
 	contents={}
 	for _,s in pairs(states) do s.OpenContainer=nil;s.BossRewardClaims={} end
 	for _,model in ipairs(map.Containers:GetChildren()) do
-		contents[model]={Id=Service.RoundId..":"..model.Name,Round=Service.RoundId,Kind="Chest",Items=L.Instances(L.Roll(model:GetAttribute("LootTable"),rng)),Opened=false}
+		local containerId=model:GetAttribute("ContainerId") or model.Name
+		contents[model]={Id=Service.RoundId..":"..containerId,Round=Service.RoundId,Kind="Chest",Items=L.Instances(L.Roll(model:GetAttribute("LootTable"),rng)),Opened=false}
 		renderContainer(model,false)
 	end
 	SSS.Shop.RoundPhase:Fire("start")
@@ -900,10 +947,10 @@ function Service.Init()
 		local sign=m.Base:FindFirstChild("Label")
 		if sign and sign:IsA("BillboardGui") then sign:Destroy() end
 		local prompt=m.Base.Search
-		prompt.HoldDuration=0
-		prompt.Triggered:Connect(function(p)
-			if prompt.Enabled then Service.Loot(p,m) end
-		end)
+		local lootTable=m:GetAttribute("LootTable")
+		if lootTable~="Medical" then prompt.ObjectText=C.LootChestTitles[lootTable] or prompt.ObjectText end
+		prompt.HoldDuration=C.ChestSearchSeconds
+		bindSearch(prompt,function(p)Service.Loot(p,m)end)
 	end
 	for _,z in ipairs(map.Extractions:GetChildren()) do z.Beacon.Extract.Triggered:Connect(function(p)Service.StartExtract(p,z)end) end
 	map.Trader.Trade.Triggered:Connect(function(p)
@@ -962,7 +1009,14 @@ function Service.Init()
 		requestTimes[p]=now
 		local ok,message
 		if action=="Sync" then Service.Send(p);return
-		elseif action=="Extract" then local assigned=states[p].Extraction;Service.StartExtract(p,assigned and assigned.Zone);return
+		elseif action=="Extract" then
+			local assigned=states[p].Extraction
+			if guaranteedExit and id==guaranteedExit.Id then
+				Service.StartExtract(p,guaranteedExit.Zone)
+			elseif assigned and (id==nil or id==assigned.Id) then
+				Service.StartExtract(p,assigned.Zone)
+			end
+			return
 		elseif action=="Sell" then ok,message=Service.Sell(p)
 		elseif action=="Heal" then ok,message=Service.Heal(p,id)
 		elseif action=="Take" then ok,message=Service.TakeItem(p,id,itemId)

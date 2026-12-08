@@ -14,7 +14,10 @@ local function label(p,text,color,distance)
 end
 -- Spawn transforms are server-only metadata; leave no pads, labels or markers.
 for _,def in ipairs(C.Containers) do
-	local model=Instance.new("Model");model.Name=def.Id;model:SetAttribute("Area",def.Area);model:SetAttribute("LootTable",def.Table);model:SetAttribute("ContainerType",def.Table=="Medical" and "Medical" or "Treasure");model:SetAttribute("Looted",false);model.Parent=boxes
+	local model=Instance.new("Model")
+	model.Name=string.format("%s (%s)",C.LootChestTitles[def.Table] or def.Table,def.Id)
+	model:SetAttribute("ContainerId",def.Id)
+	model:SetAttribute("Area",def.Area);model:SetAttribute("LootTable",def.Table);model:SetAttribute("ContainerType",def.Table=="Medical" and "Medical" or "Treasure");model:SetAttribute("Looted",false);model.Parent=boxes
 	local cf=CFrame.new(def.Position+Vector3.new(0,1.25,0));local medical=def.Table=="Medical";local col=medical and Color3.fromRGB(196,207,194) or Color3.fromRGB(113,78,46)
 	local base=part(model,"Base",Vector3.new(4.5,0.25,3),cf,Color3.fromRGB(38,41,38));base.Transparency=1;base.CanCollide=false;model.PrimaryPart=base
 	part(model,"Bottom",Vector3.new(4.5,0.3,3),cf*CFrame.new(0,-1.1,0),col)
@@ -27,7 +30,8 @@ for _,def in ipairs(C.Containers) do
 		part(model,"CrossVertical",Vector3.new(0.3,1.2,0.1),cf*CFrame.new(0,0,-1.59),Color3.fromRGB(57,139,103))
 		part(model,"CrossHorizontal",Vector3.new(1.2,0.3,0.1),cf*CFrame.new(0,0,-1.6),Color3.fromRGB(57,139,103))
 	end
-	local prompt=Instance.new("ProximityPrompt");prompt.Name="Search";prompt.ActionText="Search";prompt.ObjectText=def.Area;prompt.MaxActivationDistance=C.InteractDistance;prompt.RequiresLineOfSight=false;prompt.Enabled=false;prompt.Parent=base
+	local prompt=Instance.new("ProximityPrompt");prompt.Name="Search";prompt.ActionText="Search";prompt.ObjectText=not medical and C.LootChestTitles[def.Table] or def.Area;prompt.MaxActivationDistance=C.InteractDistance;prompt.RequiresLineOfSight=false;prompt.Enabled=false;prompt.Parent=base
+	prompt.HoldDuration=C.ChestSearchSeconds
 end
 for _,def in ipairs(Locations.Extractions) do
 	local m=Instance.new("Model");m.Name=def.Id;m.Parent=exits

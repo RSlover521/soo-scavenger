@@ -54,8 +54,12 @@ function W.Spawn(def,map,settings,containers)
 	probe:Destroy()
 	if not ok or blocked then return nil end
 	if spawn.Interior then
+		local modelsById={}
+		for _,model in ipairs(map.Containers:GetChildren()) do
+			modelsById[model:GetAttribute("ContainerId") or model.Name]=model
+		end
 		for _,container in ipairs(containers) do
-			local model=map.Containers:FindFirstChild(container.Id);local base=model and model:FindFirstChild("Base")
+			local model=modelsById[container.Id];local base=model and model:FindFirstChild("Base")
 			if ((base and base.Position or container.Position)-spawn.Position).Magnitude<settings.InteriorLootMinDistance then return nil end
 		end
 		if not def.EscapePosition then return nil end

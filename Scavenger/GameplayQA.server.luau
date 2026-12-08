@@ -20,15 +20,19 @@ end
 local function go(pos)
 	p.Character:PivotTo(CFrame.new(pos));p.Character.HumanoidRootPart.AssemblyLinearVelocity=Vector3.zero
 end
+local containersById={}
+for _,model in ipairs(workspace.ScavengerMap.Containers:GetChildren()) do
+	containersById[model:GetAttribute("ContainerId") or model.Name]=model
+end
 local oldResults,oldIntermission=C.ResultsSeconds,C.IntermissionSeconds
 C.ResultsSeconds=600;C.IntermissionSeconds=600
 local ok,err=xpcall(function()
 	check("Player deployed into existing map",s.Status=="Active" and p.Character:GetPivot().Position.Y<0)
-	local chest=workspace.ScavengerMap.Containers.C03
+	local chest=containersById.C03
 	local before=L.Count(s.Unsecured)
 	check("Manual selection collected all C03 loot",before>0 and chest:GetAttribute("Looted"))
 	check("Reopening empty chest cannot duplicate items",S.Loot(p,chest) and L.Count(s.Unsecured)==before)
-	check("Distant container request rejected",not S.Loot(p,workspace.ScavengerMap.Containers.C10))
+	check("Distant container request rejected",not S.Loot(p,containersById.C10))
 	check("Unsecured loot cannot be sold",not S.Sell(p) and s.ScavengerCash==originalCash)
 	check("Unknown medical item rejected",not S.Heal(p,"invented_item"))
 	local tools={};for _,parent in ipairs({p.Backpack,p.Character}) do for _,v in ipairs(parent:GetChildren()) do if v:IsA("Tool") then tools[v.Name]=true end end end
@@ -44,7 +48,7 @@ local ok,err=xpcall(function()
 	-- with multiple clients using TESTING.md. Resume through the normal lifecycle.
 	check("Next round deploys normally after final death",S.StartRound() and s.Status=="Active")
 	s.Unsecured={copper=1};s.BackpackItems=L.Instances(s.Unsecured)
-	local high=workspace.ScavengerMap.Containers.C11
+	local high=containersById.C11
 	go(high.Base.Position+Vector3.new(0,2,5))
 	check("Upper hall high-value chest opens for selection",S.Loot(p,high))
 	local zone=assert(S.States[p].Extraction,"Fixture needs a deployed player").Zone
@@ -67,7 +71,7 @@ local ok,err=xpcall(function()
 	S.EndRound();S.StartRound()
 	task.wait(0.6) -- RoundPhase listeners are asynchronous in Roblox.
 	check("Delayed round-start callbacks preserve Scavenger Cash",s.ScavengerCash==originalCash+expected)
-	local c=workspace.ScavengerMap.Containers.C07;go(c.Base.Position+Vector3.new(0,2,-5))
+	local c=containersById.C07;go(c.Base.Position+Vector3.new(0,2,-5))
 	check("Containers reset for manual selection next round",S.Loot(p,c) and not c:GetAttribute("Looted") and L.Count(s.Unsecured)==0)
 	-- Isolated timer fixture; actual selection is exercised before running this harness.
 	s.Unsecured={copper=1};s.BackpackItems=L.Instances(s.Unsecured)

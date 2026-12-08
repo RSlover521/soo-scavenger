@@ -23,7 +23,7 @@ local C = {
 		StarterLoaded={Deagle=7}, -- One-time profile migration; respawns never refill weapons.
 	},
 	DiscardDroppedItems = true, -- false disables manual drops until world drops are implemented.
-	InteractDistance = 10, SearchSeconds = 1.2, ExtractSeconds = 6,
+	InteractDistance = 10, ChestSearchSeconds = 4, SearchSeconds = 1.2, ExtractSeconds = 6,
 	DataStoreName = "SOO_Scavenger_v1", LeaseSeconds = 180,
 	Economy = {
 		CurrencyName = "Scavenger Cash", StartingCash = 0,
@@ -87,6 +87,12 @@ local C = {
 			Description="Practical cloth for impractical situations. A small vote of confidence in your next decision."},
 		medkit = {Name="First Aid Kit", Value=1800, Kind="Medical", Heal=65, Image="rbxassetid://140431589739741",
 			Description="Someone packed for an emergency. Thoughtful of them to leave it for yours."},
+	},
+	LootChestTitles = {
+		Perimeter = "low value loot",
+		School = "medium value loot",
+		HighValue = "high value loot",
+		Medical = "Medical Supplies",
 	},
 	LootTables = {
 		Commander = {Rolls=3, Entries={{"chain",40},{"trophy",40},{"gem",20}}},

@@ -192,6 +192,7 @@ connect(UIS.LastInputTypeChanged,function(kind)if open and kind.Name:find("Gamep
 connect(gui:GetPropertyChangedSignal("AbsoluteSize"),layout)
 connect(dock:GetPropertyChangedSignal("AbsoluteSize"),layout)
 connect(pg:GetAttributeChangedSignal("ScavengerMapRequested"),function()setOpen(true)end)
+connect(pg:GetAttributeChangedSignal("ScavengerLobbyReturnRound"),function()setOpen(false)end)
 connect(gui:GetPropertyChangedSignal("Enabled"),function()if not gui.Enabled then setOpen(false)end end)
 connect(player:GetAttributeChangedSignal("SOOSpectating"),function()if blocked() then setOpen(false) end end)
 connect(pg:GetAttributeChangedSignal("ScavengerInventoryOpen"),function()if blocked() then setOpen(false) end end)

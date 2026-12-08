@@ -334,12 +334,17 @@ end
 net.Update.OnClientEvent:Connect(function(d)
 	extraction.Apply(d)
 	local previous=data
+	if previous and previous.Phase=="Results" and d.Phase=="Intermission" and previous.Round==d.Round
+		and (d.Status=="Eliminated" or d.Status=="Extracted") then
+		setVisible(false)
+		pg:SetAttribute("ScavengerLobbyReturnRound",d.Round)
+	end
 	if data and (data.Round~=d.Round or data.Phase~=d.Phase or data.Status~=d.Status) then
 		if pending then pending=nil;feedbackUntil=0 end
 		if not d.Message then
 			local transition=d.Status=="Eliminated" and "Eliminated. Unsecured loot dropped; your loadout is safe." or
 				(d.Status=="Extracted" and "Extraction complete. Carried loot secured." or
-				(d.Phase=="Results" and "Round ended. Next round soon."))
+				(d.Phase=="Results" and "Round ended."))
 			if transition then tell(transition,d.Status=="Eliminated" and red or green);showNotice(transition,feedbackColor,7) end
 		end
 	end
@@ -355,6 +360,7 @@ net.Update.OnClientEvent:Connect(function(d)
 		local message
 		if d.Extraction and (previous.Round~=d.Round or not previous.Extraction or previous.Extraction.Id~=d.Extraction.Id) then
 			message="Extraction assigned · "..d.Extraction.Name
+			if d.GuaranteedExtraction then message..=" · "..d.GuaranteedExtraction.Name.." also available" end
 		elseif d.Count>=near and previous.Count<near then
 			message=string.format("Backpack %d/%d slots",d.Count,maximum)
 		elseif previous.Round==d.Round and previous.Status=="Active" and lootChange~=0 then

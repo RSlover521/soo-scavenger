@@ -550,6 +550,7 @@ end
 
 if SCAVENGER then
 	player.PlayerGui:GetAttributeChangedSignal("ScavengerGearRequested"):Connect(function()setShopVisible(true)end)
+	player.PlayerGui:GetAttributeChangedSignal("ScavengerLobbyReturnRound"):Connect(function()setShopVisible(false)end)
 end
 player:GetAttributeChangedSignal("SOOSpectating"):Connect(function()
 	if player:GetAttribute("SOOSpectating") and shopFrame.Visible then setShopVisible(false) end

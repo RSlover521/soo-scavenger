@@ -264,6 +264,7 @@ function M.Start()
 		elseif input.KeyCode==Enum.KeyCode.Escape and window.Visible then setVisible(false) end
 	end)
 	pg:GetAttributeChangedSignal("ScavengerMarketRequested"):Connect(function()switchView(false,"Buy");setVisible(true)end)
+	pg:GetAttributeChangedSignal("ScavengerLobbyReturnRound"):Connect(function()setVisible(false)end)
 	pg:GetAttributeChangedSignal("ScavengerEquipmentRequested"):Connect(function()switchView(true);setVisible(true)end)
 	pg:GetAttributeChangedSignal("ScavengerMapOpen"):Connect(function()if pg:GetAttribute("ScavengerMapOpen") then setVisible(false) end end)
 	player:GetAttributeChangedSignal("SOOSpectating"):Connect(function()if player:GetAttribute("SOOSpectating") then setVisible(false) end end)

@@ -31,7 +31,9 @@ function World.start(gui)
 	local function belongs(object)
 		local map = workspace:FindFirstChild("ScavengerMap")
 		local extraction = workspace:FindFirstChild("PersonalExtraction")
+		local guaranteed = workspace:FindFirstChild("GuaranteedExtraction")
 		return (map and object:IsDescendantOf(map)) or (extraction and object:IsDescendantOf(extraction))
+			or (guaranteed and object:IsDescendantOf(guaranteed))
 	end
 
 	local function prepare(object)

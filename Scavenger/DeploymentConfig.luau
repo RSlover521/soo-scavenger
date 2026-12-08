@@ -14,5 +14,6 @@ return {
 	Extractions = {
 		{Id="court-exit",LegacyName="Exit1",Name="COURT EXIT",Region="West",Interior=false,Enabled=true,Position=Vector3.new(-430,-130.6681,260)},
 		{Id="east-exit",LegacyName="Exit2",Name="EAST EXIT",Region="East",Interior=false,Enabled=true,Position=Vector3.new(330,-129.3115,265)},
+		{Id="roof-exit",Name="ROOF EXIT",Guaranteed=true,Enabled=true,Position=Vector3.new(-230,-68.7411,237)},
 	},
 }

@@ -89,9 +89,9 @@ function M.Start(options)
 	resultsClose.Modal=true
 	local function inputHint()
 		local last=UIS:GetLastInputType()
-		if tostring(last):find("Gamepad") then return "Approach a chest and press X to search.","Open Map with Y or from the field menu." end
-		if tostring(last):find("Touch") then return "Approach a chest and tap its on-screen search prompt.","Open Map from Menu." end
-		return "Approach a chest and press E when its search prompt appears.","Press M or select Map to find your destination."
+		if tostring(last):find("Gamepad") then return "Approach a chest and hold X to search.","Open Map with Y or from the field menu." end
+		if tostring(last):find("Touch") then return "Approach a chest and hold its on-screen search prompt.","Open Map from Menu." end
+		return "Approach a chest and hold E to search.","Press M or select Map to find your destination."
 	end
 	local function blocked()
 		return not gui.Enabled or pg:GetAttribute("ScavengerWeaponShopOpen") or pg:GetAttribute("ScavengerInventoryOpen") or pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerMarketOpen") or pg:GetAttribute("ScavengerMissionsOpen") or pg:GetAttribute("ScavengerBoardOpen")
@@ -217,10 +217,11 @@ function M.Start(options)
 			objectiveStates[entry.Id]=entry.Completed==true
 		end
 		if d.Phase=="Active" and d.Status=="Active" and (not data or data.Round~=d.Round or data.Status~="Active") then result=nil;dismissed=nil;expanded=false end
-		if d.Results and (d.Phase~="Active" or d.Status~="Active") then result=d.Results end
+		result=d.Phase~="Intermission" and d.Results and d.Results.Round==d.Round and d.Results or nil
 		data=d;renderedKey=nil;refresh()
 	end
 	connect(Run.RenderStepped,refresh)
+	connect(pg:GetAttributeChangedSignal("ScavengerLobbyReturnRound"),function()setReview(false)end)
 	connect(gui:GetPropertyChangedSignal("AbsoluteSize"),resize)
 	connect(UIS.InputBegan,function(input,processed)
 		if reviewing and (input.KeyCode==Enum.KeyCode.Escape or input.KeyCode==Enum.KeyCode.ButtonB) then setReview(false);return end

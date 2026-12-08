@@ -121,9 +121,10 @@ do
 			if s.Status=='Active' then
 				activePlayer=p;local key=s.LastPosition.X..':'..s.LastPosition.Z;assert(not unique[key]);unique[key]=true
 				assert(d.Extraction.Id==s.Extraction.Id and d.Extraction.Zone==nil and d.Extraction.Round==S.RoundId)
-			else assert(d.Extraction==false and s.Extraction==nil and s.Participated==-1) end
+				assert(d.GuaranteedExtraction.Id=='roof-exit' and d.GuaranteedExtraction.Zone==nil and d.GuaranteedExtraction.Round==S.RoundId)
+			else assert(d.Extraction==false and d.GuaranteedExtraction==false and s.Extraction==nil and s.Participated==-1) end
 		end
-		check('round '..count..' sends only own exit and no spawn allocations or participant count',activePlayer~=nil)
+		check('round '..count..' offers the roof and each participant’s own exit without exposing spawn data',activePlayer~=nil)
 		check('one surviving participant never ends the round early '..count,S.Phase=='Active')
 		if count==1 then
 			local p=activePlayer;local st=S.States[p];local assigned=st.Extraction.Zone
@@ -138,7 +139,15 @@ do
 			st.Participated=participated
 			p.Character:PivotTo(cf(assigned.Pad.Position));st.Unsecured={watch=1};st.BackpackItems=L.Instances(st.Unsecured)
 			net.Action.OnServerEvent:Fire(p,'Extract',other,{Position=other.Pad.Position})
-			check('client cannot choose a destination through the extraction remote',st.ExtractZone==assigned)
+			check('remote rejects a destination outside the player’s allowed exits',st.ExtractZone==nil)
+			advance(0.3)
+			net.Action.OnServerEvent:Fire(p,'Extract','roof-exit')
+			check('roof request still needs proximity to the roof pad',st.ExtractZone==nil)
+			advance(0.3)
+			local roof=map.Extractions:FindFirstChild('roof-exit')
+			p.Character:PivotTo(cf(roof.Pad.Position))
+			net.Action.OnServerEvent:Fire(p,'Extract','roof-exit')
+			check('roof prompt begins the normal server countdown',st.ExtractZone==roof)
 			advance(C.ExtractSeconds+0.2)
 			check('solo round extracts and pays once without opponents',S.Phase=='Results' and st.Status=='Extracted' and st.ScavengerCash==1600)
 			check('round completion clears all private assignment channel and marker state',st.Extraction==nil and st.ExtractToken==nil and st.ExtractZone==nil and snapshot(p).Extraction==false)
@@ -239,10 +248,16 @@ do
 	local oldFireServer=methods.FireServer
 	function methods:FireServer(...)self.PrivacyRequest={...}end
 	workspace.PersonalExtraction.Beacon.Extract.Triggered:Fire()
-	check('personal extraction prompt sends no destination or other players data',#net.Action.PrivacyRequest==1 and net.Action.PrivacyRequest[1]=='Extract')
+	check('personal extraction prompt sends only its exit ID',#net.Action.PrivacyRequest==2 and net.Action.PrivacyRequest[1]=='Extract' and net.Action.PrivacyRequest[2]=='a')
+	local both=personal('a',1)
+	both.GuaranteedExtraction={Id='roof-exit',Round=1,Name='ROOF EXIT',Position=vector(-230,-68.7411,237)}
+	presentation.Apply(both)
+	check('roof gets a second map marker without replacing the assigned exit',#registry:GetChildren()==2 and registry.GuaranteedExtraction:GetAttribute('Id')=='roof-exit' and registry.PersonalExtraction:GetAttribute('Id')=='a')
+	workspace.GuaranteedExtraction.Beacon.Extract.Triggered:Fire()
+	check('roof prompt sends the roof ID',net.Action.PrivacyRequest[2]=='roof-exit')
 	methods.FireServer=oldFireServer
 	presentation.Apply(personal('b',2))
-	check('new assignment removes obsolete local extraction marker',#registry:GetChildren()==1 and registry.PersonalExtraction:GetAttribute('Id')=='b')
+	check('new assignment removes obsolete local extraction markers',#registry:GetChildren()==1 and registry.PersonalExtraction:GetAttribute('Id')=='b' and not workspace:FindFirstChild('GuaranteedExtraction'))
 	presentation.Apply(personal('a',1))
 	check('stale prior-round assignment cannot replace current marker',registry.PersonalExtraction:GetAttribute('Id')=='b')
 	presentation.Apply({Phase='Results',Status='Survived',Round=2,Extraction=false})

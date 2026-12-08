@@ -105,6 +105,7 @@ function M.Start(options)
 	end
 	local controller={}
 	function controller.Open() setOpen(true) end
+	connect(pg:GetAttributeChangedSignal("ScavengerLobbyReturnRound"),function()setOpen(false)end)
 	function controller.Apply(d)
 		local completed,changed,claimed=0,0,0
 		for _,entry in ipairs(d.Missions and d.Missions.Entries or {}) do

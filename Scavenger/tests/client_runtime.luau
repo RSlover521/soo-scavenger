@@ -522,6 +522,16 @@ do
 	bag.Close.Activated:Fire()
 	show(uiData());Run.RenderStepped:Fire()
 	check('active snapshot releases staging and shows the live field HUD',not hud.Staging.Visible and hud.Summary.Visible and not uiPlayer.PlayerGui.ScavengerStagingBackdrop.Enabled)
+	for round,status in ipairs({'Eliminated','Extracted'}) do
+		show(uiData({Round=round}));openPack()
+		show(uiData({Round=round,Phase='Results',Deadline=0,Status=status,Queued=true,CanDrop=false}))
+		local intermission=uiData({Round=round,Phase='Intermission',Deadline=now+15,Status=status,Queued=true,CanDrop=false})
+		show(intermission);Run.RenderStepped:Fire()
+		check(status..' player returns to the lobby at intermission',not bag.Visible and hud.Staging.Visible and uiPlayer.PlayerGui:GetAttribute('ScavengerLobbyReturnRound')==round)
+		openPack();show(intermission);Run.RenderStepped:Fire()
+		check(status..' player can open lobby panels after the automatic return',bag.Visible and not hud.Staging.Visible)
+		bag.Close.Activated:Fire()
+	end
 	-- Prompt presentation uses Roblox's hold methods and owns no gameplay requests.
 	local promptService={PromptShown=signal(),PromptHidden=signal()}
 	services.ProximityPromptService=promptService

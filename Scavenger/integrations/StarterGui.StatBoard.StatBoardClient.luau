@@ -500,6 +500,7 @@ if SCAVENGER then
 	end
 	for _,attribute in ipairs(fieldBlockers) do playerGui:GetAttributeChangedSignal(attribute):Connect(refreshField) end
 	playerGui:GetAttributeChangedSignal("ScavengerBoardOpen"):Connect(function() task.defer(refreshField) end)
+	playerGui:GetAttributeChangedSignal("ScavengerLobbyReturnRound"):Connect(hideBoard)
 	for _,attribute in ipairs({"ScavengerStatus","SOOSpectating"}) do
 		player:GetAttributeChangedSignal(attribute):Connect(function()
 			if not inField() then hideBoard() end
