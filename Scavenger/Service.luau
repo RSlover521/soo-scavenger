@@ -89,8 +89,7 @@ function Service.Send(player,message,openLoot,actionResult)
 		s.OpenContainer=nil;container=nil
 	end
 	local loot=container and contents[container]
-	local chestTitle=loot and loot.Kind=="Chest" and
-		(container:GetAttribute("LootTable")=="Medical" and "Medical Supplies" or "Scavenged Valuables") or nil
+	local chestTitle=loot and loot.Kind=="Chest" and "Loot Chest" or nil
 	local ownedWeapons, knownWeapons = {}, {}
 	for name in pairs(C.Marketplace.StarterLoaded) do knownWeapons[name] = true end
 	for name in pairs(s.OwnedWeapons) do knownWeapons[name] = true end

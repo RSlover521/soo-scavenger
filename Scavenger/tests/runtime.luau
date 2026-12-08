@@ -228,7 +228,7 @@ local function setBag(s,bag) s.Unsecured=bag;s.BackpackItems=L.Instances(bag) en
 local function snapshot(pl) return net.Update.Updates[pl] end
 p.Character:PivotTo(cf(chest.Base.Position));q.Character:PivotTo(cf(chest.Base.Position))
 check('opening chest displays loot without awarding any items',S.Loot(p,chest) and L.Count(state.Unsecured)==0 and #snapshot(p).Container.Items==2)
-check('supplied chest shows its category and keeps a gold light after opening',snapshot(p).Container.Title=='Scavenged Valuables' and chest.Base.LootGlow:IsA('PointLight') and chest.Base.LootGlow.Enabled)
+check('supplied chest shows a generic title and keeps a gold light after opening',snapshot(p).Container.Title=='Loot Chest' and chest.Base.LootGlow:IsA('PointLight') and chest.Base.LootGlow.Enabled)
 local first=snapshot(p).Container.Items[1];local second=snapshot(p).Container.Items[2];local containerId=snapshot(p).Container.Id
 check('duplicate definitions have unique instance IDs and authoritative display values',first.Id==second.Id and first.InstanceId~=second.InstanceId and first.Name==C.Items[first.Id].Name and first.Value==C.Items[first.Id].Value)
 check('another player can inspect the same shared chest',S.Loot(q,chest) and #snapshot(q).Container.Items==2)

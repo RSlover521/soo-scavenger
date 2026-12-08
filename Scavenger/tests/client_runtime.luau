@@ -114,10 +114,10 @@ do
 	bag.Close.Activated:Fire()
 	check('closing inventory restores prior mouse and icon state',not bag.Visible and input.MouseBehavior=='LockCenter' and not input.MouseIconEnabled)
 	local carried={{InstanceId='one',Id='copper',Name='Copper Wire',Value=900},{InstanceId='two',Id='watch',Name='Pocket Watch',Value=1600}}
-	local loot={Id='round:chest',Name='Test Chest',Title='Scavenged Valuables',Items={{InstanceId='three',Id='gem',Name='Cut Sapphire',Value=24000}}}
+	local loot={Id='round:chest',Name='Test Chest',Title='Loot Chest',Items={{InstanceId='three',Id='gem',Name='Cut Sapphire',Value=24000}}}
 	local full=uiData({Count=2,UnsecuredValue=3300,CarriedLootValue=2500,Backpack=carried,Container=loot,OpenLoot=true})
 	show(full)
-	check('chest snapshot opens manual loot interface with category and carried total',bag.Visible and bag.Title.Text=='Scavenged Valuables' and bag.Total.Text=='Loot value 2500  ·  Scavenger Cash 50000')
+	check('chest snapshot opens manual loot interface with a generic title and carried total',bag.Visible and bag.Title.Text=='Loot Chest' and bag.Total.Text=='Loot value 2500  ·  Scavenger Cash 50000')
 	check('chest shows item sell value and field readout shows only carried value',scroll.Item.Content.Header.Details.Value.Text=='24000 Cash sell value' and hud.Summary.Readout.CarriedValue.Text=='2500' and not hud.Summary:FindFirstChild('Secured'))
 	local take=actions()[1];local requests=#net.Action.Requests;take.Activated:Fire()
 	check('full backpack disables client Take and sends no request',take.Text=='Full' and not take.Active and #net.Action.Requests==requests)
@@ -152,10 +152,10 @@ do
 	check('player loot partial snapshot retains unselected item and existing feedback',bag.Visible and #actions()==1 and bag.Feedback.Text=='Taken Field Bandage.' and bag.Capacity.Text=='1 / 2 slots')
 	show(uiData({Count=1,Container=false}))
 	check('empty or removed player container safely closes the shared loot interface',not bag.Visible and not uiPlayer.PlayerGui:GetAttribute('ScavengerInventoryOpen'))
-	show(uiData({Container={Id='round:medical',Name='North First Aid',Title='Medical Supplies',Items={playerLoot.Items[1]}},OpenLoot=true}))
-	check('medical chest reuses the same inventory panel with its own category',hud.Inventory==bag and bag.Title.Text=='Medical Supplies' and #actions()==1 and actions()[1].Text=='Take')
+	show(uiData({Container={Id='round:medical',Name='North First Aid',Title='Loot Chest',Items={playerLoot.Items[1]}},OpenLoot=true}))
+	check('medical chest reuses the same inventory panel with the same generic title',hud.Inventory==bag and bag.Title.Text=='Loot Chest' and #actions()==1 and actions()[1].Text=='Take')
 	workspace.CurrentCamera.ViewportSize={X=568,Y=320};hud.AbsoluteSize={X=568,Y=262};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
-	check('compact loot panel shows the category on the tab when the title is hidden',not bag.Title.Visible and bag.ChestTab.Text=='Medical Supplies')
+	check('compact loot panel shows the generic title on the tab when the title is hidden',not bag.Title.Visible and bag.ChestTab.Text=='Loot Chest')
 	workspace.CurrentCamera.ViewportSize={X=1280,Y=720};hud.AbsoluteSize={X=1280,Y=662};hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 	bag.Close.Activated:Fire();local closeRequest=net.Action.Requests[#net.Action.Requests]
 	check('shared container close behavior retains CloseLoot request and mouse restoration',closeRequest[1]=='CloseLoot' and not bag.Visible and input.MouseBehavior=='LockCenter')
