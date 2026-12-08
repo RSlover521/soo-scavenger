@@ -93,8 +93,7 @@ function Service.Send(player,message,openLoot,actionResult)
 		s.OpenContainer=nil;container=nil
 	end
 	local loot=container and contents[container]
-	local chestTitle=loot and loot.Kind=="Chest" and
-		C.LootChestTitles[container:GetAttribute("LootTable")] or nil
+	local chestTitle=loot and loot.Kind=="Chest" and "Loot Chest" or nil
 	local ownedWeapons, knownWeapons = {}, {}
 	for name in pairs(C.Marketplace.StarterLoaded) do knownWeapons[name] = true end
 	for name in pairs(s.OwnedWeapons) do knownWeapons[name] = true end
@@ -947,8 +946,7 @@ function Service.Init()
 		local sign=m.Base:FindFirstChild("Label")
 		if sign and sign:IsA("BillboardGui") then sign:Destroy() end
 		local prompt=m.Base.Search
-		local lootTable=m:GetAttribute("LootTable")
-		if lootTable~="Medical" then prompt.ObjectText=C.LootChestTitles[lootTable] or prompt.ObjectText end
+		prompt.ObjectText=m:GetAttribute("Area") or "Loot Chest"
 		prompt.HoldDuration=C.ChestSearchSeconds
 		bindSearch(prompt,function(p)Service.Loot(p,m)end)
 	end

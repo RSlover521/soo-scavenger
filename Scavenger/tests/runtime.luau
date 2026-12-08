@@ -179,6 +179,7 @@ moduleValues.Profiles={Load=function()return {Secured={},ScavengerCash=0,OwnedWe
 for _,spawn in ipairs(Locations.Spawns) do if spawn.LegacyName then object('SpawnLocation',spawn.LegacyName,map.Spawns).CFrame=cf(spawn.Position) end end
 for _,d in ipairs(C.Containers) do
 	local model=object('Model',d.Id,map.Containers);model:SetAttribute('LootTable',d.Table)
+	model:SetAttribute('Area',d.Area)
 	local base=object('Part','Base',model);base.CFrame=cf(d.Position+vector(0,1.25,0));model.PrimaryPart=base
 	object('Part','Lid',model);object('ProximityPrompt','Search',base)
 	object('BillboardGui','Label',base);object('TextLabel','TextLabel',base.Label)
@@ -228,7 +229,7 @@ local function setBag(s,bag) s.Unsecured=bag;s.BackpackItems=L.Instances(bag) en
 local function snapshot(pl) return net.Update.Updates[pl] end
 p.Character:PivotTo(cf(chest.Base.Position));q.Character:PivotTo(cf(chest.Base.Position))
 check('opening chest displays loot without awarding any items',S.Loot(p,chest) and L.Count(state.Unsecured)==0 and #snapshot(p).Container.Items==2)
-check('perimeter chest shows the low value label in the loot window',snapshot(p).Container.Title=='low value loot')
+check('perimeter chest shows a generic title in the loot window',snapshot(p).Container.Title=='Loot Chest')
 check('supplied chest keeps a gold light after opening',chest.Base.LootGlow:IsA('PointLight') and chest.Base.LootGlow.Enabled)
 local first=snapshot(p).Container.Items[1];local second=snapshot(p).Container.Items[2];local containerId=snapshot(p).Container.Id
 check('duplicate definitions have unique instance IDs and authoritative display values',first.Id==second.Id and first.InstanceId~=second.InstanceId and first.Name==C.Items[first.Id].Name and first.Value==C.Items[first.Id].Value)
@@ -407,10 +408,12 @@ check('safe-area reset preserves normal loadout too',a.Backpack:FindFirstChild('
 advance(C.IntermissionSeconds)
 local sa=S.States[a]
 local requestChest=map.Containers.C03
-check('treasure prompts show each loot tier after service initialization',requestChest.Base.Search.ObjectText=='low value loot' and map.Containers.C07.Base.Search.ObjectText=='medium value loot' and map.Containers.C11.Base.Search.ObjectText=='high value loot')
+local promptsShowLocations=true
 for _,container in ipairs(map.Containers:GetChildren()) do
+	promptsShowLocations=promptsShowLocations and container.Base.Search.ObjectText==container:GetAttribute('Area')
 	assert(container.Base.Search.HoldDuration==4,container.Name)
 end
+check('all chest prompts show locations after service initialization',promptsShowLocations)
 local search=requestChest.Base.Search
 a.Character:PivotTo(cf(map.Containers.C10.Base.Position))
 search.PromptButtonHoldBegan:Fire(a)

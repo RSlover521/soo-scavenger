@@ -30,7 +30,7 @@ for _,def in ipairs(C.Containers) do
 		part(model,"CrossVertical",Vector3.new(0.3,1.2,0.1),cf*CFrame.new(0,0,-1.59),Color3.fromRGB(57,139,103))
 		part(model,"CrossHorizontal",Vector3.new(1.2,0.3,0.1),cf*CFrame.new(0,0,-1.6),Color3.fromRGB(57,139,103))
 	end
-	local prompt=Instance.new("ProximityPrompt");prompt.Name="Search";prompt.ActionText="Search";prompt.ObjectText=not medical and C.LootChestTitles[def.Table] or def.Area;prompt.MaxActivationDistance=C.InteractDistance;prompt.RequiresLineOfSight=false;prompt.Enabled=false;prompt.Parent=base
+	local prompt=Instance.new("ProximityPrompt");prompt.Name="Search";prompt.ActionText="Search";prompt.ObjectText=def.Area;prompt.MaxActivationDistance=C.InteractDistance;prompt.RequiresLineOfSight=false;prompt.Enabled=false;prompt.Parent=base
 	prompt.HoldDuration=C.ChestSearchSeconds
 end
 for _,def in ipairs(Locations.Extractions) do
