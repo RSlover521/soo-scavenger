@@ -129,7 +129,7 @@ object('Folder','TDM',RS);object('RemoteEvent','LeaveRoom',RS.TDM)
 object('Folder','Shop',SSS);object('BindableEvent','RoundPhase',SSS.Shop)
 object('Folder','Blaster',SSS);object('Folder','Events',SSS.Blaster);object('BindableEvent','Eliminated',SSS.Blaster.Events)
 local modules=object('Folder','Scavenger',SSS)
-for _,name in ipairs({'Service','Ledger','Profiles','Deployment','DeploymentConfig','DeploymentWorld','DropWorld','SpectatorBody','Tutorial','Objectives','ObjectiveConfig','Missions','MissionConfig'}) do object('ModuleScript',name,modules) end
+for _,name in ipairs({'Service','Ledger','Profiles','Deployment','DeploymentConfig','DeploymentWorld','DropWorld','SpectatorBody','Tutorial','Objectives','ObjectiveConfig','Missions','MissionConfig','Equipment'}) do object('ModuleScript',name,modules) end
 local Run={IsStudio=function() return true end}
 local services={Players=Players,ReplicatedStorage=RS,ServerScriptService=SSS,ServerStorage=SS,RunService=Run,DataStoreService={}}
 services.PathfindingService={CreatePath=function()
@@ -156,6 +156,8 @@ end
 local C=loadSource('Config.luau');local L
 local moduleValues={Config=C}
 env.require=function(module) return assert(moduleValues[module.Name],module.Name) end
+object('ModuleScript','EquipmentConfig',net);moduleValues.EquipmentConfig=loadSource('EquipmentConfig.luau')
+moduleValues.Equipment=loadSource('Equipment.luau')
 moduleValues.Tutorial=loadSource('Tutorial.luau')
 moduleValues.ObjectiveConfig=loadSource('ObjectiveConfig.luau')
 moduleValues.Objectives=loadSource('Objectives.luau',{script=modules.Objectives})

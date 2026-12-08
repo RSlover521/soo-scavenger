@@ -313,6 +313,7 @@ do
 	-- Execute the shared shop LocalScript in both modes, checking currency labels.
 	-- Exercise the actual marketplace module, including request identity and totals.
 	enums.KeyCode.N='N'
+	object('ModuleScript','EquipmentAssets',net);moduleValues.EquipmentAssets={Icon=function()end}
 	local marketModule=loadSource('MarketplaceUI.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
 	marketModule.Start()
 	local marketGui=uiPlayer.PlayerGui.ScavengerMarketplace;local marketWindow=marketGui.Market
@@ -393,6 +394,26 @@ do
 	for _,view in ipairs({{X=1280,Y=662},{X=320,Y=510},{X=568,Y=262}}) do
 		marketGui.AbsoluteSize=view;marketGui:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 		check('market layout fits safe desktop/phone viewport '..view.X..'x'..view.Y,marketWindow.Size.X.Offset<=view.X-16 and marketWindow.Size.Y.Offset<=view.Y-12 and marketWindow.Size.Y.Offset+marketRows.Size.Y.Offset>=54 and marketWindow.Transact.Size.Y.Offset==44)
+	end
+	local loadout={Owned={pack_starter=true,pack_advanced=true,gear_basic=true},
+		Equipped={Backpack='pack_advanced',Gear='gear_basic'},CanManage=true,
+		BackpackName='Advanced Backpack',GearName='Basic Gear'}
+	marketShow({Equipment=loadout,Capacity=40,Count=27})
+	marketWindow.EquipmentTab.Activated:Fire()
+	local starter=marketRows.Equipment_pack_starter
+	check('equipment tab displays names, tier, ownership, price and comparison',starter.Name=='Equipment_pack_starter'
+		and starter.State.Text:find('Tier 1') and starter.State.Text:find('Owned') and starter.State.Text:find('0 Cash')
+		and starter.Stats.Text=='24 slots (-16)' and marketRows.Equipment_pack_advanced.State.Text:find('Equipped'))
+	starter.Equip.Activated:Fire();local swap=net.Action.Requests[#net.Action.Requests][2]
+	check('touch-sized equipment action sends only server-resolved identity and operation',
+		starter.Equip.Size.Y.Offset==44 and swap.Id=='pack_starter' and swap.Mode=='Equip' and swap.Quantity==1 and swap.Capacity==nil)
+	marketShow({Equipment=loadout,Capacity=40,Count=27,ActionResult={Market={Sequence=swap.Sequence,Ok=false,Message='Free 3 slots before switching.'}}})
+	check('equipment screen shows correlated downgrade rejection',marketWindow.Feedback.Text=='Free 3 slots before switching.')
+	for _,view in ipairs({{X=1280,Y=662},{X=320,Y=510},{X=568,Y=262}}) do
+		marketGui.AbsoluteSize=view;marketGui:GetPropertyChangedSignal('AbsoluteSize'):Fire()
+		check('equipment catalogue scroll and controls fit viewport '..view.X..'x'..view.Y,
+			marketWindow.Size.X.Offset<=view.X-16 and marketWindow.Size.Y.Offset+marketRows.Size.Y.Offset>=54
+			and marketRows.Equipment_pack_explorer.Buy.Size.Y.Offset==44 and not marketWindow.Plus.Visible)
 	end
 	marketWindow.Close.Activated:Fire()
 	check('closing marketplace restores HUD and modal state',not marketWindow.Visible and hud.Enabled and not uiPlayer.PlayerGui:GetAttribute('ScavengerMarketOpen'))

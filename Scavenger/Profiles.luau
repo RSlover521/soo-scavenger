@@ -7,6 +7,8 @@ local C=require(game.ReplicatedStorage.Scavenger.Config)
 local Tutorial=require(script.Parent.Tutorial)
 local Objectives=require(script.Parent.Objectives)
 local Missions=require(script.Parent.Missions)
+local Equipment=require(script.Parent.Equipment)
+local VERSION=4
 local P={}; local store
 if not Run:IsStudio() then store=DSS:GetDataStore(C.DataStoreName) end
 local function clean(data)
@@ -31,7 +33,6 @@ local function clean(data)
 		local def=C.Items[item.Id];local units=item.Units
 		assert(type(units)=="number" and units%1==0 and units>0 and units<=(def.Rounds or 1),"Invalid supply quantity")
 		table.insert(carried,{Id=item.Id,Units=units,Purchased=true})
-		assert(#carried<=C.CarryLimit,"Saved supplies exceed backpack capacity")
 	end
 	local ammo={}
 	for id,def in pairs(C.Items) do
@@ -44,7 +45,10 @@ local function clean(data)
 	end
 	-- Keep legacy Coins and unknown fields verbatim. Their mixed provenance makes
 	-- conversion unsafe; only the additive Scavenger fields belong to this economy.
-	data.Secured=bag;data.ScavengerCash=cash;data.OwnedWeapons=owned;data.CarriedItems=carried;data.WeaponAmmo=ammo;data.Version=3
+	-- An obsolete or rebalanced pack can leave excess supplies. Retain them
+	-- and let the live capacity checks block further additions.
+	data.Equipment=Equipment.Clean(data.Equipment)
+	data.Secured=bag;data.ScavengerCash=cash;data.OwnedWeapons=owned;data.CarriedItems=carried;data.WeaponAmmo=ammo;data.Version=VERSION
 	data.Tutorial=Tutorial.Clean(data.Tutorial);data.Objectives=Objectives.Clean(data.Objectives)
 	data.Missions=Missions.Clean(data.Missions)
 	return data
@@ -76,7 +80,7 @@ function P.Save(player,state,release)
 	state.Saving=true
 	player:SetAttribute("ScavengerSaveStatus","Saving")
 	local snapshot={Secured=table.clone(state.Secured),ScavengerCash=state.ScavengerCash,OwnedWeapons=table.clone(state.OwnedWeapons),
-		CarriedItems={},WeaponAmmo=table.clone(state.WeaponAmmo or C.Marketplace.StarterLoaded),
+		CarriedItems={},WeaponAmmo=table.clone(state.WeaponAmmo or C.Marketplace.StarterLoaded),Equipment=Equipment.Clean(state.Equipment),
 		Tutorial=Tutorial.Persist(state),Objectives=Objectives.Clean(state.Objectives),Missions=Missions.Clean(state.Missions)}
 	for _,item in pairs(state.BackpackItems or {}) do
 		if type(item)=="table" and item.Purchased and C.Marketplace.Catalog[item.Id] then table.insert(snapshot.CarriedItems,table.clone(item)) end
@@ -88,7 +92,7 @@ function P.Save(player,state,release)
 				if type(old)~="table" or type(old.Lease)~="table" or old.Lease.Token~=state.LeaseToken then return nil end
 				local d=table.clone(old)
 				d.Secured=snapshot.Secured;d.ScavengerCash=snapshot.ScavengerCash;d.OwnedWeapons=snapshot.OwnedWeapons
-				d.CarriedItems=snapshot.CarriedItems;d.WeaponAmmo=snapshot.WeaponAmmo;d.Version=3
+				d.CarriedItems=snapshot.CarriedItems;d.WeaponAmmo=snapshot.WeaponAmmo;d.Equipment=snapshot.Equipment;d.Version=VERSION
 				d.Tutorial=snapshot.Tutorial;d.Objectives=snapshot.Objectives
 				d.Missions=snapshot.Missions
 				d.Lease=not release and {Token=state.LeaseToken,Expires=os.time()+C.LeaseSeconds} or nil

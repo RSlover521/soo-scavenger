@@ -34,6 +34,7 @@ bundle += '\n' + (ROOT/'Scavenger/tests/missions_runtime.luau').read_text(encodi
 bundle += '\n' + (ROOT/'Scavenger/tests/deployment_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/economy_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/marketplace_runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/equipment_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/rarity_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/client_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/spectator_body_runtime.luau').read_text(encoding='utf-8')

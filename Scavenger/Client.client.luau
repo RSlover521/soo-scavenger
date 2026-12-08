@@ -303,6 +303,13 @@ render=function(d,openLoot)
 			row(item,item.Value,full and "Full" or "Take",not full and d.Status=="Active",function()request("Take",containerId,instanceId)end)
 		end
 	else
+		if d.Equipment then
+			section(d.Equipment.BackpackName.."  ·  "..(d.Equipment.GearName or "No protective gear"))
+			local gear=button(scroll,"ManageEquipment",UDim2.new(),UDim2.new(),"View equipment",function()
+				setVisible(false);signalPage("ScavengerEquipmentRequested")
+			end)
+			table.insert(records,{Node=gear,Section=true,Height=44})
+		end
 		section("CARRIED / unsecured")
 		if #d.Backpack==0 then section("Empty backpack — inspect a loot container.") end
 		for _,item in ipairs(d.Backpack) do
@@ -318,9 +325,9 @@ render=function(d,openLoot)
 	sell.Text=d.Status=="Active" and "Extract to earn Cash" or ("Sell stash [Y]\n"..d.SecuredValue.." Cash")
 	sell.Active=not pending and d.Status~="Active" and d.SecuredValue>0;sell.AutoButtonColor=sell.Active;sell.TextTransparency=sell.Active and 0 or 0.5
 	bag.Heal.Active=not pending and d.Status=="Active";bag.Heal.AutoButtonColor=bag.Heal.Active
-	save.Text=d.SessionOnly and "Studio session: cash, stash and weapons last for this play session." or
+	save.Text=d.SessionOnly and "Studio session: cash, stash and equipment last for this play session." or
 		(d.SaveStatus=="Save failed" and "SAVE FAILED — recent progress may not have saved." or
-		(d.SaveStatus=="Saving" and "Saving Scavenger Cash, stash and weapons…" or "Scavenger Cash, stash and weapons save to your profile."))
+		(d.SaveStatus=="Saving" and "Saving Scavenger Cash, stash and equipment…" or "Scavenger Cash, stash and equipment save to your profile."))
 	feedback.Text=pending and "Waiting for server…" or (os.clock()<feedbackUntil and feedbackText or (tab=="Chest" and (full and "Backpack full. Open Backpack and drop an item." or "Shared loot: choose items to take. Others can take them too.") or (d.CanDrop and "Drop permanently discards an item and frees one slot." or "Backpack changes are available during an active round.")))
 	feedback.TextColor3=os.clock()<feedbackUntil and feedbackColor or amber
 end
@@ -389,7 +396,7 @@ stage,hideStaging=require(net:WaitForChild("StagingUI")).start(gui,player,{
 	Missions=function()hideStaging(false);missions.Open()end,
 	Pack=toggle,
 	Market=function()openFromStaging("ScavengerMarketRequested")end,
-	Gear=function()openFromStaging("ScavengerGearRequested")end,
+	Gear=function()openFromStaging("ScavengerEquipmentRequested")end,
 	Help=function()hideStaging(false);onboarding.Open()end,
 	Settings=function()openFromStaging("ScavengerSettingsRequested")end,
 })

@@ -13,6 +13,8 @@ local SpectatorBody=require(script.Parent.SpectatorBody)
 local Tutorial=require(script.Parent.Tutorial)
 local Objectives=require(script.Parent.Objectives)
 local Missions=require(script.Parent.Missions)
+local EquipmentConfig=require(RS.Scavenger.EquipmentConfig)
+local Equipment=require(script.Parent.Equipment)
 local Service={States={},Phase="Waiting",RoundId=0,Deadline=0}
 local states=Service.States
 local map=workspace:WaitForChild("ScavengerMap")
@@ -100,7 +102,8 @@ function Service.Send(player,message,openLoot,actionResult)
 		Status=s.Status,Queued=s.Queued~=false,Unsecured=describe(s.Unsecured),Secured=describe(s.Secured),
 		UnsecuredValue=L.InventoryValue(s),SecuredValue=L.Value(s.Secured),
 		CarriedLootValue=L.Value(payableLoot(s)),
-		Count=L.Count(s.Unsecured),Capacity=C.CarryLimit,Backpack=L.DescribeInstances(inventory(s)),OwnedWeapons=ownedWeapons,
+		Count=L.Count(s.Unsecured),Capacity=Equipment.Capacity(s.Equipment),Backpack=L.DescribeInstances(inventory(s)),OwnedWeapons=ownedWeapons,
+		Equipment=Equipment.Snapshot(s.Equipment or Equipment.Clean(nil),not closing and not not Service.CanSell(player)),
 		Marketplace=Service.MarketSnapshot(player),
 		Tutorial=Tutorial.Snapshot(s),Objectives=Objectives.Snapshot(s),Results=s.Results or false,
 		Missions=Missions.Snapshot(s),
@@ -223,7 +226,7 @@ end
 function Service.MarketSnapshot(player)
 	local s=states[player];if not s then return nil end
 	if not s.MarketToken then s.MarketToken=game:GetService("HttpService"):GenerateGUID(false);s.MarketSequence=0 end
-	local entries={};local free=math.max(0,C.CarryLimit-L.Count(s.Unsecured))
+	local entries={};local free=math.max(0,Equipment.Capacity(s.Equipment)-L.Count(s.Unsecured))
 	for id,def in pairs(C.Items) do
 		local catalog=C.Marketplace.Catalog[id];local totals={};local total=0
 		for i,item in ipairs(saleItems(s,id)) do total+=item.Value;totals[i]=total end
@@ -238,7 +241,7 @@ function Service.MarketSnapshot(player)
 end
 function Service.MarketTransaction(player,request)
 	local s=states[player]
-	if not s or s.Closing or s.SaveFailed or not player.Parent or not player:GetAttribute("ScavengerDataReady") then return {Ok=false,Message="Your profile is not ready."} end
+	if closing or not s or s.Closing or s.SaveFailed or not player.Parent or not player:GetAttribute("ScavengerDataReady") then return {Ok=false,Message="Your profile is not ready."} end
 	if not s.MarketToken or type(request)~="table" or request.Token~=s.MarketToken or type(request.Sequence)~="number" or request.Sequence%1~=0 or request.Sequence<1 or request.Sequence>2147483647 then return {Ok=false,Message="Invalid marketplace request. Reopen the market."} end
 	local sequence=request.Sequence
 	if sequence<=s.MarketSequence then
@@ -254,7 +257,25 @@ function Service.MarketTransaction(player,request)
 	if now-(s.MarketTime or -math.huge)<C.Marketplace.RequestInterval then return result(false,"Please wait a moment before another transaction.") end
 	s.MarketTime=now
 	if player:GetAttribute("SOOSpectating") or not alive(player) then return result(false,"Wait until you are alive and no longer spectating.") end
-	local id=request.Id;local q=request.Quantity;local def=type(id)=="string" and C.Items[id]
+	local id=request.Id;local q=request.Quantity
+	local item=type(id)=="string" and EquipmentConfig.Items[id]
+	if item then
+		if not item.Available then return result(false,"That equipment is unavailable.") end
+		if q~=1 then return result(false,"Choose one piece of equipment.") end
+		if not Service.CanSell(player) then return result(false,"Manage equipment at the safe-area Supply Exchange between deployments.") end
+		s.Equipment=s.Equipment or Equipment.Clean(nil)
+		local ok,message=Equipment.Change(s,item,id,request.Mode,L.Count(s.Unsecured))
+		local response=result(ok,message)
+		if ok then
+			if item.Slot=="Gear" and (request.Mode=="Equip" or request.Mode=="Unequip") then
+				local _,humanoid=alive(player)
+				Equipment.ApplyHealth(s,humanoid)
+			end
+			publishCash(player,s);task.spawn(saveProfile,player,s)
+		end
+		return response
+	end
+	local def=type(id)=="string" and C.Items[id]
 	if not def then return result(false,"That item is unavailable.") end
 	if type(q)~="number" or q%1~=0 or q<1 or q>C.Marketplace.MaxQuantity then return result(false,"Choose a whole quantity from 1 to "..C.Marketplace.MaxQuantity..".") end
 	local amount
@@ -263,7 +284,7 @@ function Service.MarketTransaction(player,request)
 		if not entry then return result(false,"This item is not available to buy.") end
 		amount=entry.BuyPrice*q
 		if s.ScavengerCash<amount then return result(false,"Insufficient "..C.Economy.CurrencyName..". You need "..(amount-s.ScavengerCash).." more.") end
-		if not L.AddPurchased(s,id,q,C.CarryLimit) then return result(false,"Backpack full: this purchase needs "..q.." free slots.") end
+		if not L.AddPurchased(s,id,q,Equipment.Capacity(s.Equipment)) then return result(false,"Backpack full: this purchase needs "..q.." free slots.") end
 		s.ScavengerCash-=amount
 	elseif request.Mode=="Sell" then
 		if not Service.CanSell(player) then return result(false,"Sell at the safe area after your round. Extract your loot first.") end
@@ -439,7 +460,7 @@ function Service.TakeItem(player,containerId,instanceId)
 		Service.Send(player,"Search a nearby container to take its loot.");return false,"Search a nearby container to take its loot."
 	end
 	if not loot.Items[instanceId] then Service.Send(player,"That item has already been taken.");return false,"That item has already been taken. Loot refreshed." end
-	if not L.TakeInstance(loot.Items,s.Unsecured,inventory(s),instanceId,C.CarryLimit) then
+	if not L.TakeInstance(loot.Items,s.Unsecured,inventory(s),instanceId,Equipment.Capacity(s.Equipment)) then
 		Service.Send(player,"Backpack full. Drop an item to free a slot.");return false,"Backpack full. Drop an item to free a slot."
 	end
 	local item=s.BackpackItems[instanceId]
@@ -471,7 +492,7 @@ function Service.Pickup(player,model)
 	local s=states[player];local taken=0
 	local before=tutorialVersion(s)
 	for instanceId in pairs(items) do
-		if L.TakeInstance(items,s.Unsecured,inventory(s),instanceId,C.CarryLimit) then
+		if L.TakeInstance(items,s.Unsecured,inventory(s),instanceId,Equipment.Capacity(s.Equipment)) then
 			taken+=1;local item=s.BackpackItems[instanceId]
 			Tutorial.Collect(s,L.ItemId(item),L.ItemValue(item))
 		end
@@ -579,6 +600,7 @@ function Service.Secure(player,reason)
 	if reason~="extract" or not s.ExtractToken or not s.ExtractUntil or workspace:GetServerTimeNow()<s.ExtractUntil or not extractionValid(player,s.ExtractZone) then return false end
 	status(player,"Extracted")
 	cancelExtract(player)
+	local occupied=L.Count(s.Unsecured)
 	local payable=payableLoot(s)
 	local expected=L.Value(payable)
 	-- At the integer limit retain the loot in stash instead of losing any value.
@@ -586,7 +608,7 @@ function Service.Secure(player,reason)
 	local value,count=L.Secure(s,paid)
 	if paid then s.ScavengerCash+=value;publishCash(player,s) end
 	Tutorial.Secure(s,reason,count)
-	local bonus,completed=Objectives.Secure(s,reason,count)
+	local bonus,completed=Objectives.Secure(s,reason,count,occupied)
 	Missions.Extract(s,Service.RoundId,reason,count,value)
 	if bonus>0 then s.RoundObjectiveCash=(s.RoundObjectiveCash or 0)+bonus;publishCash(player,s) end
 	s.Results={Id=tostring(Service.RoundId)..":"..reason,Round=Service.RoundId,Reason=reason,
@@ -671,6 +693,7 @@ end
 local function onCharacter(player,ch)
 	local hum=ch:WaitForChild("Humanoid",10);local root=ch:WaitForChild("HumanoidRootPart",10)
 	if not hum or not root or not states[player] or states[player].Closing or player.Character~=ch then return end
+	Equipment.ApplyHealth(states[player],hum)
 	restoreLoadout(player);protect(player)
 	-- Preserve normal tools: manual dropping would otherwise bypass death protection.
 	local function retain(tool)
@@ -709,6 +732,7 @@ local function addPlayer(player)
 	local folder=Instance.new("Folder");folder.Name=tostring(player.UserId);folder.Parent=storage
 	local carried,items=L.RestoreItems(profile.CarriedItems)
 	local s={Status="Waiting",Queued=false,Unsecured=carried,BackpackItems=items,WeaponAmmo=profile.WeaponAmmo or table.clone(C.Marketplace.StarterLoaded),Secured=profile.Secured,ScavengerCash=profile.ScavengerCash,OwnedWeapons=profile.OwnedWeapons,SessionOnly=profile.SessionOnly,Loadout=folder,Participated=-1,LeaseToken=profile.LeaseToken}
+	s.Equipment=profile.Equipment or Equipment.Clean(nil)
 	Tutorial.Init(s,profile.Tutorial);Objectives.Init(s,profile.Objectives)
 	Missions.Init(s,profile.Missions)
 	states[player]=s;status(player,"Waiting");publishCash(player,s);player:SetAttribute("ScavengerDataReady",true)
@@ -870,8 +894,8 @@ function Service.Init()
 	-- Update the existing map sign at runtime; preserve authored geometry/properties.
 	local traderLabel=map.Trader:FindFirstChild("Label")
 	local traderText=traderLabel and traderLabel:FindFirstChildOfClass("TextLabel")
-	if traderText then traderText.Text="SAFE AREA / SUPPLY MARKET\nBUY SUPPLIES · SELL SECURED LOOT" end
-	map.Trader.Trade.ActionText="Open marketplace";map.Trader.Trade.ObjectText="Supplies & secured loot"
+	if traderText then traderText.Text="SAFE AREA / SUPPLY MARKET\nSUPPLIES · EQUIPMENT · SECURED LOOT" end
+	map.Trader.Trade.ActionText="Open marketplace";map.Trader.Trade.ObjectText="Supplies, equipment & salvage"
 	for _,m in ipairs(map.Containers:GetChildren()) do
 		local sign=m.Base:FindFirstChild("Label")
 		if sign and sign:IsA("BillboardGui") then sign:Destroy() end

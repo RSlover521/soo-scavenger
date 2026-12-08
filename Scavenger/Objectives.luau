@@ -67,9 +67,9 @@ function O.Collect(s,instanceId,kind)
 	if not round.Items[instanceId] then round.Items[instanceId]=true;round.Collected+=1 end
 	return complete(s)
 end
-function O.Secure(s,reason,lootCount)
+function O.Secure(s,reason,lootCount,occupiedSlots)
 	local round=s.ObjectiveRound
-	if not round or reason~="extract" or type(lootCount)~="number" or lootCount~=lootCount or lootCount%1~=0 or lootCount<1 or lootCount>C.CarryLimit then return 0,{} end
+	if not round or reason~="extract" or type(lootCount)~="number" or lootCount~=lootCount or lootCount%1~=0 or lootCount<1 or lootCount>(occupiedSlots or C.CarryLimit) then return 0,{} end
 	round.Extracted=1
 	return complete(s)
 end

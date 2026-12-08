@@ -224,6 +224,7 @@ def sources():
     files.update(mission_files())
     files.update(school_bot_files())
     files.update(ui_files())
+    files.update(equipment_modules())
     result = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in files.items()}
     result.update({p.stem: p.read_text(encoding='utf-8') for p in (ROOT / 'Scavenger/integrations').glob('*.luau')})
     return result
@@ -317,6 +318,13 @@ def ui_files():
     }
 
 
+def equipment_modules():
+    return {'ServerScriptService.Scavenger.Equipment': 'Equipment.luau'} | {
+        'ReplicatedStorage.Scavenger.' + name: name + '.luau'
+        for name in ('EquipmentConfig', 'EquipmentAssets')
+    }
+
+
 def private_starts(place):
     """Reparent legacy spawn pads out of Workspace, preserving all their properties.
 
@@ -349,17 +357,43 @@ def private_starts(place):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--write', action='store_true')
+    parser.add_argument('--equipment-only', action='store_true',
+                        help='Synchronize only equipment progression sources')
+    parser.add_argument('--output', type=Path, help='Write to a separate place file')
     args = parser.parse_args()
+    if args.output and (not args.equipment_only or not args.write or args.output.resolve() == PLACE.resolve()):
+        parser.error('--output requires --equipment-only --write and a separate place file')
     original = PLACE.read_bytes()
     place = Place(original)
-    additions = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in (boss_files() | deployment_files() | drop_files() | spectator_files() | onboarding_files() | rarity_files() | mission_files() | school_bot_files() | ui_files()).items()}
-    with_modules = Place(Place(private_starts(Place(migrate_school_bots(place)))).add_modules(additions))
-    updated = with_modules.patch(sources())
-    if args.write and updated != original:
-        temporary = PLACE.with_suffix('.rbxl.tmp')
-        temporary.write_bytes(updated)
-        temporary.replace(PLACE)
-        print('Updated scripts, appended missing modules and privatized legacy spawn pads; map geometry preserved.')
+    replacements = sources()
+    if args.equipment_only:
+        scope = equipment_modules() | {
+            'StarterPlayer.StarterPlayerScripts.ScavengerClient': 'Client.client.luau',
+            **{'ServerScriptService.Scavenger.' + name: name + '.luau'
+               for name in ('Service', 'Profiles', 'Objectives')},
+            **{'ReplicatedStorage.Scavenger.' + name: name + '.luau'
+               for name in ('MarketplaceUI', 'StagingUI')},
+        }
+        replacements = {path: replacements[path] for path in scope}
+        additions = {path: replacements[path] for path in equipment_modules()}
+    else:
+        module_paths = (boss_files() | deployment_files() | drop_files() | spectator_files() |
+                        onboarding_files() | rarity_files() | mission_files() | school_bot_files() |
+                        ui_files() | equipment_modules())
+        additions = {path: replacements[path] for path in module_paths}
+        place = Place(private_starts(Place(migrate_school_bots(place))))
+    updated = Place(place.add_modules(additions)).patch(replacements)
+    if args.write and (args.output or updated != original):
+        destination = args.output or PLACE
+        temporary = destination.with_name(destination.name + '.' + uuid.uuid4().hex + '.tmp')
+        try:
+            temporary.write_bytes(updated)
+            if not args.output and PLACE.read_bytes() != original:
+                raise SystemExit('The place changed during synchronization. Retry against the newest saved place.')
+            temporary.replace(destination)
+        finally:
+            temporary.unlink(missing_ok=True)
+        print(f'Updated {destination}.')
     elif updated != original:
         raise SystemExit('Place scripts differ from exports. Run with --write to synchronize.')
-    print(f'PASS: {len(sources())} exported scripts match the saved place; {len(Place(updated).names)} total instances.')
+    print(f'PASS: {len(replacements)} exported scripts match the saved place; {len(Place(updated).names)} total instances.')

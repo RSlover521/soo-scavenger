@@ -302,7 +302,11 @@ function Staging.start(gui, player, actions)
 		if not room.Visible then return false end
 		input.MouseBehavior, input.MouseIconEnabled = Enum.MouseBehavior.Default, true
 
-		if loadout.Visible and os.clock() >= lastLoadoutCheck then
+		if data.Equipment then
+			if lastData~=data then
+				loadout.Text=data.Equipment.BackpackName.."  ·  "..(data.Equipment.GearName or "No protective gear")
+			end
+		elseif loadout.Visible and os.clock() >= lastLoadoutCheck then
 			lastLoadoutCheck = os.clock() + .5
 			local names = {}
 			local equipped = player.Character and player.Character:FindFirstChildOfClass("Tool")

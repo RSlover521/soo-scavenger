@@ -6,7 +6,20 @@ function M.Start()
 	local player=Players.LocalPlayer;local pg=player:WaitForChild("PlayerGui");local net=RS.Scavenger
 	local C=require(net.Config);local UI=require(net:WaitForChild("UI"));local GS=game:GetService("GuiService");local data,selected,pending,confirmation;local icons={}
 	local rarityPresentation=require(net:WaitForChild("RarityPresentation"))
+	local equipmentConfig=require(net:WaitForChild("EquipmentConfig"))
+	local equipmentAssets=require(net:WaitForChild("EquipmentAssets"))
+	local equipmentIds={}
+	for id,def in pairs(equipmentConfig.Items) do
+		if def.Available then table.insert(equipmentIds,id) end
+	end
+	table.sort(equipmentIds,function(a,b)
+		local x,y=equipmentConfig.Items[a],equipmentConfig.Items[b]
+		if x.Slot~=y.Slot then return x.Slot<y.Slot end
+		if x.Tier~=y.Tier then return x.Tier<y.Tier end
+		return a<b
+	end)
 	local mode="Buy";local category="All";local quantity=1;local sequence=0;local feedback="Choose a supply. Each pack or medical item uses one slot."
+	local gearView=false
 	local color=UI.Color
 	local green,amber,white=color.Accent,color.Warning,color.Text
 	local gui=UI.make("ScreenGui",pg,"ScavengerMarketplace",{ResetOnSpawn=false,DisplayOrder=25})
@@ -17,12 +30,19 @@ function M.Start()
 	local summary=label(window,"Summary",UDim2.fromOffset(12,40),UDim2.new(1,-24,0,42),"Connecting…",amber)
 	local render,setVisible
 	local close=button(window,"Close",UDim2.new(1,-52,0,0),UDim2.fromOffset(44,44),"×",function()setVisible(false)end);close.Modal=true
-	local buy=button(window,"BuyTab",UDim2.fromOffset(12,86),UDim2.new(1/3,-12,0,44),"Buy",function()if pending then return end;mode="Buy";selected=nil;quantity=1;confirmation=nil;render()end)
-	local sell=button(window,"SellTab",UDim2.new(1/3,4,0,86),UDim2.new(1/3,-12,0,44),"Sell",function()if pending then return end;mode="Sell";selected=nil;quantity=1;confirmation=nil;render()end)
-	local filter=button(window,"Category",UDim2.new(2/3,0,0,86),UDim2.new(1/3,-12,0,44),"All ▾",function()
+	local function switchView(equipment, nextMode)
 		if pending then return end
+		gearView=equipment;mode=nextMode or mode;selected=nil;quantity=1;confirmation=nil
+		feedback=equipment and "" or "Choose an item to review."
+		render()
+	end
+	local buy=button(window,"BuyTab",UDim2.fromOffset(12,86),UDim2.new(.25,-9,0,44),"Buy",function()switchView(false,"Buy")end)
+	local sell=button(window,"SellTab",UDim2.new(.25,7,0,86),UDim2.new(.25,-9,0,44),"Sell",function()switchView(false,"Sell")end)
+	local filter=button(window,"Category",UDim2.new(.5,2,0,86),UDim2.new(.25,-9,0,44),"All ▾",function()
+		if pending or gearView then return end
 		local nextCategory={All="Ammo",Ammo="Medical",Medical="Salvage",Salvage="All"};category=nextCategory[category];selected=nil;quantity=1;confirmation=nil;render()
 	end)
+	local gearTab=button(window,"EquipmentTab",UDim2.new(.75,-3,0,86),UDim2.new(.25,-9,0,44),"Gear",function()switchView(true)end)
 	local list=UI.scroll(window,"Items",UDim2.fromOffset(12,138),UDim2.new(1,-24,1,-240))
 	UI.make("UIListLayout",list,"List",{Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder})
 	local function adjust(n)if not pending then quantity=math.clamp(quantity+n,1,C.Marketplace.MaxQuantity);confirmation=nil;render()end end
@@ -41,6 +61,12 @@ function M.Start()
 		return mode=="Buy" and e.BuyPrice*quantity or (selected.Source=="Stash" and e.SellPrice*quantity or e.SaleTotals[quantity] or 0)
 	end
 	local action
+	local function send(modeToSend,id,count,source)
+		sequence+=1
+		local request={Token=data.Marketplace.Token,Sequence=sequence,Mode=modeToSend,Id=id,Quantity=count,Source=source}
+		pending={Request=request,At=os.clock()};confirmation=nil;feedback="Waiting for the server…"
+		render();net.Action:FireServer("Market",request)
+	end
 	local function transact()
 		if pending then
 			if os.clock()-pending.At>=6 then pending.At=os.clock();pending.TimedOut=nil;net.Action:FireServer("Market",pending.Request);feedback="Checking the same transaction…";render() end
@@ -53,13 +79,16 @@ function M.Start()
 			local key=selected.Key..":"..quantity..":"..total()
 			if not confirmation or confirmation.Key~=key or confirmation.Until<os.clock() then confirmation={Key=key,Until=os.clock()+5};feedback="Large purchase: press Confirm within 5 seconds.";render();return end
 		end
-		sequence+=1
-		local request={Token=data.Marketplace.Token,Sequence=sequence,Mode=mode,Id=selected.Entry.Id,Quantity=quantity,Source=selected.Source}
-		pending={Request=request,At=os.clock()};confirmation=nil;feedback="Waiting for the server…";render();net.Action:FireServer("Market",request)
+		send(mode,selected.Entry.Id,quantity,selected.Source)
 	end
 	action=button(window,"Transact",UDim2.new(0,192,1,-94),UDim2.new(1,-204,0,44),"Choose item",transact)
+	local weaponShop=button(window,"Weapons",UDim2.new(0,12,1,-94),UDim2.fromOffset(152,44),"Weapon shop",function()
+		setVisible(false)
+		pg:SetAttribute("ScavengerGearRequested",(pg:GetAttribute("ScavengerGearRequested") or 0)+1)
+	end)
+	weaponShop.Visible=false
 	local notice=label(window,"Feedback",UDim2.new(0,12,1,-44),UDim2.new(1,-24,0,40),feedback,amber);notice.TextSize=12
-	local previousMouse,previousIcon;local hidden={}
+	local previousMouse,previousIcon,previousSelection;local hidden={}
 	local function blocked()
 		return not gui.Enabled or player:GetAttribute("SOOSpectating") or pg:GetAttribute("ScavengerInventoryOpen")
 			or pg:GetAttribute("ScavengerMapOpen") or pg:GetAttribute("ScavengerMissionsOpen")
@@ -90,15 +119,75 @@ function M.Start()
 		local compact=v.Y<440
 		window.Size=UDim2.fromOffset(math.min(720,v.X-16),math.min(620,v.Y-12))
 		title.Visible=not compact;summary.Position=UDim2.fromOffset(12,compact and 2 or 40);summary.Size=UDim2.new(1,compact and -72 or -24,0,compact and 44 or 42)
-		for _,b in ipairs({buy,sell,filter}) do b.Position=UDim2.new(b.Position.X.Scale,b.Position.X.Offset,0,compact and 48 or 86) end
+		for _,b in ipairs({buy,sell,filter,gearTab}) do b.Position=UDim2.new(b.Position.X.Scale,b.Position.X.Offset,0,compact and 48 or 86) end
 		list.Position=UDim2.fromOffset(12,compact and 94 or 138);list.Size=UDim2.new(1,-24,1,compact and -196 or -240)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize);resize()
+	local function equipmentStats(def, current)
+		local parts={}
+		local function compare(value,base,unit,name)
+			local delta=value-base
+			table.insert(parts,name..value..unit..(delta==0 and "" or string.format(" (%+d)",delta)))
+		end
+		if def.Capacity then compare(def.Capacity,current and current.Capacity or 0," slots","") end
+		for _,stat in ipairs(equipmentConfig.Stats) do
+			local value=def.Stats[stat.Id]
+			if value then compare(value,current and current.Stats[stat.Id] or 0,stat.Unit,stat.Label.." +") end
+		end
+		return table.concat(parts,"  ·  ")
+	end
+	local function renderEquipment(loadout)
+		for order,id in ipairs(equipmentIds) do
+			local def=equipmentConfig.Items[id]
+			local owned=loadout.Owned[id]
+			local equipped=loadout.Equipped[def.Slot]==id
+			local current=equipmentConfig.Items[loadout.Equipped[def.Slot]]
+			local card=UI.panel(list,"Equipment_"..id,UDim2.new(),UDim2.new(1,-8,0,157),false)
+			card.LayoutOrder=order
+			rarityPresentation.Apply(card,def.Rarity,{Selected=equipped})
+			equipmentAssets.Icon(def.Icon,card,UDim2.fromOffset(3,4),UDim2.fromOffset(65,65))
+			label(card,"Name",UDim2.fromOffset(68,4),UDim2.new(1,-76,0,34),def.Name,white,"heading",15)
+			label(card,"State",UDim2.fromOffset(68,38),UDim2.new(1,-76,0,31),
+				string.format("Tier %d · %s · %s\n%d Cash",def.Tier,def.Rarity,equipped and "Equipped" or owned and "Owned" or "Unowned",def.BuyPrice),amber,"mono",11)
+			label(card,"Description",UDim2.fromOffset(9,70),UDim2.new(1,-18,0,29),def.Description,white,nil,11)
+			label(card,"Stats",UDim2.fromOffset(9,97),UDim2.new(1,-18,0,15),equipmentStats(def,current),green,"mono",11)
+			local function offer(operation,title,x,width)
+				local control=button(card,operation,x,width,title,function()
+					if pending or not loadout.CanManage then return end
+					if operation=="Buy" and def.BuyPrice>=C.Marketplace.ConfirmCost and (not confirmation or confirmation.Key~=id or confirmation.Until<=os.clock()) then
+						confirmation={Key=id,Until=os.clock()+5}
+						feedback="Press Confirm within 5 seconds to spend "..def.BuyPrice.." Cash."
+						render();return
+					end
+					send(operation,id,1)
+				end)
+				UI.state(control,loadout.CanManage and not pending,false)
+			end
+			local canSell=owned and not equipped and def.SellValue>0
+			local at=UDim2.fromOffset(8,112)
+			local width=UDim2.new(canSell and .5 or 1,-16,0,44)
+			if not owned then
+				offer("Buy",confirmation and confirmation.Key==id and "Confirm purchase" or "Buy",at,width)
+			elseif not equipped then
+				offer("Equip","Equip",at,width)
+			elseif def.Slot=="Gear" then
+				offer("Unequip","Unequip",at,width)
+			end
+			if canSell then
+				offer("Sell","Sell · "..def.SellValue.." Cash",UDim2.new(.5,0,0,112),UDim2.new(.5,-8,0,44))
+			end
+		end
+	end
 	render=function()
 		if not window.Visible then return end
 		resize();notice.Text=feedback;qty.Text=tostring(quantity);filter.Text=category.." ▾"
-		UI.state(buy,not pending,mode=="Buy")
-		UI.state(sell,not pending,mode=="Sell")
+		UI.state(buy,not pending,not gearView and mode=="Buy")
+		UI.state(sell,not pending,not gearView and mode=="Sell")
+		UI.state(gearTab,not pending,gearView)
+		UI.state(filter,not pending and not gearView,false)
+		for _,control in ipairs({minus,plus,qty,max}) do control.Visible=not gearView end
+		weaponShop.Visible=gearView and not pending
+		action.Visible=not gearView or pending~=nil
 		local market=data and data.Marketplace
 		if not market then summary.Text="Loading marketplace…";return end
 		summary.Text=string.format("%s Cash  ·  Backpack %d / %d  ·  %d free",tostring(data.ScavengerCash),data.Count,data.Capacity,market.Free)
@@ -106,6 +195,16 @@ function M.Start()
 		local focus=GS.SelectedObject and GS.SelectedObject.Parent==list and GS.SelectedObject.Name
 		icons={}
 		for _,v in ipairs(list:GetChildren()) do if v:IsA("GuiObject") then v:Destroy() end end
+		if gearView and data.Equipment then
+			renderEquipment(data.Equipment)
+			list.CanvasPosition=oldPosition
+			if feedback=="" then notice.Text=data.Equipment.CanManage and "Stat changes are relative to your equipped item." or "Manage gear in the safe area between deployments." end
+			if pending then
+				UI.state(action,true,false)
+				action.Text=os.clock()-pending.At>=6 and "Check result" or "Waiting…"
+			end
+			return
+		end
 		local count=0;local refreshed
 		for _,entry in ipairs(market.Entries) do
 			local sources=mode=="Buy" and {"Backpack"} or {"Backpack","Stash"}
@@ -164,7 +263,8 @@ function M.Start()
 		if input.KeyCode==Enum.KeyCode.N and not pg:GetAttribute("ScavengerResultsOpen") then setVisible(not window.Visible)
 		elseif input.KeyCode==Enum.KeyCode.Escape and window.Visible then setVisible(false) end
 	end)
-	pg:GetAttributeChangedSignal("ScavengerMarketRequested"):Connect(function()setVisible(true)end)
+	pg:GetAttributeChangedSignal("ScavengerMarketRequested"):Connect(function()switchView(false,"Buy");setVisible(true)end)
+	pg:GetAttributeChangedSignal("ScavengerEquipmentRequested"):Connect(function()switchView(true);setVisible(true)end)
 	pg:GetAttributeChangedSignal("ScavengerMapOpen"):Connect(function()if pg:GetAttribute("ScavengerMapOpen") then setVisible(false) end end)
 	player:GetAttributeChangedSignal("SOOSpectating"):Connect(function()if player:GetAttribute("SOOSpectating") then setVisible(false) end end)
 	gui:GetPropertyChangedSignal("Enabled"):Connect(function()if not gui.Enabled then setVisible(false) end end)
