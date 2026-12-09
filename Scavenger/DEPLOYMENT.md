@@ -45,7 +45,7 @@ Valid exterior candidates are shuffled and selected without replacement. Both
 same-side and opposite-side deployments are possible. Overlapping/too-close
 candidates cannot expand capacity. Disabled, obstructed or unsupported candidates,
 and candidates without a suitable extraction, do not count toward capacity.
-Duplicate IDs are ignored. The school candidate is validated for a supported
+Duplicate IDs are ignored. The interior facility candidate is validated for a supported
 footprint, character clearance, distance from containers, and a computed walkable
 route to `EscapePosition`. That route is a safety check; players are free to take
 any route. Conservative spatial checks fail closed.

@@ -389,7 +389,7 @@ version, resolve that explicitly rather than bypassing these checks.
    Local profiles intentionally last only for the play session; API access is
    not needed for Scavenger or the shared kill tracker during Studio tests.
 2. Verify each of the four starts remains on the existing geometry and has a
-   clear route into school. Verify all 14 containers and both extraction zones
+   clear route into Alderbank. Verify all 14 containers and both extraction zones
    are reachable. Static preservation proves placement was retained, not that
    current Studio physics/pathfinding works.
 3. Hold E on a chest; check manual selection, per-item Take and visible open/empty

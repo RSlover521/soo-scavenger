@@ -138,8 +138,8 @@ are clipped to actual remaining health, so overkill cannot manufacture credit.
 There is no reward merely for standing nearby.
 
 Every eligible player gets one private cache beside the corpse: guaranteed
-School Trophy, Gold Chain and First Aid Kit, plus three Commander rolls (40%
-Gold Chain, 40% School Trophy, 20% Cut Sapphire each). All are existing item IDs.
+Research Award, Gold Chain and First Aid Kit, plus three Commander rolls (40%
+Gold Chain, 40% Research Award, 20% Cut Sapphire each). All are existing item IDs.
 Expected sell value is 59,100 Cash per cache, versus about 29,475 for one current
 HighValue chest. No exclusive item is added because none exists in the catalog.
 

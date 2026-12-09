@@ -41,7 +41,7 @@ local function tutorialStatus(data)
 	if not tutorial then return "Tutorial progress is loading." end
 	if tutorial.Completed then return "Extraction tutorial complete." end
 	if tutorial.Skipped then return "Extraction tutorial skipped. Replay it in Help." end
-	local stages = {Find = "Find a container in the school.", Collect = "Collect an item from a container.", Extract = "Reach your assigned exit and extract."}
+	local stages = {Find = "Find a loot chest on the Alderbank site.", Collect = "Collect an item from a container.", Extract = "Reach your assigned exit and extract."}
 	return stages[tutorial.Stage] or "Check Help for your next tutorial step."
 end
 
@@ -52,7 +52,7 @@ local function queueAction(ctx, card)
 	local title = ctx.QueuePending and "Waiting for server…" or queued and "Leave queue" or "Join next round"
 	local disabled = ctx.QueuePending or data.SaveStatus == "Save failed"
 	UI.Action(card, "Queue", title, not disabled and function()
-		ctx.Confirm(queued and "Leave the deployment queue?" or "Deploy to the school?",
+		ctx.Confirm(queued and "Leave the deployment queue?" or "Deploy to Alderbank?",
 			queued and "You can join again from Deployment." or "You may deploy immediately if a round is open and a start is available. Extract to secure eligible loot.",
 			queued and "Leave queue" or "Join queue",
 			function() ctx.Queue(not queued) end)
@@ -96,14 +96,14 @@ end
 
 function renderers.Deployment(ctx)
 	local data = ctx.Data
-	local school = panel(ctx, "School", "School and perimeter",
-		"Current map  /  Solo entry  /  PvPvE\nExplore the grounds and extract through your assigned exit. Purchased supplies are protected under current round rules.", T.Accent)
+	local school = panel(ctx, "School", "Alderbank Research & Technology",
+		"Current map  /  Solo entry  /  PvPvE\nRecover valuables from the decommissioned research facility and its grounds, then use your assigned exit. Purchased supplies are protected under current round rules.", T.Accent)
 	local status = data and (data.Queued and ("Queued · " .. data.Phase) or "Waiting in the safe area") or "Loading deployment status…"
 	panel(ctx, "QueueStatus", "Local deployment queue", status)
 	queueAction(ctx, school)
 	local prepare = panel(ctx, "Prepare", "Loadout preparation", gear(data))
 	action(ctx, prepare, "Inventory", "Review inventory")
-	if ctx.HasMap then open(ctx, prepare, "Map", "Open school map") end
+	if ctx.HasMap then open(ctx, prepare, "Map", "Open Alderbank map") end
 	panel(ctx, "FieldNotes", "Field notes", "Search shared containers and leave through your assigned exit before time runs out. The Commander encounter is optional. Spectating is available to eligible players during a round.")
 end
 

@@ -187,7 +187,7 @@ for _, z in {141.5,191,204,250,266,312,331} do
 	box(annex, "BrickPier", x, -115.2, z, 1.6, 18.2, 3.1, brick)
 end
 line(annex,"FieldHouseEave",108,373.7,238.6,373.7,-97.5,1.05,1.8,zinc)
-sign(annex, "FIELD HOUSE", Vector3.new(225,-103.65,374.45), Vector3.zAxis, 16, 2.7)
+sign(annex, "OPERATIONS ANNEX", Vector3.new(225,-103.65,374.45), Vector3.zAxis, 16, 2.7)
 sign(annex, "EAST PAVILION", Vector3.new(334.9,-108.5,229), Vector3.xAxis, 18, 2.55)
 
 local court = section("CentralCourtArcade")

@@ -15,7 +15,7 @@ work was retained.
    or closing a chest does not count as collecting. Only a successful inventory
    transfer advances this stage; capacity and distance rules remain enforced.
 3. **Risk:** a real pickup displays its existing item value and explains unsecured
-   loot. The player can extract now or search the school for higher rewards and
+   loot. The player can extract now or search the facility for higher rewards and
    greater danger. No combat is required.
 4. **Extract:** the same compact panel asks the player to reach their assigned
    green marker, using the existing Map controls. Risk and navigation share the
@@ -106,10 +106,10 @@ away in the configured map. A read-only inspection of the open Studio place
 confirmed the nearby chest placements. This is a distance assessment, not a
 fresh collision/pathfinding test. Chests are shared and may already be empty;
 there is no guaranteed personal loot or navigation arrow revealing valuables.
-The rare school start, opposite-side exit and ten-minute timeout are preserved.
+The rare interior facility start, opposite-side exit and ten-minute timeout are preserved.
 If unassisted testers still wander, first adjust chest silhouette/visibility or
 local signposting on existing approaches after measuring their routes. Do not
-move hidden spawns, reveal occupancy or rebuild the school automatically.
+move hidden spawns, reveal occupancy or rebuild the facility automatically.
 
 ## Files authored or extended for this task
 

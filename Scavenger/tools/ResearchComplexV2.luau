@@ -98,10 +98,18 @@ local function textOn(p, title, subtitle, lightInk, face)
 	if subtitle then line(subtitle, .64, .22, Enum.Font.GothamMedium) end
 end
 
+-- Later fit-out passes address these signs by their original instance names.
+local signTitles = {
+	["TECHNICAL LIBRARY"] = "TECHNICAL ARCHIVES",
+	["READING ROOM"] = "REFERENCE ROOM",
+	["STAFF LOUNGE"] = "EMPLOYEE LOUNGE",
+	["LIBRARY"] = "TECHNICAL ARCHIVES",
+}
+
 local function sign(parent, title, sub, x, y, z, w, h, yaw)
 	local p = part(parent, title, CFrame.new(x, y, z) * CFrame.Angles(0, math.rad(yaw or 0), 0),
 		vector(w, h, .2), "teal")
-	textOn(p, title, sub, true)
+	textOn(p, signTitles[title] or title, sub, true)
 	return p
 end
 
@@ -369,7 +377,7 @@ local arcade = campus and campus:FindFirstChild("CentralCourtArcade")
 if arcade then
 	for _, label in arcade:GetDescendants() do
 		if label:IsA("TextLabel") and label.Text == "ALDERBANK COMMONS" then
-			label.Text = "ALDERBANK RESEARCH"
+			label.Text = "ALDERBANK RESEARCH & TECHNOLOGY"
 		end
 	end
 end
@@ -388,8 +396,8 @@ end
 -- Library. Leave the existing z=256 and z=328 door runs and the x=165
 -- crossovers clear. The circulation spine separates the stacks from reading.
 local library = zone(groundFloor, "Technical library", ground, 103, 294, 87, 58)
-sign(library, "TECHNICAL LIBRARY", "01  /  ARCHIVES & READING", 142, ground+12, 255.29, 14, 2.20, 180)
-sign(library, "READING ROOM", "REFERENCE COLLECTION", 113, ground+12.0, 327.29, 13, 2.05, 180)
+sign(library, "TECHNICAL LIBRARY", "01  /  RECORDS & REFERENCE", 142, ground+12, 255.29, 14, 2.20, 180)
+sign(library, "READING ROOM", "TECHNICAL COLLECTION", 113, ground+12.0, 327.29, 13, 2.05, 180)
 doorTrim(library, 80, ground, 256, 12)
 doorTrim(library, 142, ground, 256, 13)
 doorTrim(library, 113, ground, 328, 13)
@@ -512,7 +520,7 @@ for _, level in {{groundFloor, ground, second, "01"}, {secondFloor, second, thir
 	plant(commons, -141, y+.035, 218, 1.12)
 	plant(commons, -84, y+.035, 245, 1.14)
 	bin(commons, -140, y+.035, 245)
-	sign(commons, number .. "  |  ALDERBANK", "APPLIED RESEARCH CENTRE", -97.8, y+12, 220, 15, 2.35, 0)
+	sign(commons, number .. "  |  ALDERBANK", "RESEARCH & TECHNOLOGY", -97.8, y+12, 220, 15, 2.35, 0)
 	local rodTop, rodBottom = nextY-1.35, y+13.175
 	for _, dx in {-6.15, 6.15} do
 		block(commons, "Wayfinding suspension", -97.8+dx, (rodTop+rodBottom)/2, 220,
@@ -530,7 +538,7 @@ vending(eastCommon, 202, ground+.035, 252.0, 180)
 bin(eastCommon, 207.4, ground+.035, 252)
 bench(eastCommon, 248, ground+.035, 252, 180, 12)
 plant(eastCommon, 258, ground+.035, 251, 1.2)
-sign(eastCommon, "EAST GALLERY", "LIBRARY  /  COLLABORATION", 198, ground+10.7, 255.25, 18, 2.7, 180)
+sign(eastCommon, "EAST GALLERY", "ARCHIVES  /  COLLABORATION", 198, ground+10.7, 255.25, 18, 2.7, 180)
 sign(eastCommon, "LIBRARY", "01  /  EAST ANNEX", 80, ground+12, 255.29, 13, 2.05, 180)
 
 -- Global diffuse fill supports dark corners and lower quality levels, while

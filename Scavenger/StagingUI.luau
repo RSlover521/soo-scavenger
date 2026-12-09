@@ -104,7 +104,7 @@ function Staging.start(gui, player, actions)
 
 	local details = UI.make("Frame", room, "MapDetails", {BackgroundTransparency = 1})
 	local mapTag = singleLine(UI.label(details, "Tag", UDim2.new(), UDim2.new(1, 0, 0, 16), "DEPLOYMENT AREA", color.Accent, "mono", size.Caption))
-	local mapName = singleLine(UI.label(details, "MapName", UDim2.fromOffset(0, 16), UDim2.new(1, 0, 0, 28), "School & perimeter", color.Text, "heading", 23))
+	local mapName = singleLine(UI.label(details, "MapName", UDim2.fromOffset(0, 16), UDim2.new(1, 0, 0, 28), "Alderbank", color.Text, "heading", 23))
 	local loadout = singleLine(UI.label(details, "Loadout", UDim2.fromOffset(0, 46), UDim2.new(1, 0, 0, 18), "", color.Muted, "mono", size.Caption))
 	for _, label in ipairs({mapTag, mapName, loadout}) do
 		label.TextXAlignment = Enum.TextXAlignment.Right

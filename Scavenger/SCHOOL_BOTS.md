@@ -1,4 +1,4 @@
-# Regular hostile school bots
+# Hostile patrols at Alderbank
 
 This replaces the former harmless ambient NPC implementation. Its five modules,
 bootstrap call, invulnerability and ambient-only combat guards are removed.
@@ -67,7 +67,7 @@ RespectCanCollide. A swing is consumed before TakeDamage, and a fixed next-attac
 time prevents repeated callbacks or overlapping hits. No NPC attack remote exists.
 
 Existing weapon argument, timestamp, ammo, shot and tag validation runs before
-the new server damage bridge. The bridge accepts only registered living school
+the new server damage bridge. The bridge accepts only registered living facility
 bots and eligible active shooters. Bots are marked SOOSchoolBot on both Model and
 Humanoid, have queryable bodies, and do not receive an invulnerability ForceField.
 They do not carry the Target collection tag used by the old target resurrector,
@@ -75,13 +75,13 @@ and never have SOOBoss or the commander HUD/reward identity.
 
 ## Placement, access and navigation
 
-Eight configured ground-floor homes were inspected against the existing school.
+Eight configured ground-floor homes were inspected against the existing facility.
 Only the first six are enabled by the default population. The north-hall home is
 at (-66, -125.2415, 170): Play testing found that the former x=-70 point failed
 the exact furniture-clearance check. No map geometry was moved to accommodate it.
 
 Spawn placement checks center/corner floor support and an exact collision probe,
-which matters for this school's merged meshes. It skips occupied or unsuitable
+which matters for the facility's merged meshes. It skips occupied or unsuitable
 homes rather than forcing a spawn inside furniture. A new bot requires 32 studs
 of clearance from all player characters. All player starts have 38-stud protected
 zones, chest/trader anchors 13 studs, extraction pads 35 studs, and the commander
@@ -105,7 +105,7 @@ groups and all existing map collision rules are preserved.
 Regular bots drop **nothing**: no Cash, Coins, valuables, common items or mission
 progress. Their weapon hits do not emit Tagged or Eliminated reward events.
 Defensive exclusions in Scavenger/Classic counters, Classic coin rewards and the
-global kill tracker also reject a mistakenly emitted school-bot elimination.
+global kill tracker also reject a mistakenly emitted facility-bot elimination.
 Chest loot tables, rarity probabilities, mission definitions and boss loot are
 unchanged. Killing bots still consumes ordinary ammunition.
 
@@ -128,7 +128,7 @@ player bindings. `SchoolBotService.Instance.Stats` exposes bounded activity coun
 - Added SchoolBotConfig, SchoolBotPolicy, SchoolBotWorld, SchoolBotRig and
   SchoolBotService; removed AmbientConfig/Policy/World/Rig/Service.
 - Bootstrap.server.luau initializes the hostile manager.
-- Service.luau has only a school-bot exclusion in its kill-count listener.
+- Service.luau has only a facility-bot exclusion in its kill-count listener.
 - Five integrations: canPlayerDamageHumanoid, Blaster server script, ShopServer,
   SubPlaceKillTracker and TDMServer receive narrow bot damage/reward handling.
 - tools/sync_place.py registers the replacement modules and migrates their names;

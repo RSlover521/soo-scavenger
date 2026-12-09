@@ -24,12 +24,12 @@ of 10. It now sells for exactly **900 Scavenger Cash**.
 | --- | ---: | ---: | --- |
 | Field Bandage (`bandage`) | 8 | 300 | Common, 80% of medical rolls; +30 healing competes with sale value |
 | Copper Wire (`copper`) | 12 | 900 | Common useful component; perimeter-only source |
-| Pocket Watch (`watch`) | 25 | 1,600 | Common collectible in perimeter/school |
+| Pocket Watch (`watch`) | 25 | 1,600 | Common collectible in the perimeter and facility |
 | First Aid Kit (`medkit`) | 20 | 1,800 | 20% of medical rolls; valuable +65 healing alternative |
-| Vintage Camera (`camera`) | 40 | 3,200 | Less common perimeter electronics; also school loot |
-| Silver Medal (`medal`) | 55 | 4,800 | School/high-value collectible |
-| Gold Chain (`chain`) | 85 | 7,500 | 10% of school rolls, more available upstairs |
-| School Trophy (`trophy`) | 120 | 12,000 | Upstairs-only valuable, 30% of high-value rolls |
+| Vintage Camera (`camera`) | 40 | 3,200 | Less common perimeter electronics; also facility loot |
+| Silver Medal (`medal`) | 55 | 4,800 | Facility/high-value collectible |
+| Gold Chain (`chain`) | 85 | 7,500 | 10% of facility rolls, more available upstairs |
+| Research Award (`trophy`) | 120 | 12,000 | Upstairs-only valuable, 30% of high-value rolls |
 | Cut Sapphire (`gem`) | 180 | 24,000 | Upstairs-only rare prize, 10% of high-value rolls |
 
 | Weapon | Classic price, unchanged | Scavenger Cash | Role |
@@ -55,7 +55,7 @@ the free Deagle lets new players make their first runs without buying a weapon.
 Existing settings are unchanged: 600-second rounds, up to four participants,
 24 one-item backpack slots, 1.2-second chest inspection, six-second extraction,
 15-second intermission and ten-second Results pause. The map contains 34 rolls:
-six perimeter chests with two rolls, four school chests with three, two upstairs
+six perimeter chests with two rolls, four facility chests with three, two upstairs
 chests with three and two medical cases with two. Loot is shared, not per player.
 
 Using the actual weighted distributions, `sum(weight * value) / sum(weight)`:
@@ -63,18 +63,18 @@ Using the actual weighted distributions, `sum(weight * value) / sum(weight)`:
 | Table | Expected value per item | Per container | Containers | Expected map supply |
 | --- | ---: | ---: | ---: | ---: |
 | Perimeter | 1,455 | 2,910 | 6 | 17,460 |
-| School | 3,330 | 9,990 | 4 | 39,960 |
+| Facility (`School` table) | 3,330 | 9,990 | 4 | 39,960 |
 | HighValue | 10,365 | 31,095 | 2 | 62,190 |
 | Medical | 600 | 1,200 | 2 | 2,400 |
 | Total | | | 14 | **122,010** |
 
-A cautious seven-item run through two perimeter chests plus one school chest
+A cautious seven-item run through two perimeter chests plus one facility chest
 averages **15,810** before contested chests, healing, drops or death. From zero,
 ceil(price / expected haul) gives 4 successful runs for AK-47, 5 for MP5 and 10
 for Sniper. Visiting only two perimeter chests averages 5,820: 9 / 12 / 26 runs.
 Adding one upstairs chest to the seven-item route gives a risky ten-item haul
 averaging 46,905: 2 / 2 / 4 runs. High-value loot is intentionally a major reward
-for risking the upper school instead of repeating the perimeter route.
+for risking the upper floors instead of repeating the perimeter route.
 
 For the ordinary 15,810 route, an assumed 60% successful extraction rate gives
 9,486 cash per attempted run, or approximately 5.3 / 6.9 / 15.8 attempts for the

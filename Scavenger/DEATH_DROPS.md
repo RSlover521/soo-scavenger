@@ -77,7 +77,7 @@ never creates an inaccessible Results bag.
 locations, checks floor slope, footprint support, standing space and direct
 access, then tries the last valid in-map player position. Queries exclude the
 dead character and other bags. Actual collision overlap avoids false rejection
-from the school's large hollow mesh bounding boxes. The invisible query probe
+from the facility's large hollow mesh bounding boxes. The invisible query probe
 is destroyed before the placement function returns, including query errors.
 See the [Roblox spatial-query contract](https://create.roblox.com/docs/reference/engine/classes/WorldRoot#GetPartsInPart).
 
@@ -131,7 +131,7 @@ replication timing, rendering, touch, or live persistence. See the current
 
 1. Cold-open the root place. Start a local server with at least three clients;
    keep a second survivor active while testing drops. Verify deployment and
-   assigned extraction still work. Do not install BuildMap over the school.
+   assigned extraction still work. Do not install BuildMap over the authored facility.
 2. Search both a treasure chest and a medical chest. Verify individual Take,
    icons/names/descriptions/values, capacity feedback, closing, and input restore
    on desktop and touch layouts. Confirm an empty chest stays searchable.

@@ -10,8 +10,10 @@ required Studio checks](Scavenger/validation/2026-10-26/mandatory-extraction/REA
 
 For Cloud Codex continuation, start with [HANDOFF.md](HANDOFF.md).
 
-Open **SOO Scavenger.rbxl** in Roblox Studio for the current integrated map. Its
-Scavenger scripts are also exported under `Scavenger/` for review and testing.
+Open **SOO Scavenger.rbxl** in Roblox Studio to explore **Alderbank Research &
+Technology**, a fictional decommissioned commercial research facility. The
+Scavenger scripts are exported under `Scavenger/` for review and testing. [Game
+Design Document](docs/planning/GDD.md#world-and-environment)
 
 **Missions [L]** adds five concurrent one-time goals with **7,750 Scavenger Cash**
 in claimable rewards, persistent progress and an optional tracker that yields to
@@ -29,7 +31,7 @@ See [implementation and Studio checklist](Scavenger/ONBOARDING.md) and
 [validation evidence](Scavenger/validation/2026-10-21/onboarding/README.md).
 
 Rounds now use weighted participant counts, private randomized starts, a rare
-school start and personal opposite-side extractions. See [configuration, design
+interior facility start and personal opposite-side extractions. See [configuration, design
 and Studio checklist](Scavenger/DEPLOYMENT.md) and
 [validation evidence](Scavenger/validation/2026-10-21/deployment/README.md).
 

@@ -5,16 +5,40 @@
 **Document owner:** Xinchen (RSlover521), CTO  
 **Purpose:** Define player-facing contracts, evidence and release scope. See the [responsibility roadmap](DRI.md) and [measurement framework](KPI.md).
 
-**Contents** · [Product](#product) · [Repository baseline](#repository-baseline) · [System register](#system-register) · [Expansion design](#expansion-design) · [Validation and decisions](#validation-and-decisions)
+**Contents** · [Product](#product) · [World and environment](#world-and-environment) · [Environment and Content Design Policy](#environment-and-content-design-policy) · [Repository baseline](#repository-baseline) · [System register](#system-register) · [Expansion design](#expansion-design) · [Validation and decisions](#validation-and-decisions)
 
-**Revision history** · 2026-12-01 · Initial audit of `28cc8d0` and incorporation of the November 30 founder amendment.
+**Revision history** · 2026-12-08 · Recorded the founder-approved Alderbank identity and permanent environment policy. · 2026-12-01 · Initial audit of `28cc8d0` and incorporation of the November 30 founder amendment.
 
 
 ## Product
 
-Scavenger is a free-to-play Roblox extraction and exploration experience. Proposed positioning: “An accessible extraction experience combining flexible difficulty, deep equipment progression, and immersive exploration.” A short, understandable first run serves casual players and the general Roblox audience. Friends need reliable squad entry, explorers need places worth investigating, and RPG players, collectors and completionists need legible long-term goals.
+Scavenger is a free-to-play Roblox extraction and exploration experience. Players recover valuable resources from fictional environments and build toward long-term equipment goals. A short, understandable first run serves casual players and the general Roblox audience. Friends need reliable squad entry, explorers need places worth investigating, and RPG players, collectors and completionists need legible long-term goals.
 
-Design pillars are readable risk before deployment, meaningful choices about what to carry and when to leave, optional cooperation, and environments that reward exploration. Prepare equipment → enter a map → explore and collect → pursue optional objectives → extract → retain eligible rewards → upgrade and prepare again. The current Cash settlement is a concrete implementation of reward retention.
+The gameplay pillars are exploration and discovery, resource collection and inventory choices, readable extraction risk, progression, optional cooperation, and environmental challenges. Room layouts and wayfinding reward investigation. Limited backpack capacity and the round deadline give players reasons to prioritize what to take and when to leave.
+
+**Core loop** · Prepare equipment and trade with NPCs → deploy → explore, collect and manage backpack space → pursue optional objectives → complete extraction at an eligible exit before the deadline → secure eligible rewards → use Cash, the stash and equipment progression to prepare for another run. The system register and linked specifications define settlement, purchased supply protection and persistence.
+
+## World and environment
+
+**Alderbank Research & Technology** is a decommissioned facility operated by a fictional commercial research and technology organization. Its perimeter and three-story red-brick building contain research workspaces, technology labs, technical archives, administration, conference spaces, equipment storage and employee amenities. Its grounds and routes lead players toward recovery opportunities and their assigned exits.
+
+Technical documents, instrument displays, sample storage and prototype workstations show what Alderbank did before closing. Corporate wayfinding, cabinet contents and item descriptions tell that story as players move through the site. Research materials and technology are thematic directions for discovery. Existing loot tables and mission rewards continue to define what players can recover.
+
+The transition reuses the existing shell, circulation, windows, finishes, lighting and approved furnishings. The working palette retains red brick, cream surfaces and muted teal accents. Changes focus on signs, room roles and player-facing descriptions. Both founders approved the Alderbank identity. Decisions about combat and other significant additions remain in [the founder review](ALDERBANK_CONTENT_REVIEW.md).
+
+## Environment and Content Design Policy
+
+Scavenger will prioritize fictional exploration environments and avoid depicting violence within educational institutions or recreating recognizable real-world locations associated with sensitive events.
+
+Environment concepts must undergo a thematic and content-safety review before entering production.
+
+Gameplay should emphasize exploration, resource collection, progression, cooperation, and environmental challenges.
+
+Both founders must approve significant changes to the game's thematic direction before substantial development resources are committed.
+
+### Future environment development
+
+Before production, review each concept's fictional premise, visual references, layout, signage, props, audio, gameplay encounters and player-facing copy. Review the playable environment for how those elements read together, including whether a space resembles a recognizable institution or conflicts with the stated setting. Record the review and both founders' decisions on significant changes to thematic direction, gameplay direction, content scope or environmental identity. Apply this policy to expansion maps and their encounters.
 
 ## Repository baseline
 
@@ -24,7 +48,7 @@ Bootstrap.server.luau gates initialization by GameMode. Service owns round/playe
 
 At the November planning baseline the read-only sync audit matched 41 exports to the 1,808-instance place. The existing CLI suite compiled 62 Luau files and passed 765 checks using deterministic Roblox API doubles. Historical Studio results cover only their recorded fixtures/revisions. This audit ran no Studio, physical-device, published DataStore or load session.
 
-The December 2 MVP audit used commit `4e6fdaf` and the updated local place. The current suite passed 1,079 deterministic checks across 76 compiled Luau files. All 50 mapped scripts match the 1,818-instance place. Current-build device play, live school traversal and private published persistence still need acceptance.
+The December 2 MVP audit used commit `4e6fdaf` and the local place at that revision. Its suite passed 1,079 deterministic checks across 76 compiled Luau files. All 50 mapped scripts matched the 1,818-instance place at that revision. Current-build device play, live Alderbank traversal and private published persistence still need acceptance.
 
 ## System register
 
@@ -34,7 +58,7 @@ SYS-001 through SYS-009 are the nine P0 groups. SYS-010 through SYS-019 are the 
 | System and purpose | Status | Design and observed implementation | Evidence | Dependencies | Acceptance and open decision | Phase · delivery · measure |
 |---|---|---|---|---|---|---|
 | SYS-001 Central lobby | IMPLEMENTED / UNTESTED | Players enter the safe trader lobby and choose Join next round. They can cancel before deployment or return through the scoreboard. Leaving mid-round forfeits unsecured loot and preserves purchased supplies. | Config.WaitingPosition, Service.Init, TESTING.md | Same-place lobby and spawn registry | Join, prepare, queue, deploy and return in a private session. Verify a queued player can deploy after a spawn becomes available. | 1 · DRI-001 · KPI-012 |
-| SYS-002 Playable map | IMPLEMENTED / UNTESTED | Authored school and perimeter with private opposite-side exits. Validate every supported start and a living player's route through the school. | MapConfig, MapCoordinates, DeploymentWorld, validation/2026-10-05/multiplayer-results.json | Cleared geometry and spawn registry | Cold-open current map and walk from each start to loot and assigned exit. Resolve reported stair traversal and interior clearance. | 1 · DRI-002 · KPI-020 |
+| SYS-002 Playable map | IMPLEMENTED / UNTESTED | Alderbank Research & Technology and its perimeter, with private opposite-side exits. | MapConfig, MapCoordinates, DeploymentWorld, validation/2026-10-05/multiplayer-results.json | Cleared geometry and spawn registry | Cold-open Alderbank and walk from each start to loot and the assigned exit. Check facility identity and room wayfinding in play. Resolve reported stair traversal and interior clearance. | 1 · DRI-002 · KPI-020 |
 | SYS-003 Round and extraction | IMPLEMENTED / UNTESTED | Queue, weighted deployment of up to four, 600-second active cap, six-second early extraction, results and reset. Timeout eliminates remaining participants. Only a completed extraction pays. | Service.StartRound/StartExtract/Secure/EndRound, Deployment.Count/Allocate, tests/deployment_runtime.luau | Map and server clock | Two consecutive rounds with multiple clients, late join, timeout, death, disconnect and cancellation. Each outcome pays at most once. Decide per-map durations. | 1 · DRI-003 · KPI-020 |
 | SYS-004 Randomized containers | IMPLEMENTED | Shared containers roll location tables and transfer individual item instances with capacity checks. Historical multi-client contention and current logic verified. | Ledger.Roll/TakeInstance, Service.Loot/TakeItem, tests/runtime.luau, validation/2026-10-05/container-results.json | Catalog and server-owned chest state | Seeded rolls stay within pool and capacity. One simultaneous claim wins. Repeat physical prompts on release build, especially C06. Decide later difficulty tables. | 1 · DRI-004 · KPI-023 |
 | SYS-005 Inventory and stash | IMPLEMENTED / UNTESTED | 24-slot bag, purchased supply protection and secured stash. Ordinary eligible loot converts to Cash at extraction. Stash handles secured value including cash-limit overflow. | Ledger.Secure/PersistentItems, Service.Sell, tests/economy_runtime.luau, ECONOMY.md | Profiles and ledger | Fill last slot, extract, sell and rejoin with conserved items and value in disposable store. Decide whether manual stash deposits belong beyond MVP. | 1 · DRI-005 · KPI-009 |
@@ -66,7 +90,7 @@ The October 5 multiplayer record covers simultaneous chest claims and safe-state
 
 ## Expansion design
 
-These are directions for the long-term design. P2 additions require player demand and P3 options carry no implementation commitment. The tier assignments below are proposed. Evaluate each family under DRI-031 and KPI-046 before scheduling it in phase 5.
+These are directions for the long-term design. P2 additions require player demand and P3 options carry no implementation commitment. The tier assignments below are proposed. Evaluate each family under DRI-031 and KPI-046 before scheduling it in phase 5. Apply the Environment and Content Design Policy before any environment concept enters production.
 
 | System | Status and purpose | Requirements and decision | Dependency and evidence today | Acceptance if selected |
 |---|---|---|---|---|

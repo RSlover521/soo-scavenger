@@ -1,6 +1,6 @@
 # Scavenger UI redesign
 
-The integrated match place uses a dark industrial palette, mint interaction cues, amber earnings and warnings, square surfaces, and a mix of display type and monospaced status text. Staging layers a cinematic angle on the existing school geometry behind the deployment countdown and player identity. The primary action joins the existing deployment queue. Queued players can choose to stay in the lobby. The server continues to assign the deployment slot and private destination.
+The integrated match place uses a dark industrial palette, mint interaction cues, amber earnings and warnings, square surfaces, and a mix of display type and monospaced status text. Staging layers a cinematic angle on the existing Alderbank facility geometry behind the deployment countdown and player identity. The primary action joins the existing deployment queue. Queued players can choose to stay in the lobby. The server continues to assign the deployment slot and private destination.
 
 ## Scope and interface changes
 

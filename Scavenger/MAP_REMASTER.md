@@ -1,5 +1,7 @@
 # Alderbank campus remaster
 
+This report describes the earlier remaster. For the current Alderbank Research & Technology identity, see the [Game Design Document](../docs/planning/GDD.md#world-and-environment).
+
 The baked environment is in `SOO Scavenger.rbxl`. `RemasterCampus.luau` is the Studio Edit-mode recipe for the original place. The remastered place opens with the geometry installed.
 
 ## Audit and reconstruction
