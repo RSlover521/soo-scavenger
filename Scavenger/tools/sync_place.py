@@ -214,7 +214,7 @@ def sources():
     files = {'ReplicatedStorage.Scavenger.Config': 'Config.luau',
              'StarterPlayer.StarterPlayerScripts.ScavengerClient': 'Client.client.luau',
              'ServerScriptService.Scavenger.Bootstrap': 'Bootstrap.server.luau'}
-    for name in ('Service', 'Ledger', 'Profiles', 'Deployment', 'DeploymentConfig', 'DeploymentWorld', 'DropWorld', 'SpectatorBody'):
+    for name in ('Service', 'Ledger', 'Profiles', 'Deployment', 'DeploymentConfig', 'DeploymentWorld', 'DropWorld', 'SpectatorBody', 'Dagger'):
         files['ServerScriptService.Scavenger.' + name] = name + '.luau'
     files.update(boss_files())
     files.update(deployment_files())
@@ -379,7 +379,7 @@ if __name__ == '__main__':
     else:
         module_paths = (boss_files() | deployment_files() | drop_files() | spectator_files() |
                         onboarding_files() | rarity_files() | mission_files() | school_bot_files() |
-                        ui_files() | equipment_modules())
+                        ui_files() | equipment_modules() | {'ServerScriptService.Scavenger.Dagger': 'Dagger.luau'})
         additions = {path: replacements[path] for path in module_paths}
         place = Place(private_starts(Place(migrate_school_bots(place))))
     updated = Place(place.add_modules(additions)).patch(replacements)

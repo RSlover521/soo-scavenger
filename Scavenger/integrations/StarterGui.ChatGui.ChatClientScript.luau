@@ -51,6 +51,12 @@ ChatNotificationSound.Name = "ChatNotificationSound"
 ChatNotificationSound.SoundId = MESSAGE_SOUND_ID
 ChatNotificationSound.Volume = 0.4
 ChatNotificationSound.Parent = ChatGui
+local ChatFallbackSound = Instance.new("Sound")
+ChatFallbackSound.Name = "ChatNotificationFallback"
+ChatFallbackSound.SoundId = "rbxasset://sounds/volume_slider.ogg"
+ChatFallbackSound.Volume = 0.2
+ChatFallbackSound.PlaybackSpeed = 1.3
+ChatFallbackSound.Parent = ChatGui
 
 -- Create Chat Toggle Icon Programmatically
 local ChatToggleButton = Instance.new("ImageButton")
@@ -594,8 +600,10 @@ ReceiveMessage.OnClientEvent:Connect(function(messageId, userId, username, messa
 		processedMessageIds = {[messageId] = true}
 	end
 
-	-- Play Notification Sound
-	ChatNotificationSound:Play()
+	if not ChatNotificationSound.Playing and not ChatFallbackSound.Playing then
+		local sound = if ChatNotificationSound.IsLoaded then ChatNotificationSound else ChatFallbackSound
+		sound:Play()
+	end
 
 	if userId == 0 then
 		systemMessage(message)

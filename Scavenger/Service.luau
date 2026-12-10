@@ -15,6 +15,7 @@ local Objectives=require(script.Parent.Objectives)
 local Missions=require(script.Parent.Missions)
 local EquipmentConfig=require(RS.Scavenger.EquipmentConfig)
 local Equipment=require(script.Parent.Equipment)
+local Dagger=require(script.Parent.Dagger)
 local Service={States={},Phase="Waiting",RoundId=0,Deadline=0}
 local states=Service.States
 local map=workspace:WaitForChild("ScavengerMap")
@@ -390,6 +391,7 @@ local function restoreLoadout(player)
 		if duplicate and duplicate:IsA("Tool") then duplicate:Destroy() end
 		v.CanBeDropped=false;v.Parent=bag
 	end
+	Dagger.Give(player,bag,active)
 end
 local function bindSearch(prompt,callback)
 	local timingTolerance=0.1
@@ -733,7 +735,8 @@ local function deploy(player)
 end
 local function onCharacter(player,ch)
 	local hum=ch:WaitForChild("Humanoid",10);local root=ch:WaitForChild("HumanoidRootPart",10)
-	if not hum or not root or not states[player] or states[player].Closing or player.Character~=ch then return end
+	local backpack=player:WaitForChild("Backpack",10)
+	if not hum or not root or not backpack or not states[player] or states[player].Closing or player.Character~=ch then return end
 	Equipment.ApplyHealth(states[player],hum)
 	restoreLoadout(player);protect(player)
 	-- Preserve normal tools: manual dropping would otherwise bypass death protection.
@@ -745,7 +748,7 @@ local function onCharacter(player,ch)
 			if player:GetAttribute("SOOSpectating") and tool.Parent==ch then tool.Parent=s.Loadout end
 		end
 	end
-	for _,parent in ipairs({ch,player:WaitForChild("Backpack")}) do
+	for _,parent in ipairs({ch,backpack}) do
 		for _,tool in ipairs(parent:GetChildren()) do retain(tool) end
 		parent.ChildAdded:Connect(retain)
 	end

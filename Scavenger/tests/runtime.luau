@@ -44,8 +44,9 @@ end
 local function vector(x,y,z) return setmetatable({X=x or 0,Y=y or 0,Z=z or 0},Vec) end
 Vec.__add=function(a,b)return vector(a.X+b.X,a.Y+b.Y,a.Z+b.Z) end
 Vec.__sub=function(a,b)return vector(a.X-b.X,a.Y-b.Y,a.Z-b.Z) end
+Vec.__mul=function(a,b)return vector(a.X*b,a.Y*b,a.Z*b) end
 local CF={};CF.__index=CF
-local function cf(x,y,z) return setmetatable({Position=type(x)=='table' and x or vector(x,y,z)},CF) end
+local function cf(x,y,z) return setmetatable({Position=type(x)=='table' and x or vector(x,y,z),LookVector=vector(0,0,-1)},CF) end
 CF.__add=function(a,b) return cf(a.Position+b) end
 CF.__mul=function(a,b) return cf(a.Position+b.Position) end
 function CF:PointToObjectSpace(p) return p-self.Position end
@@ -73,6 +74,7 @@ local function object(class,name,parent)
 	o.ChildAdded=signal();o.DescendantAdded=signal();o.CharacterAdded=signal();o.CharacterRemoving=signal();o.Destroying=signal()
 	o.Event=signal();o.OnServerEvent=signal();o.Triggered=signal();o.PromptButtonHoldBegan=signal();o.PromptButtonHoldEnded=signal()
 	o.HealthChanged=signal();o.Died=signal()
+	if class=='Tool' then o.Activated=signal() end
 	if class=='Humanoid' then o.MaxHealth=100;o.Health=100 end
 	if class=='Part' or class=='SpawnLocation' then o.CFrame=cf() end
 	if parent then o.Parent=parent end
@@ -82,6 +84,7 @@ function methods:GetChildren() return table.clone(self.children) end
 function methods:FindFirstChild(name) for _,v in ipairs(self.children) do if v.Name==name then return v end end end
 function methods:WaitForChild(name) local child=self:FindFirstChild(name);assert(child,name);return child end
 function methods:FindFirstChildOfClass(class) for _,v in ipairs(self.children) do if v.ClassName==class then return v end end end
+function methods:FindFirstAncestorOfClass(class) local p=self.Parent;while p do if p:IsA(class) then return p end;p=p.Parent end end
 function methods:IsA(class) return self.ClassName==class or (class=='BasePart' and (self.ClassName=='Part' or self.ClassName=='SpawnLocation')) or (class=='Light' and self.ClassName=='PointLight') end
 function methods:GetDescendants()
 	local result={};local function visit(o)for _,child in ipairs(o:GetChildren()) do table.insert(result,child);visit(child) end end
@@ -106,6 +109,11 @@ function Players:GetPlayers() return self:GetChildren() end
 function Players:GetPlayerFromCharacter(ch) for _,p in ipairs(self.children) do if p.Character==ch then return p end end end
 local RS=object('ReplicatedStorage');RS:SetAttribute('GameMode','Scavenger')
 local SSS=object('ServerScriptService');local SS=object('ServerStorage')
+local starterPack=object('StarterPack')
+object('Tool','Deagle',starterPack):SetAttribute('damage',35)
+local blaster=object('Folder','Blaster',RS)
+object('ModuleScript','Constants',blaster)
+object('ModuleScript','canPlayerDamageHumanoid',object('Folder','Utility',blaster))
 local workspace=object('Workspace')
 function workspace:GetServerTimeNow() return now end
 local floorValid=true;local clearanceBlocked=false;local pathValid=true;local planningHook
@@ -128,10 +136,11 @@ object('RemoteEvent','FirstPersonEvent',RS)
 object('Folder','TDM',RS);object('RemoteEvent','LeaveRoom',RS.TDM)
 object('Folder','Shop',SSS);object('BindableEvent','RoundPhase',SSS.Shop)
 object('Folder','Blaster',SSS);object('Folder','Events',SSS.Blaster);object('BindableEvent','Eliminated',SSS.Blaster.Events)
+object('BindableEvent','Tagged',SSS.Blaster.Events)
 local modules=object('Folder','Scavenger',SSS)
-for _,name in ipairs({'Service','Ledger','Profiles','Deployment','DeploymentConfig','DeploymentWorld','DropWorld','SpectatorBody','Tutorial','Objectives','ObjectiveConfig','Missions','MissionConfig','Equipment'}) do object('ModuleScript',name,modules) end
+for _,name in ipairs({'Service','Ledger','Profiles','Deployment','DeploymentConfig','DeploymentWorld','DropWorld','SpectatorBody','Tutorial','Objectives','ObjectiveConfig','Missions','MissionConfig','Equipment','Dagger','BossService','SchoolBotService'}) do object('ModuleScript',name,modules) end
 local Run={IsStudio=function() return true end}
-local services={Players=Players,ReplicatedStorage=RS,ServerScriptService=SSS,ServerStorage=SS,RunService=Run,DataStoreService={}}
+local services={Players=Players,ReplicatedStorage=RS,ServerScriptService=SSS,ServerStorage=SS,StarterPack=starterPack,Workspace=workspace,RunService=Run,DataStoreService={}}
 services.PathfindingService={CreatePath=function()
 	return {ComputeAsync=function(self)if planningHook then planningHook() end;self.Status=pathValid and 'Success' or 'NoPath' end,Destroy=function()end}
 end}
@@ -146,7 +155,7 @@ local env=setmetatable({game=game,workspace=workspace,task=task,os={clock=functi
 	Color3={fromRGB=function(...)return {...}end,new=function(...)return {...}end},
 	ColorSequence={new=function(...)return {...}end},
 	NumberSequence={new=function(value)return value end},NumberSequenceKeypoint={new=function(...)return {...}end},
-	Enum={Material={Fabric='Fabric'},PathStatus={Success='Success'},RaycastFilterType={Exclude='Exclude'},GuiState={Idle='Idle',Hover='Hover',Press='Press'}},
+	Enum={Material={Fabric='Fabric',SmoothPlastic='SmoothPlastic',Metal='Metal'},HighlightDepthMode={Occluded='Occluded'},PathStatus={Success='Success'},RaycastFilterType={Exclude='Exclude'},GuiState={Idle='Idle',Hover='Hover',Press='Press'}},
 	Random={new=function()return {NextNumber=function(self,a,b)return a+(b-a)*0.25 end,NextInteger=function(self,a,b)return a end}end},
 	warn=function()end,typeof=function(v)return getmetatable(v)==Vec and 'Vector3' or type(v)end}, {__index=getfenv()})
 local function loadSource(name,overrides)
@@ -156,6 +165,9 @@ end
 local C=loadSource('Config.luau');local L
 local moduleValues={Config=C}
 env.require=function(module) return assert(moduleValues[module.Name],module.Name) end
+moduleValues.Constants={DAMAGE_ATTRIBUTE='damage',AMMO_ATTRIBUTE='_ammo',RELOADING_ATTRIBUTE='_reloading'}
+moduleValues.canPlayerDamageHumanoid=loadSource('integrations/ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid.luau')
+moduleValues.Dagger=loadSource('Dagger.luau',{script=modules.Dagger})
 object('ModuleScript','EquipmentConfig',net);moduleValues.EquipmentConfig=loadSource('EquipmentConfig.luau')
 moduleValues.Equipment=loadSource('Equipment.luau')
 moduleValues.Tutorial=loadSource('Tutorial.luau')

@@ -8,7 +8,8 @@ local UIS = game:GetService("UserInputService")
 
 -- 🛠️ QUICK CONFIGURATION
 local UI = RS:GetAttribute("GameMode") == "Scavenger" and require(RS:WaitForChild("Scavenger"):WaitForChild("UI"))
-local MAX_SLOTS = 4 -- How many visible item slots you want on the mobile screen
+local WEAPON_SLOTS = 4
+local MAX_SLOTS = UI and WEAPON_SLOTS + 1 or WEAPON_SLOTS
 local ACTIVE_COLOR = UI and UI.Color.Selected or Color3.fromRGB(138, 138, 138)  -- Blue highlight when holding an item
 local INACTIVE_COLOR = UI and UI.Color.Surface or Color3.fromRGB(35, 35, 35) -- Dark gray background for empty/stored slots
 
@@ -183,7 +184,9 @@ local function _updateHotbarImpl()
 	local unassignedTools = {}
 	for _, tool in ipairs(allTools) do
 		local assignedSlot = savedSlotLayout[tool.Name]
-		if assignedSlot and assignedSlot <= MAX_SLOTS and not slotOccupied[assignedSlot] then
+		if UI and tool:GetAttribute("SOODagger") then
+			visualSlots[MAX_SLOTS].CurrentTool = tool
+		elseif assignedSlot and assignedSlot <= WEAPON_SLOTS and not slotOccupied[assignedSlot] then
 			visualSlots[assignedSlot].CurrentTool = tool
 			slotOccupied[assignedSlot] = true
 		else
@@ -193,7 +196,7 @@ local function _updateHotbarImpl()
 
 	-- Pass 2: Assign remaining tools to the first open slot
 	for _, tool in ipairs(unassignedTools) do
-		for i = 1, MAX_SLOTS do
+		for i = 1, WEAPON_SLOTS do
 			if not slotOccupied[i] then
 				visualSlots[i].CurrentTool = tool
 				slotOccupied[i] = true

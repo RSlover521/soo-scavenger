@@ -55,7 +55,7 @@ local function validateShot(player: Player, timestamp: number, blaster: Tool, or
 
 	-- Make sure the blaster has enough ammo
 	local ammo = blaster:GetAttribute(Constants.AMMO_ATTRIBUTE)
-	if ammo <= 0 then
+	if type(ammo) ~= "number" or ammo <= 0 then
 		return false
 	end
 
