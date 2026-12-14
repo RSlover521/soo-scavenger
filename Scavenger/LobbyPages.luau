@@ -97,7 +97,7 @@ end
 function renderers.Deployment(ctx)
 	local data = ctx.Data
 	local school = panel(ctx, "School", "Alderbank Research & Technology",
-		"Current map  /  Solo entry  /  PvPvE\nRecover valuables from the decommissioned research facility and its grounds, then use your assigned exit. Purchased supplies are protected under current round rules.", T.Accent)
+		"Current map  /  Solo entry  /  PvPvE\nRecover valuables from the decommissioned corporate research facility and its grounds, then use your assigned exit. Purchased supplies are protected under current round rules.", T.Accent)
 	local status = data and (data.Queued and ("Queued · " .. data.Phase) or "Waiting in the safe area") or "Loading deployment status…"
 	panel(ctx, "QueueStatus", "Local deployment queue", status)
 	queueAction(ctx, school)
@@ -154,7 +154,7 @@ function renderers.Commerce(ctx)
 	open(ctx, supplies, "Sell", "Sell items")
 	local weapons = panel(ctx, "WeaponTrader", "NPC weapon shop", "View owned and available weapons from the existing shop catalog.")
 	open(ctx, weapons, "Weapons", "Open weapon shop")
-	if data then panel(ctx, "Balance", "Scavenger Cash", UI.Cash(data.ScavengerCash), T.Accent) end
+	if data then panel(ctx, "Balance", "STASH Cash", UI.Cash(data.ScavengerCash), T.Accent) end
 end
 
 function renderers.Progression(ctx)

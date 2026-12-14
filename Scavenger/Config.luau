@@ -26,7 +26,7 @@ local C = {
 	InteractDistance = 10, ChestSearchSeconds = 4, SearchSeconds = 1.2, ExtractSeconds = 6,
 	DataStoreName = "SOO_Scavenger_v1", LeaseSeconds = 180,
 	Economy = {
-		CurrencyName = "Scavenger Cash", StartingCash = 0,
+		CurrencyName = "STASH Cash", StartingCash = 0,
 		MaxCash = 9007199254740991, -- largest exact integer; reject overflow, never truncate a payout.
 		WeaponPrices = {["AK-47"]=50000, MP5=65000, Sniper=150000},
 	},

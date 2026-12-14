@@ -16,7 +16,7 @@ C.Definitions={
 	{Id="first_discovery",Name="First Discovery",Description="Successfully search one loot chest.",Objective="ChestSearch",Target=1,Reward=500},
 	{Id="treasure_hunter",Name="Treasure Hunter",Description="Search three loot chests.",Objective="ChestSearch",Target=3,Reward=750},
 	{Id="first_payday",Name="First Payday",Description="Successfully extract carrying at least one loot item.",Objective="ExtractLoot",Target=1,Reward=1500},
-	{Id="careful_scavenger",Name="Careful Scavenger",Description="Extract with at least $5,000 of loot in a single extraction.",Objective="ExtractValue",MinimumValue=5000,Target=1,Reward=2000},
+	{Id="careful_scavenger",Name="Careful Recovery",Description="Extract with at least $5,000 of loot in a single extraction.",Objective="ExtractValue",MinimumValue=5000,Target=1,Reward=2000},
 	{Id="experienced_explorer",Name="Experienced Explorer",Description="Successfully extract three times.",Objective="Extraction",Target=3,Reward=3000},
 }
 return C

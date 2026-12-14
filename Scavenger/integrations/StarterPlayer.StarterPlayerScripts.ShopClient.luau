@@ -92,7 +92,7 @@ titleLabel.Size = UDim2.new(0.5, -10, 1, 0)
 titleLabel.Position = UDim2.new(0, 20, 0, 0)
 titleLabel.TextScaled = true
 titleLabel.BackgroundTransparency = 1
-titleLabel.Text = SCAVENGER and "SCAVENGER SHOP" or "WEAPON SHOP"
+titleLabel.Text = SCAVENGER and "STASH SHOP" or "WEAPON SHOP"
 titleLabel.Font = Enum.Font.Oswald
 titleLabel.TextSize = 22
 titleLabel.TextColor3 = TEXT_COLOR
@@ -250,13 +250,13 @@ coinsCounterLabel.Parent = coinsCounter
 local buyButtons = {}
 local shopFeedback=Instance.new("TextLabel");shopFeedback.Name="Feedback";shopFeedback.Parent=shopFrame;shopFeedback.Visible=SCAVENGER
 shopFeedback.BackgroundTransparency=1;shopFeedback.TextWrapped=true;shopFeedback.Font=Enum.Font.GothamMedium;shopFeedback.TextSize=14
-shopFeedback.TextColor3=PRICE_COLOR;shopFeedback.Text="Loading weapons and Scavenger Cash…"
+shopFeedback.TextColor3=PRICE_COLOR;shopFeedback.Text="Loading weapons and STASH Cash…"
 shopFeedback.Position=UDim2.new(0,16,1,-60);shopFeedback.Size=UDim2.new(1,-32,0,52)
 local function defaultFeedback()
-	if not catalogLoaded or not balanceLoaded then return "Loading weapons and Scavenger Cash…" end
+	if not catalogLoaded or not balanceLoaded then return "Loading weapons and STASH Cash…" end
 	if #WEAPON_CATALOG==0 then return "No weapons available. Close and reopen the shop to refresh." end
-	if not player:GetAttribute("ScavengerDataReady") then return "Loading your Scavenger profile. Purchases will be available shortly." end
-	return "Scavenger weapons stay owned across rounds and rejoins."
+	if not player:GetAttribute("ScavengerDataReady") then return "Loading your STASH profile. Purchases will be available shortly." end
+	return "Weapons stay owned across rounds and rejoins."
 end
 
 local shopBlocked
@@ -272,7 +272,7 @@ if SCAVENGER then
 	titleLabel.Font=UI.font("heading");titleLabel.TextScaled=false;titleLabel.TextSize=20;titleLabel.TextColor3=OWNED_COLOR
 	coinsFrame.Position=UDim2.fromOffset(16,46);coinsFrame.AnchorPoint=Vector2.new(0,0);coinsFrame.Size=UDim2.new(1,-32,0,40);coinsFrame.BackgroundColor3=ACCENT_COLOR
 	coinsIcon.Visible=false;coinsLabel.Position=UDim2.fromOffset(8,0);coinsLabel.Size=UDim2.new(1,-16,1,0)
-	coinsLabel.Font=Enum.Font.GothamMedium;coinsLabel.TextScaled=false;coinsLabel.TextSize=15;coinsLabel.Text="Loading Scavenger Cash…";coinsLabel.TextXAlignment=Enum.TextXAlignment.Left
+	coinsLabel.Font=Enum.Font.GothamMedium;coinsLabel.TextScaled=false;coinsLabel.TextSize=15;coinsLabel.Text="Loading STASH Cash…";coinsLabel.TextXAlignment=Enum.TextXAlignment.Left
 	closeButton.Position=UDim2.new(1,-60,0,4);closeButton.Size=UDim2.fromOffset(44,44);closeButton.BackgroundColor3=ACCENT_COLOR;closeCorner.CornerRadius=UDim.new(0,UI.Radius.Sharp)
 	closeButton.Modal=true
 	closeButton.Font=Enum.Font.GothamBold;closeButton.TextScaled=false;closeButton.TextSize=16

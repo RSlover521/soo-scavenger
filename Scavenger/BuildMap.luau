@@ -30,7 +30,7 @@ for _,def in ipairs(C.Containers) do
 		part(model,"CrossVertical",Vector3.new(0.3,1.2,0.1),cf*CFrame.new(0,0,-1.59),Color3.fromRGB(57,139,103))
 		part(model,"CrossHorizontal",Vector3.new(1.2,0.3,0.1),cf*CFrame.new(0,0,-1.6),Color3.fromRGB(57,139,103))
 	end
-	local prompt=Instance.new("ProximityPrompt");prompt.Name="Search";prompt.ActionText="Search";prompt.ObjectText=def.Area;prompt.MaxActivationDistance=C.InteractDistance;prompt.RequiresLineOfSight=false;prompt.Enabled=false;prompt.Parent=base
+	local prompt=Instance.new("ProximityPrompt");prompt.Name="Search";prompt.ActionText="Search";prompt.ObjectText="Loot Chest";prompt.MaxActivationDistance=C.InteractDistance;prompt.RequiresLineOfSight=false;prompt.Enabled=false;prompt.Parent=base
 	prompt.HoldDuration=C.ChestSearchSeconds
 end
 for _,def in ipairs(Locations.Extractions) do
@@ -41,8 +41,8 @@ for _,def in ipairs(Locations.Extractions) do
 	local p=Instance.new("ProximityPrompt");p.Name="Extract";p.Enabled=false;p.Parent=beacon
 end
 local trader=part(map,"Trader",Vector3.new(3,3,2),CFrame.new(C.WaitingPosition+Vector3.new(10,-1,0)),Color3.fromRGB(70,111,98))
-label(trader,"SAFE AREA / SECURED STASH\nSELL FOR SCAVENGER CASH",Color3.fromRGB(124,255,176),45)
-local trade=Instance.new("ProximityPrompt");trade.Name="Trade";trade.ActionText="Sell secured loot";trade.ObjectText="Scavenger trader";trade.HoldDuration=0.5;trade.MaxActivationDistance=10;trade.Parent=trader
+label(trader,"SAFE AREA / SECURED STASH\nSELL FOR STASH CASH",Color3.fromRGB(124,255,176),45)
+local trade=Instance.new("ProximityPrompt");trade.Name="Trade";trade.ActionText="Sell secured loot";trade.ObjectText="STASH trader";trade.HoldDuration=0.5;trade.MaxActivationDistance=10;trade.Parent=trader
 -- Reuse the existing waiting platform; small rails stop idle players walking off.
 local center=workspace.WaitingPlatform.Position
 for _,x in ipairs({-15,15}) do part(map,"WaitingRail",Vector3.new(0.5,5,30),CFrame.new(center+Vector3.new(x,3,0)),Color3.fromRGB(50,69,65)).Transparency=0.4 end

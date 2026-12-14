@@ -420,12 +420,12 @@ check('safe-area reset preserves normal loadout too',a.Backpack:FindFirstChild('
 advance(C.IntermissionSeconds)
 local sa=S.States[a]
 local requestChest=map.Containers.C03
-local promptsShowLocations=true
+local promptsUseGenericLabel=true
 for _,container in ipairs(map.Containers:GetChildren()) do
-	promptsShowLocations=promptsShowLocations and container.Base.Search.ObjectText==container:GetAttribute('Area')
+	promptsUseGenericLabel=promptsUseGenericLabel and container.Base.Search.ObjectText=='Loot Chest'
 	assert(container.Base.Search.HoldDuration==4,container.Name)
 end
-check('all chest prompts show locations after service initialization',promptsShowLocations)
+check('all chest prompts use a generic label after service initialization',promptsUseGenericLabel)
 local search=requestChest.Base.Search
 a.Character:PivotTo(cf(map.Containers.C10.Base.Position))
 search.PromptButtonHoldBegan:Fire(a)

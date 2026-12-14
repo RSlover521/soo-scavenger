@@ -27,7 +27,7 @@ function M.Start(options)
 	local panel=frame(gui,"Missions");panel.AnchorPoint=Vector2.new(.5,.5);panel.Position=UDim2.fromScale(.5,.5);panel.Visible=false;panel.SelectionGroup=true
 	local title=label(panel,"Title",12,28,22,white)
 	UI.type(title,"display",22,white);title.Text="GUIDED MISSIONS"
-	label(panel,"Subtitle",44,36,12,muted).Text="One-time goals · Rewards add to your Scavenger Cash"
+	label(panel,"Subtitle",44,36,12,muted).Text="One-time goals · Rewards add to your STASH Cash"
 	local close=button(panel,"Close","×",function()setOpen(false)end);close.Position=UDim2.new(1,-56,0,4);close.Size=UDim2.fromOffset(44,44);close.Modal=true
 	local list=Instance.new("ScrollingFrame");list.Name="List";list.Position=UDim2.fromOffset(12,84);list.Size=UDim2.new(1,-24,1,-192)
 	list.BackgroundTransparency=1;list.BorderSizePixel=0;list.ScrollBarThickness=5;list.AutomaticCanvasSize=Enum.AutomaticSize.Y;list.CanvasSize=UDim2.new();list.Parent=panel

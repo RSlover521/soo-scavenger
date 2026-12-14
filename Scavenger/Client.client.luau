@@ -327,7 +327,7 @@ render=function(d,openLoot)
 	bag.Heal.Active=not pending and d.Status=="Active";bag.Heal.AutoButtonColor=bag.Heal.Active
 	save.Text=d.SessionOnly and "Studio session: cash, stash and equipment last for this play session." or
 		(d.SaveStatus=="Save failed" and "SAVE FAILED — recent progress may not have saved." or
-		(d.SaveStatus=="Saving" and "Saving Scavenger Cash, stash and equipment…" or "Scavenger Cash, stash and equipment save to your profile."))
+		(d.SaveStatus=="Saving" and "Saving STASH Cash, stash and equipment…" or "STASH Cash, stash and equipment save to your profile."))
 	feedback.Text=pending and "Waiting for server…" or (os.clock()<feedbackUntil and feedbackText or (tab=="Chest" and (full and "Backpack full. Open Backpack and drop an item." or "Shared loot: choose items to take. Others can take them too.") or (d.CanDrop and "Drop permanently discards an item and frees one slot." or "Backpack changes are available during an active round.")))
 	feedback.TextColor3=os.clock()<feedbackUntil and feedbackColor or amber
 end

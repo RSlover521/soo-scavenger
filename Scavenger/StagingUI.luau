@@ -3,6 +3,7 @@ local Config = require(script.Parent.Config)
 local MapConfig = require(script.Parent.MapConfig)
 local color, size = UI.Color, UI.Size
 local Staging = {}
+local mapDescription = "Alderbank is a fictional corporate research and development office building with labs. Search its abandoned halls for valuable resources."
 
 local nav = {"Map", "Pack", "Market", "Gear", "Missions", "Help", "Settings"}
 local icons = {
@@ -49,6 +50,7 @@ end
 function Staging.start(gui, player, actions)
 	local input = game:GetService("UserInputService")
 	local selection = game:GetService("GuiService")
+	local textService = game:GetService("TextService")
 	local pg = gui.Parent
 	-- Keep controls in the HUD's safe area while covering the world behind its insets.
 	local backdrop = UI.make("ScreenGui", pg, "ScavengerStagingBackdrop", {
@@ -77,7 +79,7 @@ function Staging.start(gui, player, actions)
 	mast.BackgroundTransparency = .14
 	UI.line(mast, "Rule", UDim2.new(0, 0, 1, -1), UDim2.new(1, 0, 0, 1))
 	local brandBar = UI.line(mast, "BrandMark", UDim2.new(), UDim2.new(), color.Accent)
-	local brand = singleLine(UI.label(mast, "Wordmark", UDim2.new(), UDim2.new(), "SCAVENGER", color.Accent, "display", 26))
+	local brand = singleLine(UI.label(mast, "Wordmark", UDim2.new(), UDim2.new(), "STASH", color.Accent, "display", 26))
 	local portrait = UI.make("ImageLabel", mast, "Portrait", {
 		AnchorPoint = Vector2.new(1, .5), BackgroundColor3 = color.Raised, BorderSizePixel = 0,
 		Image = player.UserId > 0 and string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", player.UserId) or "",
@@ -101,12 +103,13 @@ function Staging.start(gui, player, actions)
 	arrowWell.BackgroundTransparency = .84
 	local arrow = UI.label(arrowWell, "Arrow", UDim2.new(), UDim2.fromScale(1, 1), "→", color.Background, "heading", 25)
 	arrow.TextXAlignment = Enum.TextXAlignment.Center
-
-	local details = UI.make("Frame", room, "MapDetails", {BackgroundTransparency = 1})
-	local mapTag = singleLine(UI.label(details, "Tag", UDim2.new(), UDim2.new(1, 0, 0, 16), "DEPLOYMENT AREA", color.Accent, "mono", size.Caption))
-	local mapName = singleLine(UI.label(details, "MapName", UDim2.fromOffset(0, 16), UDim2.new(1, 0, 0, 28), "Alderbank", color.Text, "heading", 23))
-	local loadout = singleLine(UI.label(details, "Loadout", UDim2.fromOffset(0, 46), UDim2.new(1, 0, 0, 18), "", color.Muted, "mono", size.Caption))
-	for _, label in ipairs({mapTag, mapName, loadout}) do
+	local details = UI.line(room, "MapDetails", UDim2.new(), UDim2.new(), color.Background)
+	details.BackgroundTransparency = UI.Alpha.Hud
+	local mapTag = singleLine(UI.label(details, "Tag", UDim2.new(), UDim2.new(), "DEPLOYMENT AREA", color.Muted, "mono", size.Caption))
+	local mapName = singleLine(UI.label(details, "MapName", UDim2.new(), UDim2.new(), "Alderbank", color.Accent, "display", 28))
+	local description = UI.label(details, "MapDescription", UDim2.new(), UDim2.new(), mapDescription, color.Text)
+	local loadout = singleLine(UI.label(details, "Loadout", UDim2.new(), UDim2.new(), "", color.Muted, "mono", size.Caption))
+	for _, label in ipairs({mapTag, mapName, description, loadout}) do
 		label.TextXAlignment = Enum.TextXAlignment.Right
 	end
 	local notice = UI.panel(room, "Notification", UDim2.new(), UDim2.new(), true)
@@ -191,11 +194,40 @@ function Staging.start(gui, player, actions)
 
 		local bottom = view.Y - dockHeight
 		local available = bottom - headerHeight
-		local dense = available < 220
 		local heroWidth = sideBySide and math.min(math.floor(view.X * .48), 540) or math.min(navWidth, 475)
-		local heroHeight = dense and 153 or available < 320 and 211 or 314
-		local heroY = sideBySide and headerHeight + math.max(0, math.floor((available - heroHeight) * .47))
-			or math.max(headerHeight, bottom - heroHeight - (dense and 0 or 15))
+		local pad = UI.Space.Inset
+		local detailWidth = math.min(360, sideBySide and navWidth - heroWidth - pad or navWidth)
+		local descriptionWidth = math.max(1, detailWidth - pad * 2)
+		local compactDetails = available < 230 or detailWidth < 300
+		mapName.TextSize = compactDetails and 21 or 28
+		description.TextSize = compactDetails and 13 or 15
+		local descriptionHeight = math.ceil(textService:GetTextSize(
+			mapDescription, description.TextSize, description.Font, Vector2.new(descriptionWidth, 1000)
+		).Y) + 3
+		local nameHeight = mapName.TextSize + 5
+		local descriptionY = 22 + nameHeight + 4
+		local loadoutY = descriptionY + descriptionHeight + 6
+		loadout.Visible = sideBySide and view.X >= 760
+		local detailsHeight = loadout.Visible and loadoutY + 22 or loadoutY + 2
+		local detailsY = bottom - UI.Space.Small - detailsHeight
+		local detailsX = view.X - inset - detailWidth
+		details.Position = UDim2.fromOffset(detailsX, detailsY)
+		details.Size = UDim2.fromOffset(detailWidth, detailsHeight)
+		mapTag.Position = UDim2.fromOffset(pad, 8)
+		mapTag.Size = UDim2.fromOffset(descriptionWidth, 14)
+		mapName.Position = UDim2.fromOffset(pad, 22)
+		mapName.Size = UDim2.fromOffset(descriptionWidth, nameHeight)
+		description.Position = UDim2.fromOffset(pad, descriptionY)
+		description.Size = UDim2.fromOffset(descriptionWidth, descriptionHeight)
+		loadout.Position = UDim2.fromOffset(pad, loadoutY)
+		loadout.Size = UDim2.fromOffset(descriptionWidth, 15)
+
+		local heroBottom = sideBySide and bottom or detailsY - pad
+		local heroAvailable = heroBottom - headerHeight
+		local dense = heroAvailable < 220
+		local heroHeight = dense and 153 or heroAvailable < 320 and 211 or 314
+		local heroY = sideBySide and headerHeight + math.max(0, math.floor((heroAvailable - heroHeight) * .47))
+			or math.max(headerHeight, heroBottom - heroHeight)
 		hero.Position = UDim2.fromOffset(inset, heroY)
 		hero.Size = UDim2.fromOffset(heroWidth, heroHeight)
 		status.Size = UDim2.new(1, 0, 0, 16)
@@ -227,18 +259,16 @@ function Staging.start(gui, player, actions)
 		balance.TextSize = dense and 12 or 14
 		capacity.TextSize = balance.TextSize
 		local buttonHeight = dense and size.Touch or heroHeight == 211 and 48 or 56
-		queue.Position = UDim2.new(0, 0, 1, -buttonHeight)
-		queue.Size = UDim2.new(1, 0, 0, buttonHeight)
-		queueLabel.TextSize = dense and 15 or 18
-
-		local detailWidth = sideBySide and math.min(300, navWidth - heroWidth - 12) or navWidth
-		details.Visible = sideBySide or heroY - headerHeight >= 90
-		details.Position = UDim2.fromOffset(view.X - inset - detailWidth, sideBySide and bottom - 77 or heroY - 59)
-		details.Size = UDim2.fromOffset(detailWidth, 66)
-		mapName.TextSize = dense and 17 or 23
-		loadout.Visible = sideBySide and view.X >= 760
-		noticeFits = sideBySide or heroY - headerHeight >= 50
-		notice.Position = UDim2.fromOffset(sideBySide and view.X - inset - detailWidth or inset, headerHeight + 6)
+		local buttonWidth = math.min(heroWidth, math.clamp(math.floor(navWidth * .36), 112, 300))
+		queue.Position = UDim2.fromOffset(0, heroHeight - buttonHeight)
+		queue.Size = UDim2.fromOffset(buttonWidth, buttonHeight)
+		arrowWell.Visible = buttonWidth >= 206
+		queueLabel.Position = UDim2.fromOffset(arrowWell.Visible and 16 or 6, 0)
+		queueLabel.Size = UDim2.new(1, arrowWell.Visible and -68 or -12, 1, 0)
+		queueLabel.TextXAlignment = arrowWell.Visible and Enum.TextXAlignment.Left or Enum.TextXAlignment.Center
+		queueLabel.TextSize = arrowWell.Visible and 18 or (buttonWidth < 146 and 13 or 15)
+		noticeFits = sideBySide and detailsY >= headerHeight + 54 or heroY - headerHeight >= 50
+		notice.Position = UDim2.fromOffset(sideBySide and detailsX or inset, headerHeight + 6)
 		notice.Size = UDim2.fromOffset(detailWidth, 42)
 		showFeedback()
 		shade.Visible = sideBySide
@@ -350,7 +380,7 @@ function Staging.start(gui, player, actions)
 			counter.Text = nextCountdown
 			counter.TextColor3 = counting and color.Warning or color.Text
 		end
-		local timerSize = hero.Size.Y.Offset == 153 and 16 or counting and 30 or 20
+		local timerSize = counter.Size.Y.Offset == 20 and 16 or counting and 30 or 20
 		if counter.TextSize ~= timerSize then counter.TextSize = timerSize end
 		if lastData ~= data then
 			lastData = data

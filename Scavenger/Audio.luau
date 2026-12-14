@@ -1,10 +1,11 @@
 local SoundService = game:GetService("SoundService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Audio = {}
 
 Audio.LobbyMusic = {
-	SoundId = "", -- Set to rbxassetid:// followed by the approved Late Summer audio ID.
+	SoundId = "rbxassetid://124860694279568", -- Late Summer
 	Volume = 0.22,
 }
 Audio.EffectsVolume = 0.8
@@ -141,29 +142,35 @@ function Audio.Start(player)
 
 	local net = ReplicatedStorage:WaitForChild("Scavenger")
 	local music = createSound(folder, "LobbyMusic", Audio.LobbyMusic.SoundId)
+	local lobbyVolume = math.clamp(Audio.LobbyMusic.Volume, 0, 1)
 	music.Looped = true
-	music.Volume = math.clamp(Audio.LobbyMusic.Volume, 0, 1)
-	local musicStarted = false
+	music.Volume = lobbyVolume
+	local fadeOut = TweenService:Create(music, TweenInfo.new(0.8, Enum.EasingStyle.Linear), {Volume = 0})
 	local musicWanted = false
+	fadeOut.Completed:Connect(function(state)
+		if state == Enum.PlaybackState.Completed and not musicWanted then
+			music:Stop()
+		end
+	end)
 	local function updateMusic()
 		local status = player:GetAttribute("ScavengerStatus")
 		local inLobby = status == "Waiting" or status == "Extracted" or status == "Loading"
 			or (status == "Eliminated" and net:GetAttribute("Phase") ~= "Active")
 		local wanted = inLobby and not player:GetAttribute("SOOSpectating")
-			and music.SoundId ~= "" and music.Volume > 0
+			and music.SoundId ~= "" and lobbyVolume > 0
 		if wanted == musicWanted then
 			return
 		end
 		musicWanted = wanted
 		if wanted then
-			if musicStarted then
-				music:Resume()
-			else
-				musicStarted = true
-				music:Play()
-			end
+			fadeOut:Cancel()
+			music:Stop()
+			music.Volume = lobbyVolume
+			music:Play()
+		elseif status == "Active" then
+			fadeOut:Play()
 		else
-			music:Pause()
+			music:Stop()
 		end
 	end
 

@@ -117,7 +117,7 @@ do
 	local loot={Id='round:chest',Name='Test Chest',Title='Loot Chest',Items={{InstanceId='three',Id='gem',Name='Cut Sapphire',Value=24000}}}
 	local full=uiData({Count=2,UnsecuredValue=3300,CarriedLootValue=2500,Backpack=carried,Container=loot,OpenLoot=true})
 	show(full)
-	check('chest snapshot opens manual loot interface with a generic title and carried total',bag.Visible and bag.Title.Text=='Loot Chest' and bag.Total.Text=='Loot value 2500  ·  Scavenger Cash 50000')
+	check('chest snapshot opens manual loot interface with a generic title and carried total',bag.Visible and bag.Title.Text=='Loot Chest' and bag.Total.Text=='Loot value 2500  ·  STASH Cash 50000')
 	check('chest shows item sell value and field readout shows only carried value',scroll.Item.Content.Header.Details.Value.Text=='24000 Cash sell value' and hud.Summary.Readout.CarriedValue.Text=='2500' and not hud.Summary:FindFirstChild('Secured'))
 	local take=actions()[1];local requests=#net.Action.Requests;take.Activated:Fire()
 	check('full backpack disables client Take and sends no request',take.Text=='Full' and not take.Active and #net.Action.Requests==requests)
@@ -129,7 +129,7 @@ do
 	requests=#net.Action.Requests;actions()[2].Activated:Fire()
 	check('pending inventory request blocks repeated and other item clicks',#net.Action.Requests==requests and not actions()[1].Active and actions()[1].Text=='Wait…')
 	show(uiData({Count=1,UnsecuredValue=1600,Backpack={carried[2]},Container=loot}))
-	check('drop snapshot updates capacity and total while backpack stays open',bag.Visible and bag.Title.Text=='YOUR BACKPACK' and bag.Capacity.Text=='1 / 2 slots' and bag.Total.Text=='Loot value 1600  ·  Scavenger Cash 50000')
+	check('drop snapshot updates capacity and total while backpack stays open',bag.Visible and bag.Title.Text=='YOUR BACKPACK' and bag.Capacity.Text=='1 / 2 slots' and bag.Total.Text=='Loot value 1600  ·  STASH Cash 50000')
 	check('unrelated inventory snapshot cannot release pending request',not actions()[1].Active)
 	show(uiData({Count=1,UnsecuredValue=1600,Backpack={carried[2]},Container=loot,ActionResult={Id=dropRequest[4],Ok=true,Message='Discarded Copper Wire.'}}))
 	check('matching inventory acknowledgement releases controls and shows success',actions()[1].Active and bag.Feedback.Text=='Discarded Copper Wire.')
@@ -170,7 +170,7 @@ do
 	check('short landscape panel retains scrolling item area and full-size actions',bag.Size.Y.Offset==250 and scroll.Size.Y.Offset==-169 and bag.Size.Y.Offset+scroll.Size.Y.Offset>=80 and not bag.Total.Visible and not bag.Save.Visible and bag.Heal.Size.Y.Offset==44)
 	check('short landscape notices sit beside the summary without overlap',hud.Notice.Position.X.Offset+hud.Notice.Size.X.Offset<=hud.AbsoluteSize.X+hud.Summary.Position.X.Offset-hud.Summary.Size.X.Offset)
 	show(uiData({Count=1,UnsecuredValue=1600,Backpack={carried[2]}}))
-	check('compact layout still displays carried value and capacity',string.find(bag.Capacity.Text,'1 / 2 slots',1,true) and string.find(bag.Capacity.Text,'Loot value 1600',1,true) and string.find(bag.Capacity.Text,'Scavenger Cash 50000',1,true))
+	check('compact layout still displays carried value and capacity',string.find(bag.Capacity.Text,'1 / 2 slots',1,true) and string.find(bag.Capacity.Text,'Loot value 1600',1,true) and string.find(bag.Capacity.Text,'STASH Cash 50000',1,true))
 	show(uiData({Count=1,Backpack={carried[2]}}));actions()[1].Activated:Fire();requests=#net.Action.Requests
 	local expiredId=net.Action.Requests[requests][4];now+=5.1;Run.RenderStepped:Fire()
 	check('inventory timeout clears pending state and requests authoritative refresh',actions()[1].Active and net.Action.Requests[#net.Action.Requests][1]=='Sync' and string.find(bag.Feedback.Text,'response delayed',1,true))
@@ -436,7 +436,7 @@ do
 		return screen,title,priceText
 	end
 	local cashUI,cashTitle,cashPrice=shopUI('Scavenger')
-	check('Scavenger shop and persistent counter label correct currency',cashPrice=='Price: 50000 Scavenger Cash' and cashTitle.CoinsFrame.CoinsLabel.Text=='50000 Scavenger Cash' and cashUI.CoinsCounter.CoinsLabel.Text=='50000 Scavenger Cash')
+	check('Scavenger shop and persistent counter label correct currency',cashPrice=='Price: 50000 STASH Cash' and cashTitle.CoinsFrame.CoinsLabel.Text=='50000 STASH Cash' and cashUI.CoinsCounter.CoinsLabel.Text=='50000 STASH Cash')
 	local buy=cashUI.ShopFrame.WeaponList['AK-47'].BuyButton;shop.BuyWeapon.Requests={}
 	local shopToggle=uiPlayer.PlayerGui.WeaponShopToggle.ShopToggle
 	uiPlayer.PlayerGui:SetAttribute('ScavengerMarketOpen',true);shopToggle.Activated:Fire()
@@ -456,8 +456,8 @@ do
 	check('shop pending purchase blocks repeated clicks',#shop.BuyWeapon.Requests==1 and buy.Text=='Buying…' and not buy.Active)
 	shop.UpdateShop.OnClientEvent:Fire(50000,{})
 	check('unrelated cash updates do not release pending purchase',not buy.Active)
-	shop.UpdateShop.OnClientEvent:Fire(50000,{}, {Id=purchase[2],Ok=false,Message='Insufficient Scavenger Cash.'})
-	check('shop failure restores controls and reports server reason',buy.Active and cashUI.ShopFrame.Feedback.Text=='Insufficient Scavenger Cash.')
+	shop.UpdateShop.OnClientEvent:Fire(50000,{}, {Id=purchase[2],Ok=false,Message='Insufficient STASH Cash.'})
+	check('shop failure restores controls and reports server reason',buy.Active and cashUI.ShopFrame.Feedback.Text=='Insufficient STASH Cash.')
 	shop.UpdateShop.OnClientEvent:Fire(49999,{})
 	buy.Activated:Fire()
 	check('unaffordable weapon says Need Cash and cannot request purchase',buy.Text=='Need Cash' and not buy.Active and #shop.BuyWeapon.Requests==1)

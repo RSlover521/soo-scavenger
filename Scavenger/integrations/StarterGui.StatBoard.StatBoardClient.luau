@@ -575,7 +575,7 @@ teamSwitchSection.Parent = playersTab
 teamSwitchSection.Visible = not SCAVENGER
 if SCAVENGER then
  for _,v in ipairs(playersTab:GetDescendants()) do
-  if v:IsA("TextLabel") and string.find(string.lower(v.Text),"blue") then v.Text="SCAVENGERS" end
+  if v:IsA("TextLabel") and string.find(string.lower(v.Text),"blue") then v.Text="PLAYERS" end
   if v:IsA("TextLabel") and string.find(string.lower(v.Text),"red team") then v.Text="" end
  end
 end

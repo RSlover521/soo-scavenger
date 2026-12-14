@@ -168,9 +168,9 @@ local function saveProfile(player,s)
 		-- Freeze reward mutations immediately after a failed save/lease loss.
 		if s.Status=="Active" then Service.Drop(player) end
 		status(player,"SaveFailed");protect(player)
-		Service.Send(player,"Scavenger profile saving failed. Rejoin shortly; recent progress may not have saved.")
+		Service.Send(player,"STASH profile saving failed. Rejoin shortly; recent progress may not have saved.")
 		finishIfEmpty()
-		player:Kick("Scavenger profile saving is unavailable. Rejoin shortly; recent progress may not have saved.")
+		player:Kick("STASH profile saving is unavailable. Rejoin shortly; recent progress may not have saved.")
 	end
 	return saved
 end
@@ -365,18 +365,18 @@ end
 function Service.TryPurchase(player,weaponName,deliver)
 	local s=states[player];local price=C.Economy.WeaponPrices[weaponName]
 	if player:GetAttribute("SOOSpectating") then return false,"Purchases are unavailable while spectating." end
-	if not s or s.Closing or s.SaveFailed or not player.Parent or not player:GetAttribute("ScavengerDataReady") then return false,"Your Scavenger profile is not ready. Please wait." end
+	if not s or s.Closing or s.SaveFailed or not player.Parent or not player:GetAttribute("ScavengerDataReady") then return false,"Your STASH profile is not ready. Please wait." end
 	if not alive(player) then return false,"Wait until you respawn to purchase a weapon." end
 	if not price then return false,"That weapon is unavailable." end
 	if s.OwnedWeapons[weaponName] then return false,"You already own "..weaponName.."." end
-	if s.ScavengerCash<price then return false,"Insufficient Scavenger Cash. You need "..(price-s.ScavengerCash).." more." end
+	if s.ScavengerCash<price then return false,"Insufficient STASH Cash. You need "..(price-s.ScavengerCash).." more." end
 	-- Shop delivery clones a validated template without yielding. Commit ownership
 	-- and cash together before UI/save callbacks can run; client only supplies a name.
 	if not deliver(player,weaponName) then return false,"Weapon delivery failed. Your cash was not charged." end
 	s.OwnedWeapons[weaponName]=true;s.ScavengerCash-=price
 	publishCash(player,s);Service.Send(player,"Purchased "..weaponName.." for "..price.." "..C.Economy.CurrencyName..".")
 	task.spawn(saveProfile,player,s)
-	return true,"Purchased "..weaponName..". Owned across Scavenger rounds."
+	return true,"Purchased "..weaponName..". Owned across STASH rounds."
 end
 local function keepLoadout(player)
 	local s=states[player];if not s then return end
@@ -772,7 +772,7 @@ local function addPlayer(player)
 	player.Neutral=true;player.Team=nil;player:SetAttribute("ScavengerStatus","Loading")
 	player:SetAttribute("Kills",0);player:SetAttribute("Deaths",0)
 	local profile=Profiles.Load(player)
-	if not profile then loading[player]=nil; player:Kick("Your Scavenger stash could not be safely loaded. Please rejoin shortly.");return end
+	if not profile then loading[player]=nil; player:Kick("Your STASH inventory could not be safely loaded. Please rejoin shortly.");return end
 	local folder=Instance.new("Folder");folder.Name=tostring(player.UserId);folder.Parent=storage
 	local carried,items=L.RestoreItems(profile.CarriedItems)
 	local s={Status="Waiting",Queued=false,Unsecured=carried,BackpackItems=items,WeaponAmmo=profile.WeaponAmmo or table.clone(C.Marketplace.StarterLoaded),Secured=profile.Secured,ScavengerCash=profile.ScavengerCash,OwnedWeapons=profile.OwnedWeapons,SessionOnly=profile.SessionOnly,Loadout=folder,Participated=-1,LeaseToken=profile.LeaseToken}
@@ -949,7 +949,7 @@ function Service.Init()
 		local sign=m.Base:FindFirstChild("Label")
 		if sign and sign:IsA("BillboardGui") then sign:Destroy() end
 		local prompt=m.Base.Search
-		prompt.ObjectText=m:GetAttribute("Area") or "Loot Chest"
+		prompt.ObjectText="Loot Chest"
 		prompt.HoldDuration=C.ChestSearchSeconds
 		bindSearch(prompt,function(p)Service.Loot(p,m)end)
 	end

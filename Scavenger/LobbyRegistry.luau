@@ -38,7 +38,7 @@ local features = {
 	{"Sockets", "Workshop", "Sockets, sets & rerolls", "Deferred", "Inspect gem sockets, set bonuses and modifier reroll options."},
 	{"Party", "Social", "Party & squad matchmaking", "Planned", "Invite friends, manage a party and queue together at a selected difficulty."},
 	{"Community", "Social", "Clans & player profiles", "Deferred", "Find clans and view player profiles if these community features are selected."},
-	{"Leaderboards", "Social", "Leaderboards", "Unverified", "Independent Scavenger rankings need verification. The current round scoreboard is available during play."},
+	{"Leaderboards", "Social", "Leaderboards", "Unverified", "Independent STASH rankings need verification. The current round scoreboard is available during play."},
 	{"TeamGuidance", "Social", "Squad guidance", "Deferred", "Coordinate with pings and shared objectives when squad guidance is available."},
 	{"Cosmetics", "Support", "Cosmetic customization", "Deferred", "Customize your appearance with eligible cosmetics when customization is available."},
 	{"CosmeticOffers", "Support", "Cosmetic offers", "Planned", "Cosmetic offers and supporter entitlements require an approved catalog."},
