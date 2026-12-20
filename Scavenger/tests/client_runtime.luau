@@ -293,7 +293,9 @@ do
 	itemRow.Inspect.Activated:Fire()
 	check('optional rarity renders only from centralized metadata',string.find(bag.Inspection.Details.Stats.Text,'Display-only tier',1,true))
 	bag.Inspection.Back.Activated:Fire()
-	for _,view in ipairs({{X=1280,Y=662},{X=320,Y=510},{X=568,Y=262}}) do
+	local layoutViews={{X=1920,Y=1080},{X=1280,Y=662},{X=1024,Y=768},{X=768,Y=1024},
+		{X=390,Y=780},{X=320,Y=510},{X=320,Y=440},{X=480,Y=275},{X=568,Y=262}}
+	for _,view in ipairs(layoutViews) do
 		hud.AbsoluteSize=view;hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 		local name=itemRow.Content.Header.Details:FindFirstChild('Name')
 		check('inventory keeps slot actions reachable at '..view.X..'x'..view.Y,
@@ -503,9 +505,18 @@ do
 	check('intermission shows the real countdown and authoritative cash in staging',hud.Staging.Visible and hud.Staging.Deployment.Countdown.Text=='00:15' and string.find(hud.Staging.Deployment.Balance.Text,'50000',1,true))
 	check('staging covers device insets behind the safe-area controls',uiPlayer.PlayerGui.ScavengerStagingBackdrop.Enabled and uiPlayer.PlayerGui.ScavengerStagingBackdrop.ScreenInsets=='None')
 	check('staging capacity uses the authoritative slot count and limit',hud.Staging.Deployment.Capacity.Text=='PACK  0 / 2')
-	for _,view in ipairs({{X=1280,Y=662},{X=320,Y=510},{X=568,Y=262}}) do
+	for _,view in ipairs(layoutViews) do
 		hud.AbsoluteSize=view;hud:GetPropertyChangedSignal('AbsoluteSize'):Fire()
 		local stage=hud.Staging;local settings=stage.Navigation.Settings
+		local hero=stage.Deployment
+		local details=stage.MapDetails
+		check('lobby metrics clear objectives and queue at '..view.X..'x'..view.Y,
+			hero.Objective.Position.Y.Offset+hero.Objective.Size.Y.Offset<=hero.Balance.Position.Y.Offset and
+			hero.Balance.Position.Y.Offset+hero.Balance.Size.Y.Offset<=hero.Queue.Position.Y.Offset and
+			hero.Balance.Position.X.Offset+hero.Balance.Size.X.Offset<hero.Capacity.Position.X.Offset)
+		check('map card clears deployment at '..view.X..'x'..view.Y,
+			not details.Visible or hero.Position.X.Offset+hero.Size.X.Offset<details.Position.X.Offset or
+			hero.Position.Y.Offset+hero.Size.Y.Offset<details.Position.Y.Offset)
 		check('staging controls fit the safe viewport at '..view.X..'x'..view.Y,
 			settings.Position.X.Offset+settings.Size.X.Offset<=view.X and settings.Size.Y.Offset>=44 and
 			stage.Deployment.Queue.Size.Y.Offset>=44 and

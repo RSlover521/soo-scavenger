@@ -31,7 +31,7 @@ local hud=UI.make("Frame",gui,"Summary",{
 local readout=UI.make("Frame",hud,"Readout",{
 	Size=UDim2.new(1,0,0,56),BackgroundColor3=palette.Surface,BackgroundTransparency=.22,BorderSizePixel=0,
 })
-UI.line(readout,"Accent",UDim2.new(),UDim2.fromOffset(24,1),green)
+UI.trim(readout,palette.AccentDim)
 label(readout,"TimeLabel",UDim2.fromOffset(8,4),UDim2.new(.38,0,0,16),"TIME",muted,"mono",11)
 label(readout,"LootLabel",UDim2.new(.4,4,0,4),UDim2.new(.6,-12,0,16),"LOOT VALUE",muted,"mono",11)
 local timer=label(readout,"Timer",UDim2.fromOffset(8,18),UDim2.new(.4,-8,0,25),"",text,"mono",18)
@@ -50,9 +50,9 @@ local function layoutField(view)
 	local statusHeight=gas.Visible and (hint.Visible and 83 or 65) or hint.Visible and 65 or 46
 	local mapHeight=short and math.clamp(view.Y-190,62,98) or view.X<500 and 94 or 136
 	readout.Size=UDim2.new(1,0,0,statusHeight)
-	mapDock.Position=UDim2.fromOffset(0,statusHeight+3)
+	mapDock.Position=UDim2.fromOffset(0,statusHeight+6)
 	mapDock.Size=UDim2.new(1,0,0,mapHeight)
-	hud.Size=UDim2.fromOffset(width,statusHeight+3+mapHeight)
+	hud.Size=UDim2.fromOffset(width,statusHeight+6+mapHeight)
 end
 hint.Visible=false;gas.Visible=false;progress.Visible=false
 local bag=panel("Inventory",UDim2.fromScale(0.5,0.5),UDim2.fromOffset(560,560));bag.AnchorPoint=Vector2.new(0.5,0.5);bag.Visible=false;bag.SelectionGroup=true

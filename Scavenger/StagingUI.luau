@@ -6,14 +6,18 @@ local Staging = {}
 local mapDescription = "Alderbank is a fictional corporate research and development office building with labs. Search its abandoned halls for valuable resources."
 
 local nav = {"Map", "Pack", "Market", "Gear", "Missions", "Help", "Settings"}
+local tabColors = {
+	Map = color.Sky, Pack = color.Accent, Market = color.Warning, Gear = color.Accent,
+	Missions = color.Lilac, Help = color.Sky, Settings = color.Muted,
+}
 local icons = {
-	Map = {{1,3,16,2},{1,5,2,12},{15,5,2,12},{1,17,16,2},{8,6,2,10},{2,10,14,2}},
-	Pack = {{1,5,16,2},{1,7,2,10},{15,7,2,10},{1,17,16,2},{6,1,6,2},{6,3,2,2},{10,3,2,2}},
-	Market = {{1,5,16,2},{12,2,2,2},{15,4,2,5},{1,13,16,2},{1,11,2,5},{4,16,2,2}},
+	Map = {{1,4,5,14},{8,2,5,14},{15,4,4,14}},
+	Pack = {{3,4,14,2},{2,6,16,5},{2,11,2,7},{16,11,2,7},{4,16,12,2},{6,12,8,2},{6,1,8,3}},
+	Market = {{2,2,16,3},{1,6,5,3},{8,6,4,3},{14,6,5,3},{3,10,3,8},{14,10,3,8},{6,16,8,2},{8,11,4,5}},
 	Gear = {{1,4,16,2},{1,10,16,2},{1,16,16,2},{5,2,3,6},{11,8,3,6},{5,14,3,6}},
-	Missions = {{2,2,14,2},{2,4,2,14},{14,4,2,14},{2,18,14,2},{6,7,6,2},{6,12,6,2}},
+	Missions = {{3,3,14,2},{3,5,2,12},{15,5,2,12},{3,17,14,2},{7,1,6,5},{7,8,6,2},{7,12,6,2}},
 	Help = {{5,2,8,2},{3,4,2,3},{13,4,2,5},{8,9,7,2},{8,11,2,3},{8,16,2,2}},
-	Settings = {{1,3,16,2},{1,9,16,2},{1,15,16,2},{12,1,2,6},{5,7,2,6},{10,13,2,6}},
+	Settings = {{7,1,6,5},{7,14,6,5},{1,7,5,6},{14,7,5,6},{4,4,12,3},{4,13,12,3},{4,7,3,6},{13,7,3,6}},
 }
 local wideShade = {{0, 0}, {.22, .09}, {.42, .26}, {.64, .82}, {1, .97}}
 
@@ -84,26 +88,40 @@ function Staging.start(gui, player, actions)
 		AnchorPoint = Vector2.new(1, .5), BackgroundColor3 = color.Raised, BorderSizePixel = 0,
 		Image = player.UserId > 0 and string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", player.UserId) or "",
 	})
+	UI.trim(portrait, color.Accent)
 	local profile = singleLine(UI.label(mast, "Profile", UDim2.new(), UDim2.new(), player.DisplayName, color.Text, "heading", 15))
 	profile.TextXAlignment = Enum.TextXAlignment.Right
 
 	local hero = UI.make("Frame", room, "Deployment", {BackgroundTransparency = 1})
-	local status = singleLine(UI.label(hero, "Status", UDim2.new(), UDim2.new(), "IN LOBBY", color.Accent, "mono"))
+	local status = singleLine(UI.label(hero, "Status", UDim2.new(), UDim2.new(), "IN LOBBY", color.Accent, "heading"))
 	local title = singleLine(UI.label(hero, "Title", UDim2.new(), UDim2.new(), "DEPLOYMENT", color.Text, "display"))
 	local rule = UI.line(hero, "Rule", UDim2.new(), UDim2.new(), color.Accent)
-	local counter = singleLine(UI.label(hero, "Countdown", UDim2.new(), UDim2.new(), "", color.Text, "mono"))
+	local counter = singleLine(UI.label(hero, "Countdown", UDim2.new(), UDim2.new(), "", color.Text, "heading"))
 	local objectiveLabel = singleLine(UI.label(hero, "ObjectiveLabel", UDim2.new(), UDim2.new(), "FIELD OBJECTIVE", color.Accent, "mono", size.Caption))
 	local objective = UI.label(hero, "Objective", UDim2.new(), UDim2.new(), "", color.Text)
-	local balance = singleLine(UI.label(hero, "Balance", UDim2.new(), UDim2.new(), "", color.Warning, "mono"))
-	local capacity = singleLine(UI.label(hero, "Capacity", UDim2.new(), UDim2.new(), "", color.Muted, "mono"))
+	local wallet = UI.trim(UI.line(hero, "Wallet", UDim2.new(), UDim2.new(), color.Background), color.Warning, UI.Border.Feature)
+	local pack = UI.trim(UI.line(hero, "PackMeter", UDim2.new(), UDim2.new(), color.Background), color.Sky)
+	local coin = UI.line(wallet, "Coin", UDim2.new(), UDim2.new(), color.Warning)
+	UI.round(coin, 20)
+	local stamp = UI.label(coin, "Stamp", UDim2.new(), UDim2.fromScale(1, 1), "$", color.Background, "display", 17)
+	stamp.TextXAlignment = Enum.TextXAlignment.Center
+	local balance = singleLine(UI.label(hero, "Balance", UDim2.new(), UDim2.new(), "", color.Warning, "display"))
+	local capacity = singleLine(UI.label(hero, "Capacity", UDim2.new(), UDim2.new(), "", color.Sky, "heading"))
+	for _, metric in ipairs({balance, capacity}) do
+		metric.TextScaled = true
+		metric.TextXAlignment = Enum.TextXAlignment.Center
+		UI.make("UITextSizeConstraint", metric, "TypeLimit", {MinTextSize = 10, MaxTextSize = 21})
+	end
 	local queue = UI.button(hero, "Queue", UDim2.new(), UDim2.new(), "", actions.Queue, true)
 	local queueFill = buttonFill(queue, color.Accent, color.Text, color.AccentDim)
 	local queueLabel = singleLine(UI.label(queue, "Action", UDim2.fromOffset(16, 0), UDim2.new(1, -68, 1, 0), "Join next round", color.Background, "heading", 17))
 	local arrowWell = UI.line(queue, "Direction", UDim2.new(1, -46, 0, 0), UDim2.new(0, 46, 1, 0), color.Background)
+	UI.round(arrowWell, UI.Radius.Control)
 	arrowWell.BackgroundTransparency = .84
 	local arrow = UI.label(arrowWell, "Arrow", UDim2.new(), UDim2.fromScale(1, 1), "→", color.Background, "heading", 25)
 	arrow.TextXAlignment = Enum.TextXAlignment.Center
 	local details = UI.line(room, "MapDetails", UDim2.new(), UDim2.new(), color.Background)
+	UI.trim(details, color.AccentDim)
 	details.BackgroundTransparency = UI.Alpha.Hud
 	local mapTag = singleLine(UI.label(details, "Tag", UDim2.new(), UDim2.new(), "DEPLOYMENT AREA", color.Muted, "mono", size.Caption))
 	local mapName = singleLine(UI.label(details, "MapName", UDim2.new(), UDim2.new(), "Alderbank", color.Accent, "display", 28))
@@ -121,15 +139,16 @@ function Staging.start(gui, player, actions)
 	UI.line(dock, "Rule", UDim2.new(), UDim2.new(1, 0, 0, 1))
 	local tabs = {}
 	for _, name in ipairs(nav) do
-		local tab = UI.button(dock, name, UDim2.new(), UDim2.new(), "", actions[name])
+		local tab = UI.button(dock, name, UDim2.new(), UDim2.new(), "", actions[name], false, tabColors[name])
 		tab.BackgroundColor3 = color.Surface
 		buttonFill(tab, color.Surface, color.Selected, color.Raised)
 		local icon = UI.make("Frame", tab, "Indicator", {Size = UDim2.fromOffset(size.Icon, size.Icon), BackgroundTransparency = 1})
+		local scale = UI.make("UIScale", icon, "IconScale", {Scale = 1})
 		for _, part in ipairs(icons[name]) do
-			UI.line(icon, "Stroke", UDim2.fromOffset(part[1], part[2]), UDim2.fromOffset(part[3], part[4]), color.Accent)
+			UI.line(icon, "Stroke", UDim2.fromOffset(part[1], part[2]), UDim2.fromOffset(part[3], part[4]), tabColors[name])
 		end
 		local label = singleLine(UI.label(tab, "Label", UDim2.new(), UDim2.new(), name, color.Text, "heading"))
-		table.insert(tabs, {Button = tab, Icon = icon, Label = label})
+		table.insert(tabs, {Button = tab, Icon = icon, Scale = scale, Label = label})
 	end
 	queue.NextSelectionDown = tabs[1].Button
 
@@ -145,7 +164,7 @@ function Staging.start(gui, player, actions)
 	local function layout()
 		local view = gui.AbsoluteSize
 		if view.X <= 0 or view.Y <= 0 then return end
-		local sideBySide = view.X >= 540 and view.X / view.Y >= 1.12
+		local sideBySide = view.X >= 480 and view.X / view.Y >= 1.12
 		local short = view.Y < 350
 		local inset = math.clamp(math.floor(view.X * .042), 12, 72)
 		local headerHeight = short and 43 or 61
@@ -163,10 +182,11 @@ function Staging.start(gui, player, actions)
 		profile.TextSize = short and 13 or 15
 
 		local navWidth = view.X - 2 * inset
-		local gap, minWidth = 3, 52
+		local gap, minWidth = view.X >= 760 and 10 or view.X < 500 and 5 or 6, 58
 		local columns = math.clamp(math.floor((navWidth + gap) / (minWidth + gap)), 1, #tabs)
+		if columns < #tabs and columns >= 4 then columns = 4 end
 		local rows = math.ceil(#tabs / columns)
-		local tabHeight = short and size.Touch or 51
+		local tabHeight = short and size.Touch or view.Y >= 620 and 66 or 51
 		local dockHeight = rows * tabHeight + (rows - 1) * gap + 12
 		dock.Size = UDim2.new(1, 0, 0, dockHeight)
 		dock.Position = UDim2.new(0, 0, 1, -dockHeight)
@@ -178,12 +198,14 @@ function Staging.start(gui, player, actions)
 			local rowInset = math.floor((navWidth - rowCount * tabWidth - (rowCount - 1) * gap) / 2)
 			tab.Button.Position = UDim2.fromOffset(inset + rowInset + cell * (tabWidth + gap), 6 + row * (tabHeight + gap))
 			tab.Button.Size = UDim2.fromOffset(tabWidth, tabHeight)
-			local inline = tabWidth >= 105
+			local inline = tabWidth >= 134
+			local iconSize = tabHeight >= 60 and 30 or short and 20 or 24
+			tab.Scale.Scale = iconSize / size.Icon
 			tab.Icon.AnchorPoint = Vector2.new(inline and 0 or .5, 0)
-			tab.Icon.Position = inline and UDim2.fromOffset(13, math.floor((tabHeight - size.Icon) / 2)) or UDim2.new(.5, 0, 0, 3)
-			tab.Label.Position = UDim2.fromOffset(inline and 43 or 0, inline and 0 or 23)
-			tab.Label.Size = UDim2.new(1, inline and -47 or 0, 1, inline and 0 or -24)
-			tab.Label.TextSize = inline and size.Body or 12
+			tab.Icon.Position = inline and UDim2.fromOffset(13, math.floor((tabHeight - iconSize) / 2)) or UDim2.new(.5, 0, 0, 3)
+			tab.Label.Position = UDim2.fromOffset(inline and 51 or 0, inline and 0 or iconSize + 4)
+			tab.Label.Size = UDim2.new(1, inline and -55 or 0, 1, inline and 0 or -iconSize - 5)
+			tab.Label.TextSize = inline and 16 or tabWidth >= 84 and 14 or 12
 			tab.Label.TextXAlignment = inline and Enum.TextXAlignment.Left or Enum.TextXAlignment.Center
 			tab.Button.NextSelectionUp = tabs[i - columns] and tabs[i - columns].Button or queue
 			local nextRow = tabs[math.min(i + columns, #tabs)]
@@ -209,6 +231,14 @@ function Staging.start(gui, player, actions)
 		local loadoutY = descriptionY + descriptionHeight + 6
 		loadout.Visible = sideBySide and view.X >= 760
 		local detailsHeight = loadout.Visible and loadoutY + 22 or loadoutY + 2
+		-- Keep the map name and actions separate on shallow phone viewports.
+		local detailBudget = available - (sideBySide and 12 or 176)
+		description.Visible = detailsHeight <= detailBudget
+		if not description.Visible then
+			loadout.Visible = false
+			detailsHeight = descriptionY
+		end
+		details.Visible = detailsHeight <= detailBudget
 		local detailsY = bottom - UI.Space.Small - detailsHeight
 		local detailsX = view.X - inset - detailWidth
 		details.Position = UDim2.fromOffset(detailsX, detailsY)
@@ -222,10 +252,10 @@ function Staging.start(gui, player, actions)
 		loadout.Position = UDim2.fromOffset(pad, loadoutY)
 		loadout.Size = UDim2.fromOffset(descriptionWidth, 15)
 
-		local heroBottom = sideBySide and bottom or detailsY - pad
+		local heroBottom = (sideBySide or not details.Visible) and bottom - 4 or detailsY - pad
 		local heroAvailable = heroBottom - headerHeight
 		local dense = heroAvailable < 220
-		local heroHeight = dense and 153 or heroAvailable < 320 and 211 or 314
+		local heroHeight = dense and 153 or heroAvailable < 340 and 211 or 332
 		local heroY = sideBySide and headerHeight + math.max(0, math.floor((heroAvailable - heroHeight) * .47))
 			or math.max(headerHeight, heroBottom - heroHeight)
 		hero.Position = UDim2.fromOffset(inset, heroY)
@@ -233,41 +263,54 @@ function Staging.start(gui, player, actions)
 		status.Size = UDim2.new(1, 0, 0, 16)
 		status.TextSize = dense and 12 or 13
 		title.Position = UDim2.fromOffset(0, dense and 14 or 19)
-		local display = dense and 26 or heroHeight == 211 and 39 or math.clamp(math.floor(heroWidth / 7.7), 36, 66)
+		local display = math.min(math.floor(heroWidth / 8), dense and 25 or heroHeight == 211 and 39 or 66)
 		title.Size = UDim2.new(1, 0, 0, display + (dense and 5 or 12))
 		title.TextSize = display
-		local statusY = dense and 45 or heroHeight == 211 and 70 or 106
-		rule.Visible = not dense and heroHeight == 314
+		local statusY = dense and 41 or heroHeight == 211 and 66 or 106
+		rule.Visible = not dense and heroHeight == 332
 		rule.Position = UDim2.fromOffset(0, statusY - 8)
 		rule.Size = UDim2.fromOffset(44, 2)
 		counter.Position = UDim2.fromOffset(0, statusY)
 		counter.Size = UDim2.new(1, 0, 0, dense and 20 or 30)
-		objectiveLabel.Visible = heroHeight == 314
+		objectiveLabel.Visible = heroHeight == 332
 		objectiveLabel.Position = UDim2.fromOffset(0, 153)
 		objectiveLabel.Size = UDim2.new(1, 0, 0, 17)
-		local objectiveY = dense and 62 or heroHeight == 211 and 102 or 175
+		local objectiveY = dense and 61 or heroHeight == 211 and 97 or 175
 		objective.Position = UDim2.fromOffset(0, objectiveY)
-		objective.Size = UDim2.new(1, 0, 0, dense and 31 or heroHeight == 211 and 33 or 42)
+		objective.Size = UDim2.new(1, 0, 0, dense and 28 or heroHeight == 211 and 32 or 42)
 		objective.TextSize = dense and 12 or heroHeight == 211 and 14 or 17
+		objective.TextTruncate = Enum.TextTruncate.AtEnd
 		objective.TextYAlignment = Enum.TextYAlignment.Top
-		local metricY = dense and 91 or heroHeight == 211 and 137 or 223
-		local cashWidth = math.floor(heroWidth * .44)
-		balance.Position = UDim2.fromOffset(0, metricY)
-		balance.Size = UDim2.fromOffset(cashWidth, 18)
-		capacity.Position = UDim2.fromOffset(cashWidth + 4, metricY)
-		capacity.Size = UDim2.new(1, -cashWidth - 4, 0, 18)
-		balance.TextSize = dense and 12 or 14
-		capacity.TextSize = balance.TextSize
+		local large = heroHeight == 332
+		local metricY = dense and 90 or large and 224 or 133
+		local metricHeight = dense and 16 or large and 40 or 23
+		local cashWidth = math.floor(heroWidth * .53)
+		local packX = cashWidth + pad
+		wallet.Visible, pack.Visible = not dense, not dense
+		wallet.Position = UDim2.fromOffset(0, metricY)
+		wallet.Size = UDim2.fromOffset(cashWidth, metricHeight)
+		pack.Position = UDim2.fromOffset(packX, metricY)
+		pack.Size = UDim2.fromOffset(heroWidth - packX, metricHeight)
+		local diameter = large and 28 or 17
+		coin.Position = UDim2.new(0, 6, .5, -math.floor(diameter / 2))
+		coin.Size = UDim2.fromOffset(diameter, diameter)
+		stamp.TextSize = large and 20 or 13
+		local indent = dense and 0 or diameter + 9
+		balance.Position = UDim2.fromOffset(indent, metricY)
+		balance.Size = UDim2.fromOffset(cashWidth - indent - 5, metricHeight)
+		capacity.Position = UDim2.fromOffset(packX + 4, metricY)
+		capacity.Size = UDim2.fromOffset(heroWidth - packX - 8, metricHeight)
+		balance.TypeLimit.MaxTextSize = large and 21 or dense and 13 or 16
+		capacity.TypeLimit.MaxTextSize = large and 18 or dense and 12 or 14
 		local buttonHeight = dense and size.Touch or heroHeight == 211 and 48 or 56
-		local buttonWidth = math.min(heroWidth, math.clamp(math.floor(navWidth * .36), 112, 300))
 		queue.Position = UDim2.fromOffset(0, heroHeight - buttonHeight)
-		queue.Size = UDim2.fromOffset(buttonWidth, buttonHeight)
-		arrowWell.Visible = buttonWidth >= 206
+		queue.Size = UDim2.fromOffset(heroWidth, buttonHeight)
+		arrowWell.Visible = heroWidth >= 224
 		queueLabel.Position = UDim2.fromOffset(arrowWell.Visible and 16 or 6, 0)
 		queueLabel.Size = UDim2.new(1, arrowWell.Visible and -68 or -12, 1, 0)
 		queueLabel.TextXAlignment = arrowWell.Visible and Enum.TextXAlignment.Left or Enum.TextXAlignment.Center
-		queueLabel.TextSize = arrowWell.Visible and 18 or (buttonWidth < 146 and 13 or 15)
-		noticeFits = sideBySide and detailsY >= headerHeight + 54 or heroY - headerHeight >= 50
+		queueLabel.TextSize = arrowWell.Visible and 18 or 15
+		noticeFits = sideBySide and detailsY >= headerHeight + 56 or not sideBySide and heroY - headerHeight >= 54
 		notice.Position = UDim2.fromOffset(sideBySide and detailsX or inset, headerHeight + 6)
 		notice.Size = UDim2.fromOffset(detailWidth, 42)
 		showFeedback()
@@ -360,7 +403,7 @@ function Staging.start(gui, player, actions)
 			if queued then
 				queueFill(color.Selected, color.Button, color.Raised)
 			else
-				queueFill(color.Accent, Color3.fromRGB(173, 222, 199), color.Accent)
+				queueFill(color.Accent, Color3.fromRGB(157, 255, 218), color.AccentDim)
 			end
 		end
 		if feedback ~= lastFeedback or queueChanged then
