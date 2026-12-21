@@ -1,12 +1,12 @@
 # STASH solo matchmaking
 
-[Open STASH RC](../STASH%20RC.rbxl) for both places. This local build includes equipment and lifetime progression. Match remains disabled until configured.
+On 2026-12-21 the Roblox games and universe places APIs returned STASH 10784338001 with only start place 95959589801712. Match = 0 disables matchmaking in the tracked snapshot. Keep the v13 download and reconciled RC as recovery points. Compare a fresh cloud download before any future promotion.
 
-## Deploy to a private test experience first
+## Private setup
 
-1. Use a start Place for Main Lobby and create a second Place named Match under the **same experience**. Use a private test experience for rehearsal so test balances are isolated. In production the connected STASH experience was **10784338001** and its open Place was **95959589801712**. Confirm that Place is the intended start Place before publishing. Compare the live scripts and map against the candidate if there are unpublished or cloud-only changes.
-2. In **ServerScriptService → Scavenger → MatchConfig** set `Lobby` to the start Place ID and `Match` to the second Place ID. The default Lobby is the observed STASH Place and Match is deliberately 0. Use numeric Place IDs, never the experience ID. Use identical settings in both copies. Alternatively edit [MatchConfig.luau](MatchConfig.luau) and rebuild before opening. Keep ReplicatedStorage's GameMode attribute set to Scavenger.
-3. Publish the configured candidate to Match first, then publish it to Main Lobby. Set Match maximum players to **5** and ensure Main Lobby can host multiple players. Both use the authored map because the safe area, trader, map client and service initialization reference its instances. Only Match starts the encounter services. The existing school NPCs remain gameplay enemies and never fill queue slots.
+1. In Creator Dashboard open the intended experience → Configure → Places and check for an existing Match. Reuse it if present. For a missing Match, open a blank Baseplate in Studio → File → Publish As → select the intended experience → Add as a new place → Create. Never select the start place for this step. Name the new place Match. In its settings set Max Players to 5 and save. Record both Place IDs and the experience ID.
+2. For rehearsal use a separate private experience with its own start and Match places. A private server within production still shares production profiles. Keep Studio API access off. Grant playtest access only to testers.
+3. Run the paired build below. Review the printed paths and hashes. Publish only to the private targets via Publish As, selecting the existing Match first and the existing start place second. Keep ReplicatedStorage.GameMode set to Scavenger. Do not change production access or publish production builds during rehearsal.
 4. In Creator Dashboard → Audience → Access Settings → Access Control for Places select **Secure within universe only**. Ensure Match has no looser Direct Access Control override. Leave **Allow Third Party Teleports** off. No HTTP requests, Open Cloud key, MessagingService subscription or paid VIP servers are required. Use an account with permission to edit and publish both Places. See [Roblox teleport configuration](https://create.roblox.com/docs/projects/teleport).
 5. Live servers use the built-in MemoryStore and DataStore services. Studio API access is unnecessary for the CLI tests. This implementation deliberately disables queuing in Studio and retains session-only Studio profiles. Do not enable Studio access to production progression for testing. For cutover drain older single-place servers and avoid mixing incompatible builds. Change the matchmaking version in both Places for incompatible rules, leaving the progression store unchanged.
 
@@ -21,17 +21,23 @@
 | Bootstrap.server.luau | Injects the multiplayer service and gates encounter initialization. |
 | Service.luau | Validates before profile acquisition, adds private state to snapshots, routes queue and leave actions, checks all starts and runs one round. |
 | StagingUI.luau | Adapts the actual shipped deployment panel, including Play, Cancel and Keep waiting. |
-| tools/build_multiplayer.py | Builds the unified candidate from the pinned STASH production download. |
+| tools/build_multiplayer.py | Builds both targets from the pinned STASH production download. |
 | tests/matchmaking_runtime.luau, tests/match_transfer_runtime.luau | New deterministic queue and simulated server tests. |
 | tests/run.py | Includes both suites. |
 | MULTIPLAYER.md | Setup and acceptance report. |
 
-Rebuild with Python and [the dependencies](tools/requirements.txt) from the repository root. Save Studio edits separately before rebuilding.
+The source of truth is Scavenger plus the pinned v13 world. Both targets share MatchConfig, MatchQueue, Matchmaking, Profiles, Ledger, Progression, equipment, remotes and the client. Lobby handles queueing, trading, inventory and rank. Match alone boots BossService and SchoolBotService. Service gates deployment, combat, extraction, settlement and return on the reserved roster. The generated bootstrap checks the target universe and place before startup. Both retain map, safe area, trader, rigs, shared HUD and lobby modules because Service and client startup still resolve world and UI dependencies. Split those initializers before trimming the world or deleting modules.
+
+Use Python and [the dependencies](tools/requirements.txt) from the repository root. Save Studio edits separately before rebuilding.
 
 ```powershell
 python Scavenger/tools/build_multiplayer.py
 python Scavenger/tests/run.py --luau .scratch/luau/luau.exe
+# Set these variables to the private experience and place IDs first.
+python Scavenger/tools/build_multiplayer.py --places $UniverseId $LobbyId $MatchId
 ```
+
+Without arguments the builder compares scripts and paths to the archived RC. Source edits can cause this comparison to fail. With --places it queries Roblox for the root and exactly two places, then embeds the same IDs in both outputs under a new .scratch/deploy directory. No upload occurs. If metadata is unavailable, stop and recheck IDs and permissions. Verify privacy, capacity and access manually. Keep the previous pair for rollback and drain mixed-version servers.
 
 Substitute a local Luau CLI path with luau-compile beside it if needed. Legacy tests instantiate Service without the multiplayer adapter to exercise existing gameplay. Both published roles must use the supplied Bootstrap.
 

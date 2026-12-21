@@ -118,4 +118,29 @@ do
 	match.Finish("Match complete.")
 	check("return releases profiles before lobby transfers",x.released and y.released
 		and calls[10].target==cfg.Lobby and calls[11].target==cfg.Lobby)
+	for _, count in ipairs({4,5}) do
+		board,calls,time=nil,{},0
+		local lobby,join,poll=server(cfg.Lobby)
+		for id=1,5 do lobby.Request(join(id),true) end
+		for tick=0,16 do time=tick poll() end
+		local destination,enter=server(cfg.Match,"instance")
+		local public,direct=server(cfg.Match,"")
+		check("public Match rejects even a roster member",not public.Admit(direct(1,calls[1].options.data)))
+		for id=1,count do assert(destination.Admit(enter(id,calls[id].options.data))) end
+		local started
+		local waiting=coroutine.create(function() started=destination.Await() end)
+		resume(waiting)
+		if count==4 then
+			assert(started==nil)
+			time+=61
+			resume(waiting)
+			check("four of five time out without settlement",started==false and not destination.MatchId())
+		else
+			check("five arrivals seal exactly one full roster",started and destination.Ready(5) and #board.matches==0)
+		end
+		destination.Finish("Return")
+		assert(#board.matches==0 and not destination.Ready(count))
+		for id=1,count do assert(calls[id].target==cfg.Lobby) end
+		check("all arrivals returned and manifest retired for "..count.." of five",true)
+	end
 end

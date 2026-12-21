@@ -1,6 +1,6 @@
 # STASH lifetime progression
 
-[Open STASH RC](../STASH%20RC.rbxl) for both places. This local build includes equipment and lifetime progression. Match remains disabled until configured.
+Use the [paired build workflow](MULTIPLAYER.md) for deployment. This local build includes equipment and lifetime progression. Match remains disabled until configured.
 
 ## Files and responsibilities
 
@@ -8,7 +8,7 @@ Paths below are relative to Scavenger.
 
 | Created | Purpose |
 |---|---|
-| ../STASH RC.rbxl | Two-place candidate for the lobby and reserved match server |
+| ../STASH RC.rbxl | Archived combined candidate |
 | [RankConfig.luau](RankConfig.luau) | Server-only tier order, names, rarities, counts, costs and all four reward rates |
 | [Progression.luau](Progression.luau) | Generated thresholds, Roman numerals, rank lookup, match counters, settlement, promotion selection |
 | tests/progression_runtime.luau | Boundary, carry, reward and replay tests |
@@ -23,7 +23,7 @@ Paths below are relative to Scavenger.
 | RarityPresentation.luau | Shared rank colors, labels and progress formatting |
 | StagingUI.luau, OnboardingUI.luau | Active lobby masthead and scrollable match receipt |
 | LobbyPages.luau, LobbyRegistry.luau | Replaced the planned XP placeholder in the alternate source-only lobby |
-| tools/build_multiplayer.py | Includes the new modules and overlays, verifies embedded sources and writes the separate candidate |
+| tools/build_multiplayer.py | Includes the new modules and overlays, verifies embedded sources and generates paired targets with --places |
 | tests/run.py, tests/runtime.luau | Harness registration, overlapping saves, profile handoff and replay checks |
 | tests/boss_runtime.luau, tests/school_bot_runtime.luau, tests/timeout_runtime.luau, tests/match_transfer_runtime.luau | Combat, extraction, remote rejection, disconnect and reservation checks |
 | tests/client_runtime.luau, tests/onboarding_ui_runtime.luau, tests/rarity_runtime.luau | Lobby, final level, results, promotion and palette checks |

@@ -28,6 +28,15 @@ do
 	check('disabled absent invalid weights fail closed without invented participants',Deployment.Count(4,4,{[1]=0,[2]=-2,[3]=math.huge,[4]=0/0},r)==0 and Deployment.Count(2,4,{[4]=25},r)==0)
 	local outside,inside={},{}
 	for _,def in ipairs(Locations.Spawns) do table.insert(def.Interior and inside or outside,def) end
+	local five=Deployment.Allocate(5,Locations.Spawns,{},0,seeded(12),65)
+	local used={}
+	for _,spawn in ipairs(five) do
+		assert(not used[spawn.Id])
+		used[spawn.Id]=true
+		assert(#Deployment.Exits(spawn,Locations.Extractions,Locations.OppositeRegions,C.SpawnSettings.InteriorExtractionMinDistance)>0)
+	end
+	check("five distinct starts including hall have extraction routes by configuration",#five==5 and used["school-hall"])
+	check("five cannot deploy without hall",not Deployment.Allocate(5,outside,{},0,seeded(12),65))
 	local same,opposite,west,east=false,false,false,false
 	for seed=1,240 do
 		local starts=Deployment.Allocate(2,outside,inside,0,seeded(seed*917),65)

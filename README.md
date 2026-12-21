@@ -1,8 +1,8 @@
 ## STASH release review
 
-Use [STASH RC](STASH%20RC.rbxl) for the lobby and Match. The [production backup](STASH%20Production%20v13.rbxl) came from reopening place 95959589801712 in universe 10784338001. Version 11 was an older Studio snapshot. SOO Scavenger, STASH Multiplayer and STASH Progression are historical development inputs. The release builder preserves the v13 world and 52 unmapped scripts, applies 69 exports and uses StagingUI. The alternate lobby remains source-only.
+Keep [STASH RC](STASH%20RC.rbxl) as the reconciled offline snapshot. Generate both deployment targets from Scavenger. The [production backup](STASH%20Production%20v13.rbxl) came from reopening place 95959589801712 in universe 10784338001. Version 11 was an older Studio snapshot. SOO Scavenger, STASH Multiplayer and STASH Progression are historical development inputs. The release builder preserves the v13 world and 52 unmapped scripts, applies 69 exports and uses StagingUI. The alternate lobby remains source-only.
 
-Run `python Scavenger/tools/build_multiplayer.py` to rebuild after editing exports. Follow [private test setup](Scavenger/MULTIPLAYER.md). Before promotion verify profile v3 to v4 migration, equipped inventory, overlapping Commander caches with two contributors, full bags, extraction XP and return teleports. Recheck cloud version before deploying. No cloud writes or publication were performed.
+Run `python Scavenger/tools/build_multiplayer.py` to compare the pinned RC with source. Follow [private test setup](Scavenger/MULTIPLAYER.md). Before promotion verify profile v3 to v4 migration, equipped inventory, overlapping Commander caches with two contributors, full bags, extraction XP and return teleports. Recheck cloud version before deploying. No cloud writes or publication were performed.
 
 ---
 
