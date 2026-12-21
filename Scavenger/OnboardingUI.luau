@@ -5,6 +5,7 @@ function M.Start(options)
 	local player=Players.LocalPlayer;local pg=player:WaitForChild("PlayerGui");local gui=options.Gui
 	local C=require(game:GetService("ReplicatedStorage").Scavenger.Config)
 	local UI=require(game:GetService("ReplicatedStorage").Scavenger:WaitForChild("UI"))
+	local Rarity=require(game:GetService("ReplicatedStorage").Scavenger:WaitForChild("RarityPresentation"))
 	local color=UI.Color
 	local white,green,amber,muted=color.Text,color.Accent,color.Warning,color.Muted
 	local connections={};local data;local result;local dismissed;local previousStage;local completedUntil=0;local completionText=""
@@ -77,6 +78,8 @@ function M.Start(options)
 	payout.TextScaled=true;payout.TextWrapped=false
 	UI.make("UITextSizeConstraint",payout,"TypeLimit",{MinTextSize=12,MaxTextSize=26})
 	local receipt=UI.scroll(results,"Receipt",UDim2.fromOffset(12,80),UDim2.new(1,-24,1,-173))
+	local track=UI.line(results,"XPTrack",UDim2.fromOffset(12,74),UDim2.new(1,-24,0,3),color.Raised)
+	local fill=UI.line(track,"Fill",UDim2.new(),UDim2.fromScale(0,1),green)
 	local resultsBody=label(receipt,"Rewards",0,20,13)
 	resultsBody.Position=UDim2.new();resultsBody.Size=UDim2.new(1,-8,0,20)
 	resultsBody.AutomaticSize=Enum.AutomaticSize.Y
@@ -87,6 +90,34 @@ function M.Start(options)
 	end);market.Position=UDim2.new(0,12,1,-52);market.Size=UDim2.new(1,-72,0,44)
 	local resultsClose=button(results,"Dismiss","×",function()dismissed=result and result.Id end);resultsClose.Position=UDim2.new(1,-52,1,-52);resultsClose.Size=UDim2.fromOffset(44,44)
 	resultsClose.Modal=true
+	local lastReceipt
+	local function renderReceipt()
+		if result.Id~=lastReceipt then
+			lastReceipt=result.Id
+			receipt.CanvasPosition=Vector2.new(0,0)
+		end
+		resultsTitle.Text=result.Reason=="extract" and "EXTRACTION SUCCESSFUL" or "ROUND RESULT"
+		payout.Text=tostring(result.CashEarned or 0).." CASH EARNED"
+		resultsBody.Text="Loot value secured: "..tostring(result.LootValue or 0).." Cash\nLoot items secured: "..tostring(result.LootCount or 0).."\nPurchased items retained: "..tostring(result.ItemsRetained or 0)..((result.ObjectiveCash or 0)>0 and ("\nObjective reward: "..tostring(result.ObjectiveCash).." Cash") or "")..((result.StashValue or 0)>0 and ("\nIn stash: "..tostring(result.StashValue).." Cash value (cash limit). Sell later.") or "")
+		resultsTitle.TextColor3=green
+		payout.TextColor3=amber
+		local xp=result.Experience
+		track.Visible=xp~=nil and data.Progression~=nil
+		if track.Visible then
+			local title,progress,tint,fraction=Rarity.Rank(data.Progression)
+			resultsTitle.Text=xp.Notification or (result.Reason=="extract" and "EXTRACTION SUCCESSFUL" or "EXTRACTION FAILED")
+			resultsTitle.TextColor3=xp.Notification and tint or white
+			payout.Text=title
+			payout.TextColor3=tint
+			fill.Size=UDim2.fromScale(fraction,1)
+			fill.BackgroundColor3=tint
+			local outcome=result.Reason=="extract" and ("EXTRACTED  ·  "..result.CashEarned.." CASH EARNED\n"..resultsBody.Text)
+				or "EXTRACTION FAILED  ·  0 CASH EARNED"
+			resultsBody.Text=progress.."\n\nMATCH EXPERIENCE\n"
+				..string.format("Cash Earnings    +%d XP\nRegular Bots    +%d XP\nBoss Bots    +%d XP\nPlayer Eliminations    +%d XP\nTOTAL    +%d XP\n\n",xp.Cash,xp.Regular,xp.Boss,xp.Player,xp.Total)
+				..outcome
+		end
+	end
 	local function inputHint()
 		local last=UIS:GetLastInputType()
 		if tostring(last):find("Gamepad") then return "Approach a chest and hold X to search.","Open Map with Y or from the field menu." end
@@ -115,7 +146,7 @@ function M.Start(options)
 		cue.Text=(expanded and "−" or "+")..(onKeyboard and " G" or "")
 		local receiptLeft=short and v.X>=650 and 316 or 12
 		results.Position=UDim2.fromOffset(receiptLeft,short and v.Y-12 or bottom)
-		results.Size=UDim2.fromOffset(math.min(354,v.X-receiptLeft-12),math.min(264,v.Y-24))
+		results.Size=UDim2.fromOffset(math.min(354,v.X-receiptLeft-12),math.min(462,v.Y-(short and 24 or 84)))
 		marketHint.Position=UDim2.new(0,12,1,-89)
 		helpToggle.Position=UDim2.new(0,v.X<400 and 120 or 168,1,-56);help.Size=UDim2.fromOffset(math.min(500,v.X-24),math.min(546,v.Y-16))
 	end
@@ -173,9 +204,6 @@ function M.Start(options)
 			skip.Active=not tutorial.Completed and not tutorial.Skipped;skip.AutoButtonColor=skip.Active;skip.TextTransparency=skip.Active and 0 or .5
 		end
 		if result then
-			resultsTitle.Text=result.Reason=="extract" and "EXTRACTION SUCCESSFUL" or "ROUND RESULT"
-			payout.Text=tostring(result.CashEarned or 0).." CASH EARNED"
-			resultsBody.Text="Loot value secured: "..tostring(result.LootValue or 0).." Cash\nLoot items secured: "..tostring(result.LootCount or 0).."\nPurchased items retained: "..tostring(result.ItemsRetained or 0)..((result.ObjectiveCash or 0)>0 and ("\nObjective reward: "..tostring(result.ObjectiveCash).." Cash") or "")..((result.StashValue or 0)>0 and ("\nIn stash: "..tostring(result.StashValue).." Cash value (cash limit). Sell later.") or "")
 			marketHint.Text=spectating and "Cash buys ammo and medical supplies. Market opens after spectating ends." or "Spend STASH Cash on ammunition and medical supplies for your next round."
 			market.Active=not spectating;market.AutoButtonColor=market.Active;market.TextTransparency=market.Active and 0 or .5;market.Text=spectating and "Market after spectating" or UIS.TouchEnabled and "Open Market" or "Open Market [N]"
 		end
@@ -218,7 +246,9 @@ function M.Start(options)
 		end
 		if d.Phase=="Active" and d.Status=="Active" and (not data or data.Round~=d.Round or data.Status~="Active") then result=nil;dismissed=nil;expanded=false end
 		result=d.Phase~="Intermission" and d.Results and d.Results.Round==d.Round and d.Results or nil
-		data=d;renderedKey=nil;refresh()
+		data=d
+		if result then renderReceipt() end
+		renderedKey=nil;refresh()
 	end
 	connect(Run.RenderStepped,refresh)
 	connect(pg:GetAttributeChangedSignal("ScavengerLobbyReturnRound"),function()setReview(false)end)

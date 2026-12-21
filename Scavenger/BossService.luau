@@ -107,6 +107,7 @@ function B.ApplyPlayerDamage(player,humanoid,damage)
 	local entry=B.Contributions[player] or {Damage=0}
 	entry.Damage+=applied;entry.LastHit=now();B.Contributions[player]=entry;B.LastCombat=now()
 	humanoid:TakeDamage(damage)
+	if humanoid.Health<=0 then B.Service.BotDefeated(player,humanoid,"Boss") end
 	return true
 end
 function B.Engage()

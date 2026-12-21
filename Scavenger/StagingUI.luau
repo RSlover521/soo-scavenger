@@ -1,5 +1,6 @@
 local UI = require(script.Parent.UI)
 local Config = require(script.Parent.Config)
+local Rarity = require(script.Parent.RarityPresentation)
 local MapConfig = require(script.Parent.MapConfig)
 local color, size = UI.Color, UI.Size
 local Staging = {}
@@ -91,12 +92,23 @@ function Staging.start(gui, player, actions)
 	UI.trim(portrait, color.Accent)
 	local profile = singleLine(UI.label(mast, "Profile", UDim2.new(), UDim2.new(), player.DisplayName, color.Text, "heading", 15))
 	profile.TextXAlignment = Enum.TextXAlignment.Right
+	local rankBox = UI.make("Frame", mast, "Rank", {BackgroundTransparency = 1})
+	local rankTitle = UI.label(rankBox, "Title", UDim2.new(), UDim2.new(1,0,.46,0), "", color.Text, "heading", 15)
+	local rankXP = UI.label(rankBox, "Experience", UDim2.fromScale(0,.46), UDim2.new(1,0,.43,0), "", color.Text, "mono", 13)
+	for _, text in ipairs({rankTitle, rankXP}) do
+		text.TextScaled = true
+		text.TextWrapped = false
+		UI.make("UITextSizeConstraint", text, "Limit", {MinTextSize=8, MaxTextSize=text.TextSize})
+	end
+	local track = UI.line(rankBox, "Track", UDim2.new(0,0,1,-3), UDim2.new(1,0,0,3), color.Raised)
+	local fill = UI.line(track, "Fill", UDim2.new(), UDim2.fromScale(0,1), color.Accent)
 
 	local hero = UI.make("Frame", room, "Deployment", {BackgroundTransparency = 1})
 	local status = singleLine(UI.label(hero, "Status", UDim2.new(), UDim2.new(), "IN LOBBY", color.Accent, "heading"))
 	local title = singleLine(UI.label(hero, "Title", UDim2.new(), UDim2.new(), "DEPLOYMENT", color.Text, "display"))
 	local rule = UI.line(hero, "Rule", UDim2.new(), UDim2.new(), color.Accent)
 	local counter = singleLine(UI.label(hero, "Countdown", UDim2.new(), UDim2.new(), "", color.Text, "heading"))
+	UI.make("UITextSizeConstraint", counter, "TypeLimit", {MinTextSize = 10, MaxTextSize = 20})
 	local objectiveLabel = singleLine(UI.label(hero, "ObjectiveLabel", UDim2.new(), UDim2.new(), "FIELD OBJECTIVE", color.Accent, "mono", size.Caption))
 	local objective = UI.label(hero, "Objective", UDim2.new(), UDim2.new(), "", color.Text)
 	local wallet = UI.trim(UI.line(hero, "Wallet", UDim2.new(), UDim2.new(), color.Background), color.Warning, UI.Border.Feature)
@@ -113,6 +125,12 @@ function Staging.start(gui, player, actions)
 		UI.make("UITextSizeConstraint", metric, "TypeLimit", {MinTextSize = 10, MaxTextSize = 21})
 	end
 	local queue = UI.button(hero, "Queue", UDim2.new(), UDim2.new(), "", actions.Queue, true)
+	local acknowledged = false
+	local keep = UI.button(hero, "ContinueWaiting", UDim2.new(), UDim2.new(), "Keep waiting", function()
+		acknowledged = true
+		selection.SelectedObject = queue
+	end, true)
+	keep.Visible = false
 	local queueFill = buttonFill(queue, color.Accent, color.Text, color.AccentDim)
 	local queueLabel = singleLine(UI.label(queue, "Action", UDim2.fromOffset(16, 0), UDim2.new(1, -68, 1, 0), "Join next round", color.Background, "heading", 17))
 	local arrowWell = UI.line(queue, "Direction", UDim2.new(1, -46, 0, 0), UDim2.new(0, 46, 1, 0), color.Background)
@@ -161,6 +179,7 @@ function Staging.start(gui, player, actions)
 		if notice.Visible then message.Text = lastFeedback end
 		status.Text = lastFeedback and not noticeFits and (context .. "  /  " .. lastFeedback) or context
 	end
+	local buttonWidth, buttonY, buttonSize = 0, 0, 0
 	local function layout()
 		local view = gui.AbsoluteSize
 		if view.X <= 0 or view.Y <= 0 then return end
@@ -177,9 +196,16 @@ function Staging.start(gui, player, actions)
 		brand.TextSize = short and 20 or view.X < 420 and 19 or 27
 		portrait.Position = UDim2.new(1, -inset, .5, 0)
 		portrait.Size = UDim2.fromOffset(portraitSize, portraitSize)
-		profile.Position = UDim2.fromScale(.52, 0)
-		profile.Size = UDim2.new(.48, -inset - portraitSize - 9, 1, 0)
 		profile.TextSize = short and 13 or 15
+		local left = inset + (short and 86 or view.X < 420 and 81 or 118)
+		local right = view.X - inset - portraitSize - 10
+		profile.Visible = right - left >= 410
+		local width = math.clamp(right - left - (profile.Visible and 150 or 0), 0, 270)
+		local x = profile.Visible and math.max(left, math.floor((view.X-width)/2)) or left
+		rankBox.Position = UDim2.fromOffset(x, 3)
+		rankBox.Size = UDim2.new(0, width, 1, -8)
+		profile.Position = UDim2.fromOffset(x + width + 10, 0)
+		profile.Size = UDim2.new(0, math.max(0,right - x - width - 10), 1, 0)
 
 		local navWidth = view.X - 2 * inset
 		local gap, minWidth = view.X >= 760 and 10 or view.X < 500 and 5 or 6, 58
@@ -303,6 +329,7 @@ function Staging.start(gui, player, actions)
 		balance.TypeLimit.MaxTextSize = large and 21 or dense and 13 or 16
 		capacity.TypeLimit.MaxTextSize = large and 18 or dense and 12 or 14
 		local buttonHeight = dense and size.Touch or heroHeight == 211 and 48 or 56
+		buttonWidth, buttonY, buttonSize = heroWidth, heroHeight - buttonHeight, buttonHeight
 		queue.Position = UDim2.fromOffset(0, heroHeight - buttonHeight)
 		queue.Size = UDim2.fromOffset(heroWidth, buttonHeight)
 		arrowWell.Visible = heroWidth >= 224
@@ -392,6 +419,8 @@ function Staging.start(gui, player, actions)
 			loadout.Text = equipped and ("EQUIPPED / " .. equipped.Name)
 				or #names > 0 and ("LOADOUT / " .. table.concat(names, "  ·  ")) or ""
 		end
+		local mm = data.Matchmaking
+		counter.TextScaled = mm ~= nil
 		local queued = data.Queued ~= false
 		local queueChanged = queued ~= lastQueued
 		if queueChanged then
@@ -418,6 +447,38 @@ function Staging.start(gui, player, actions)
 		elseif queued then
 			nextCountdown = intermission and "Awaiting assignment" or "Awaiting next round"
 		end
+		if mm then
+			local state = mm.State
+			local locked = state == "Teleporting" or state == "Arriving" or state == "Returning" or state == "InMatch"
+			if not mm.LongWait then acknowledged = false end
+			local offer = mm.LongWait == true and not acknowledged
+			keep.Visible = offer
+			local width = offer and math.floor((buttonWidth - 8)/2) or buttonWidth
+			queue.Size = UDim2.fromOffset(width, buttonSize)
+			keep.Position = UDim2.fromOffset(width + 8, buttonY)
+			keep.Size = UDim2.fromOffset(width, buttonSize)
+			arrowWell.Visible = width >= 224
+			queueLabel.Position = UDim2.fromOffset(arrowWell.Visible and 16 or 6, 0)
+			queueLabel.Size = UDim2.new(1, arrowWell.Visible and -68 or -12, 1, 0)
+			queue.Visible = not locked
+			queueLabel.Text = queued and "Cancel" or "Play"
+			counting = false
+			if state == "Countdown" then
+				nextCountdown = string.format("Match found!  %ds  ·  %d/5", mm.Seconds, mm.Selected)
+			elseif state == "Searching" then
+				nextCountdown = string.format("Searching for players…  %ds  ·  %d waiting", mm.Elapsed, mm.Waiting)
+			elseif state == "Joining" then
+				nextCountdown = "Joining queue…"
+			elseif state == "Returning" then
+				nextCountdown = "Returning to lobby…"
+			elseif state == "InMatch" then
+				nextCountdown = "Match in progress"
+			elseif locked then
+				nextCountdown = "Preparing your match…"
+			else
+				nextCountdown = "Solo  ·  2–5 players"
+			end
+		end
 		if lastCountdown ~= nextCountdown then
 			lastCountdown = nextCountdown
 			counter.Text = nextCountdown
@@ -425,8 +486,15 @@ function Staging.start(gui, player, actions)
 		end
 		local timerSize = counter.Size.Y.Offset == 20 and 16 or counting and 30 or 20
 		if counter.TextSize ~= timerSize then counter.TextSize = timerSize end
-		if lastData ~= data then
+		if lastData ~= data or (mm and mm.LongWait) then
 			lastData = data
+			rankBox.Visible = data.Progression ~= nil
+			if data.Progression then
+				local name, progress, tint, fraction = Rarity.Rank(data.Progression)
+				rankTitle.Text, rankTitle.TextColor3 = name, tint
+				rankXP.Text = progress
+				fill.Size, fill.BackgroundColor3 = UDim2.fromScale(fraction,1), tint
+			end
 			local goal
 			for _, entry in ipairs(data.Objectives or {}) do
 				if not entry.Completed then
@@ -434,7 +502,8 @@ function Staging.start(gui, player, actions)
 					break
 				end
 			end
-			objective.Text = goal or "Search the sector and reach your assigned extraction."
+			objectiveLabel.Text = mm and ((mm.LongWait and not acknowledged) or mm.Message) and "MATCHMAKING" or "FIELD OBJECTIVE"
+			objective.Text = mm and (mm.LongWait and not acknowledged and "Taking longer than expected. Keep waiting or cancel anytime." or mm.Message) or goal or "Search the sector and reach your assigned extraction."
 			balance.Text = tostring(data.ScavengerCash or 0) .. " CASH"
 			capacity.Text = string.format("PACK  %d / %d", data.Count, data.Capacity or Config.CarryLimit)
 		end

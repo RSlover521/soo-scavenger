@@ -1,5 +1,6 @@
 local UI = require(script.Parent.LobbyUI)
 local Registry = require(script.Parent.LobbyRegistry)
+local Rarity = require(script.Parent.RarityPresentation)
 local T = UI.Theme
 local Pages = {}
 local renderers = {}
@@ -59,6 +60,20 @@ local function queueAction(ctx, card)
 	end or nil, not queued)
 end
 
+local function rankCard(parent, data)
+	local rank = data and data.Progression
+	if not rank then return UI.Card(parent, "ProgressSummary", "Progression", "Loading rank…") end
+	local name, progress, tint, fraction = Rarity.Rank(rank)
+	local card = UI.Card(parent, "ProgressSummary", name, progress, tint)
+	local track = UI.New("Frame", "Track", card, {
+		LayoutOrder=3, Size=UDim2.new(1,0,0,5), BackgroundColor3=T.Raised, BorderSizePixel=0,
+	})
+	UI.New("Frame", "Fill", track, {
+		Size=UDim2.fromScale(fraction,1), BackgroundColor3=tint, BorderSizePixel=0,
+	})
+	return card
+end
+
 function renderers.Dashboard(ctx)
 	local data = ctx.Data
 	local available, completed, rewards = missionCounts(data)
@@ -88,8 +103,8 @@ function renderers.Dashboard(ctx)
 		rewards and string.format("%d mission%s available · %d completed · %d reward%s to claim", available,
 			available == 1 and "" or "s", completed, rewards, rewards == 1 and "" or "s") or "Mission status is loading.")
 	action(ctx, missions, "Missions", "View missions")
-	local progression = UI.Card(activity, "ProgressSummary", "Progression", tutorialStatus(data))
-	UI.Text(progression, "AccountXP", "Account level and XP unavailable.", 14, T.Muted).LayoutOrder = 3
+	local progression = rankCard(activity, data)
+	UI.Text(progression, "Tutorial", tutorialStatus(data), 14, T.Muted).LayoutOrder = 4
 	action(ctx, progression, "Progression", "View progression")
 	panel(ctx, "Announcements", "Announcements", "No announcements are available.")
 end
@@ -158,6 +173,7 @@ function renderers.Commerce(ctx)
 end
 
 function renderers.Progression(ctx)
+	rankCard(ctx.Body, ctx.Data)
 	panel(ctx, "TutorialProgress", "First extraction", tutorialStatus(ctx.Data))
 	local _, completed, rewards = missionCounts(ctx.Data)
 	if completed then

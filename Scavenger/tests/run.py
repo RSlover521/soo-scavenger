@@ -25,6 +25,7 @@ def literal(text):
     return '['+delimiter+'[\n'+text+']'+delimiter+']'
 bundle = 'local Sources = {\n'+''.join('['+json.dumps(name)+']='+literal(source)+',\n' for name,source in sources.items())+'}\n'
 bundle += (ROOT/'Scavenger/tests/runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/progression_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/death_drop_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/timeout_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/tutorial_runtime.luau').read_text(encoding='utf-8')
@@ -47,6 +48,8 @@ bundle += '\n' + (ROOT/'Scavenger/tests/onboarding_ui_runtime.luau').read_text(e
 bundle += '\n' + (ROOT/'Scavenger/tests/mission_ui_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/school_bot_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/dagger_runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/matchmaking_runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/match_transfer_runtime.luau').read_text(encoding='utf-8')
 with tempfile.TemporaryDirectory(prefix='scavenger-tests-') as temp:
     script = Path(temp)/'tests.luau'
     script.write_text(bundle, encoding='utf-8')

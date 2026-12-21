@@ -144,6 +144,19 @@ do
 	local playerLoot={Id='round:drop:1',Name="Fallen Player's Backpack",Items={
 		{InstanceId='death:one',Id='bandage',Name='Field Bandage',Value=300},
 		{InstanceId='death:two',Id='gem',Name='Cut Sapphire',Value=24000}}}
+	do
+		local function rewardPrompt(owner)
+			local reward=object('Model','CommanderReward',map.Drops)
+			reward:SetAttribute('BossRewardOwner',owner)
+			local prompt=object('ProximityPrompt','Search')
+			prompt.Enabled=true
+			prompt.Parent=object('Part','Base',reward)
+			return prompt
+		end
+		check('nearby foreign reward prompts cannot displace the owner prompt',not rewardPrompt(uiPlayer.UserId+1).Enabled and rewardPrompt(uiPlayer.UserId).Enabled)
+		show(uiData({Container={Id='reward',Name='Commander Reward',Private=true,Items=playerLoot.Items},OpenLoot=true}))
+		check('Commander cache opens personal loot controls',bag.Visible and bag.ChestTab.Text=='Personal loot' and #actions()==2)
+	end
 	show(uiData({Container=playerLoot,OpenLoot=true}))
 	check('player loot opens the same inventory panel and item controls',hud.Inventory==bag and bag.Visible and bag.Title.Text=="LOOT / Fallen Player's Backpack" and bag.ChestTab.Text=='Shared loot' and #actions()==2 and actions()[1].Text=='Take')
 	requests=#net.Action.Requests;actions()[1].Activated:Fire();local deathRequest=net.Action.Requests[#net.Action.Requests]
@@ -503,6 +516,15 @@ do
 	hud.Enabled=true;uiPlayer.PlayerGui:SetAttribute('ScavengerBossVisible',false)
 	show(uiData({Phase='Intermission',Deadline=now+15,Status='Survived'}));Run.RenderStepped:Fire()
 	check('intermission shows the real countdown and authoritative cash in staging',hud.Staging.Visible and hud.Staging.Deployment.Countdown.Text=='00:15' and string.find(hud.Staging.Deployment.Balance.Text,'50000',1,true))
+	local rank=hud.Staging.Masthead.Rank
+	show(uiData({Phase='Intermission',Status='Waiting',Progression=moduleValues.Progression.Resolve(6750)}));Run.RenderStepped:Fire()
+	check('staging renders authoritative rank, XP and fraction',rank.Title.Text=='SPECIALIST III  ·  LEVEL 13'
+		and rank.Experience.Text=='750 / 1,500 XP' and rank.Track.Fill.Size.X.Scale==0.5)
+	show(uiData({Phase='Intermission',Status='Waiting',Progression=moduleValues.Progression.Resolve(3568000)}));Run.RenderStepped:Fire()
+	check('level 100 shows final requirement',rank.Title.Text=='GODLY XX  ·  LEVEL 100 MAX' and rank.Experience.Text=='0 / 100,000 XP')
+	show(uiData({Phase='Intermission',Status='Waiting',Progression=moduleValues.Progression.Resolve(4000000)}));Run.RenderStepped:Fire()
+	check('completed rank shows lifetime XP without level 101',rank.Title.Text=='GODLY XX  ·  LEVEL 100 MAX'
+		and rank.Experience.Text=='COMPLETE  ·  4,000,000 LIFETIME XP' and rank.Track.Fill.Size.X.Scale==1)
 	check('staging covers device insets behind the safe-area controls',uiPlayer.PlayerGui.ScavengerStagingBackdrop.Enabled and uiPlayer.PlayerGui.ScavengerStagingBackdrop.ScreenInsets=='None')
 	check('staging capacity uses the authoritative slot count and limit',hud.Staging.Deployment.Capacity.Text=='PACK  0 / 2')
 	for _,view in ipairs(layoutViews) do

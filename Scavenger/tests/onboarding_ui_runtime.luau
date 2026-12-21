@@ -88,6 +88,12 @@ do
 	local limitReceipt={Id='1:limit',Round=1,Reason='extract',LootValue=900,CashEarned=0,LootCount=1,ItemsRetained=0,StashValue=900}
 	send('Extract',{Status='Extracted',Results=limitReceipt})
 	check('cash-limit receipt explains retained stash instead of invented earnings',results.CashEarned.Text=='0 CASH EARNED' and results.Receipt.Rewards.Text:find('In stash: 900',1,true)~=nil)
+	local promoted=table.clone(limitReceipt)
+	promoted.Id='promotion'
+	promoted.Experience={Cash=50,Regular=25,Boss=20,Player=100,Total=195,Notification='RANK PROMOTION'}
+	send('Complete',{Phase='Results',Status='Extracted',Results=promoted,Progression=moduleValues.Progression.Resolve(600)})
+	check('promotion receipt shows breakdown and new rank once',results.Title.Text=='RANK PROMOTION' and results.CashEarned.Text=='SCOUT I  ·  LEVEL 6'
+		and results.Receipt.Rewards.Text:find('TOTAL    +195 XP',1,true) and results.XPTrack.Fill.Size.X.Scale==0.2)
 	send('Complete',{Phase='Results',Status='Extracted',Results=limitReceipt})
 	check('extraction receipt stays visible during the round-end pause',results.Visible and pg:GetAttribute('ScavengerResultsOpen'))
 	send('Complete',{Phase='Intermission',Status='Extracted',Results=limitReceipt})

@@ -19,6 +19,9 @@ local function clean(data)
 			bag[id]=math.floor(q)
 		end
 	end
+	if data.LifetimeXP==nil then data.LifetimeXP=0 end
+	assert(type(data.LifetimeXP)=="number" and data.LifetimeXP>=0 and data.LifetimeXP%1==0,"Invalid lifetime XP")
+	assert(data.LastXPMatch==nil or type(data.LastXPMatch)=="string","Invalid XP match")
 	local cash=data.ScavengerCash
 	if cash==nil then cash=C.Economy.StartingCash end
 	-- Corrupt new fields must not silently replace a real balance with defaults.
@@ -82,6 +85,8 @@ function P.Save(player,state,release)
 	local snapshot={Secured=table.clone(state.Secured),ScavengerCash=state.ScavengerCash,OwnedWeapons=table.clone(state.OwnedWeapons),
 		CarriedItems={},WeaponAmmo=table.clone(state.WeaponAmmo or C.Marketplace.StarterLoaded),Equipment=Equipment.Clean(state.Equipment),
 		Tutorial=Tutorial.Persist(state),Objectives=Objectives.Clean(state.Objectives),Missions=Missions.Clean(state.Missions)}
+	snapshot.LifetimeXP=state.LifetimeXP
+	snapshot.LastXPMatch=state.LastXPMatch
 	for _,item in pairs(state.BackpackItems or {}) do
 		if type(item)=="table" and item.Purchased and C.Marketplace.Catalog[item.Id] then table.insert(snapshot.CarriedItems,table.clone(item)) end
 	end
@@ -95,6 +100,13 @@ function P.Save(player,state,release)
 				d.CarriedItems=snapshot.CarriedItems;d.WeaponAmmo=snapshot.WeaponAmmo;d.Equipment=snapshot.Equipment;d.Version=VERSION
 				d.Tutorial=snapshot.Tutorial;d.Objectives=snapshot.Objectives
 				d.Missions=snapshot.Missions
+				-- Save the cumulative value and receipt together under the same lease.
+				-- UpdateAsync retries never reapply a delta.
+				if snapshot.LifetimeXP then
+					if snapshot.LifetimeXP < (old.LifetimeXP or 0) then return nil end
+					d.LifetimeXP=snapshot.LifetimeXP
+					d.LastXPMatch=snapshot.LastXPMatch
+				end
 				d.Lease=not release and {Token=state.LeaseToken,Expires=os.time()+C.LeaseSeconds} or nil
 				return d
 			end)

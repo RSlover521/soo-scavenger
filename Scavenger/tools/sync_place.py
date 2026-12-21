@@ -210,7 +210,7 @@ class Place:
         return result
 
 
-def sources():
+def sources(*, release=False):
     files = {'ReplicatedStorage.Scavenger.Config': 'Config.luau',
              'StarterPlayer.StarterPlayerScripts.ScavengerClient': 'Client.client.luau',
              'ServerScriptService.Scavenger.Bootstrap': 'Bootstrap.server.luau'}
@@ -225,6 +225,10 @@ def sources():
     files.update(school_bot_files())
     files.update(ui_files())
     files.update(equipment_modules())
+    if release:
+        files['ReplicatedStorage.Scavenger.Audio'] = 'Audio.luau'
+        for name in ('MatchConfig', 'MatchQueue', 'Matchmaking', 'Progression', 'RankConfig'):
+            files['ServerScriptService.Scavenger.' + name] = name + '.luau'
     result = {path: (ROOT / 'Scavenger' / file).read_text(encoding='utf-8') for path, file in files.items()}
     result.update({p.stem: p.read_text(encoding='utf-8') for p in (ROOT / 'Scavenger/integrations').glob('*.luau')})
     return result

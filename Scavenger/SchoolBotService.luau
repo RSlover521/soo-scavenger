@@ -239,7 +239,9 @@ function Bots:DamageBot(player,humanoid,damage)
 		self.Service.Phase~="Active" or self.Clock()>=self.Service.Deadline or not P.Eligible(player,self.Service,self.Clock()) or
 		type(damage)~="number" or damage~=damage or damage<=0 or damage==math.huge then return false end
 	if r.Model:FindFirstChildOfClass("ForceField") then return false end
-	humanoid:TakeDamage(damage);return true
+	humanoid:TakeDamage(damage)
+	if humanoid.Health<=0 then self.Service.BotDefeated(player,humanoid,"Regular") end
+	return true
 end
 -- Only called after existing server weapon argument, ammo, shot and hit validation.
 function Bots.ApplyPlayerDamage(player,humanoid,damage)

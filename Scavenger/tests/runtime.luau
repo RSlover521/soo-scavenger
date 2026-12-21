@@ -165,6 +165,10 @@ end
 local C=loadSource('Config.luau');local L
 local moduleValues={Config=C}
 env.require=function(module) return assert(moduleValues[module.Name],module.Name) end
+for _,name in ipairs({"RankConfig","Progression"}) do
+	object("ModuleScript",name,modules)
+	moduleValues[name]=loadSource(name..".luau",{script=modules[name]})
+end
 moduleValues.Constants={DAMAGE_ATTRIBUTE='damage',AMMO_ATTRIBUTE='_ammo',RELOADING_ATTRIBUTE='_reloading'}
 moduleValues.canPlayerDamageHumanoid=loadSource('integrations/ReplicatedStorage.Blaster.Utility.canPlayerDamageHumanoid.luau')
 moduleValues.Dagger=loadSource('Dagger.luau',{script=modules.Dagger})
@@ -386,7 +390,8 @@ services.DataStoreService.GetDataStore=function()return store end
 Run.IsStudio=function()return false end
 local P=loadSource('Profiles.luau',{script=modules.Profiles});local profile=P.Load(p)
 check('fresh profile acquires lease',profile and profile.LeaseToken and profile.ScavengerCash==0 and next(profile.OwnedWeapons)==nil)
-local state1={Secured={gem=1},ScavengerCash=18000,OwnedWeapons={['AK-47']=true},LeaseToken=profile.LeaseToken};p:SetAttribute('Coins',180)
+check('missing lifetime XP defaults to zero',profile.LifetimeXP==0)
+local state1={LifetimeXP=195,LastXPMatch='first',Secured={gem=1},ScavengerCash=18000,OwnedWeapons={['AK-47']=true},LeaseToken=profile.LeaseToken};p:SetAttribute('Coins',180)
 check('profile save persists stash cash and owned weapons together',P.Save(p,state1,false) and data[tostring(p.UserId)].ScavengerCash==18000 and data[tostring(p.UserId)].OwnedWeapons['AK-47'] and data[tostring(p.UserId)].Coins==nil)
 local blocked
  task.spawn(function()blocked=P.Load(p)end);advance(7)
@@ -394,14 +399,22 @@ check('second same-server join cannot steal live lease',blocked==nil)
 local finalSaved
 state1.Secured.gem=2;duringSave=function()task.wait(0.5)end
  task.spawn(function()P.Save(p,state1,false)end)
+state1.LifetimeXP=695;state1.LastXPMatch='second'
 state1.Secured.gem=3;state1.ScavengerCash=30000;p:SetAttribute('Coins',300)
  task.spawn(function()finalSaved=P.Save(p,state1,true)end);advance(1)
 check('final save waits then snapshots newest state',finalSaved and data[tostring(p.UserId)].Secured.gem==3 and data[tostring(p.UserId)].ScavengerCash==30000 and not data[tostring(p.UserId)].Lease)
-local rejoined=P.Load(p);check('released profile can reconnect with unique token',rejoined and rejoined.LeaseToken~=profile.LeaseToken)
+local rejoined=loadSource('Profiles.luau',{script=modules.Profiles}).Load(p)
+check('overlapping saves and cross-server handoff preserve XP and receipt',rejoined.LifetimeXP==695 and rejoined.LastXPMatch=='second')
+check('released profile can reconnect with unique token',rejoined and rejoined.LeaseToken~=profile.LeaseToken)
+do
+	local replay={LifetimeXP=rejoined.LifetimeXP,LastXPMatch=rejoined.LastXPMatch,Participated=1}
+	moduleValues.Progression.Begin(replay,'second')
+	check('persisted match blocks settlement after reconnect',not moduleValues.Progression.Settle(replay,1) and replay.LifetimeXP==695)
+end
 check('released state cannot overwrite newer session',P.Save(p,state1,true) and data[tostring(p.UserId)].Lease.Token==rejoined.LeaseToken)
-local stale={Secured={gem=99},ScavengerCash=999999,OwnedWeapons={},LeaseToken=profile.LeaseToken};local staleResult
+local stale={LifetimeXP=9000,Secured={gem=99},ScavengerCash=999999,OwnedWeapons={},LeaseToken=profile.LeaseToken};local staleResult
  task.spawn(function()staleResult=P.Save(p,stale,false)end);advance(7)
-check('stale lease cannot overwrite another session',staleResult==false and data[tostring(p.UserId)].Secured.gem==3)
+check('stale lease cannot overwrite another session',staleResult==false and data[tostring(p.UserId)].LifetimeXP==695 and data[tostring(p.UserId)].Secured.gem==3)
 fail=true;local unavailable
  task.spawn(function()unavailable=P.Load(q)end);advance(7)
 check('DataStore outage never loads defaults',unavailable==nil)

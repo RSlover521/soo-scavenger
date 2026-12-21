@@ -7,6 +7,12 @@ do
 	local rarity=loadSource('RarityPresentation.luau',{Color3={fromRGB=function(r,g,b)return color(r/255,g/255,b/255)end}})
 	moduleValues.RarityPresentation=rarity
 	local expected={Common={116,123,133},Uncommon={67,182,107},Rare={68,142,240},Epic={166,106,241},Mythic={243,155,63},Fabled={243,210,108}}
+	local _,_,pink=rarity.Rank(moduleValues.Progression.Resolve(68000))
+	local _,_,red=rarity.Rank(moduleValues.Progression.Resolve(168000))
+	local _,_,orange=rarity.Rank(moduleValues.Progression.Resolve(668000))
+	local _,_,gold=rarity.Rank(moduleValues.Progression.Resolve(1668000))
+	check("rank colors preserve existing item palette",pink.B>pink.G and red.R>red.B*2
+		and orange==rarity.GetColor("Mythic") and gold==rarity.GetColor("Fabled"))
 	local function luminance(c)
 		local function linear(v)return v<=0.04045 and v/12.92 or ((v+0.055)/1.055)^2.4 end
 		return 0.2126*linear(c.R)+0.7152*linear(c.G)+0.0722*linear(c.B)

@@ -5,6 +5,7 @@ local SSS=game:GetService("ServerScriptService")
 local C=require(RS.Scavenger.Config)
 local L=require(script.Parent.Ledger)
 local Profiles=require(script.Parent.Profiles)
+local Progression=require(script.Parent.Progression)
 local Deployment=require(script.Parent.Deployment)
 local Locations=require(script.Parent.DeploymentConfig)
 local World=require(script.Parent.DeploymentWorld)
@@ -18,6 +19,7 @@ local Equipment=require(script.Parent.Equipment)
 local Dagger=require(script.Parent.Dagger)
 local Service={States={},Phase="Waiting",RoundId=0,Deadline=0}
 local states=Service.States
+local multiplayer
 local map=workspace:WaitForChild("ScavengerMap")
 local remote=RS.Scavenger.Action
 local update=RS.Scavenger.Update
@@ -35,8 +37,8 @@ for id,entry in pairs(C.Marketplace.Catalog) do
 end
 local loading={};local releasing={}
 local near
-local function containerValid(model,loot)
-	return loot and loot.Round==Service.RoundId and model:IsDescendantOf(map) and
+local function containerValid(player,model,loot)
+	return loot and (not loot.Owner or loot.Owner==player.UserId) and loot.Round==Service.RoundId and model:IsDescendantOf(map) and
 		(loot.Kind~="PlayerDrop" or model:IsDescendantOf(map.Drops))
 end
 local function inventory(s)
@@ -90,7 +92,7 @@ function Service.Send(player,message,openLoot,actionResult)
 		if parent then for _,tool in ipairs(parent:GetChildren()) do if tool:IsA("Tool") then tool:SetAttribute("SOOReserve",Service.ReserveAmmo(player,tool.Name)) end end end
 	end
 	local container=s.OpenContainer
-	if container and (not active(player) or not containerValid(container,contents[container]) or not near(player,container:FindFirstChild("Base"),C.InteractDistance,true)) then
+	if container and (not active(player) or not containerValid(player,container,contents[container]) or not near(player,container:FindFirstChild("Base"),C.InteractDistance,true)) then
 		s.OpenContainer=nil;container=nil
 	end
 	local loot=container and contents[container]
@@ -104,16 +106,17 @@ function Service.Send(player,message,openLoot,actionResult)
 	player:SetAttribute("ScavengerSecuredValue",L.Value(s.Secured))
 	local inRound=active(player)
 	update:FireClient(player,{Phase=Service.Phase,Round=Service.RoundId,Deadline=Service.Deadline,
-		Status=s.Status,Queued=s.Queued~=false,Unsecured=describe(s.Unsecured),Secured=describe(s.Secured),
+		Matchmaking=s.Matchmaking,Status=s.Status,Queued=s.Queued~=false,Unsecured=describe(s.Unsecured),Secured=describe(s.Secured),
 		UnsecuredValue=L.InventoryValue(s),SecuredValue=L.Value(s.Secured),
 		CarriedLootValue=L.Value(payableLoot(s)),
 		Count=L.Count(s.Unsecured),Capacity=Equipment.Capacity(s.Equipment),Backpack=L.DescribeInstances(inventory(s)),OwnedWeapons=ownedWeapons,
 		Equipment=Equipment.Snapshot(s.Equipment or Equipment.Clean(nil),not closing and not not Service.CanSell(player)),
 		Marketplace=Service.MarketSnapshot(player),
-		Tutorial=Tutorial.Snapshot(s),Objectives=Objectives.Snapshot(s),Results=s.Results or false,
+		Tutorial=Tutorial.Snapshot(s),Objectives=Objectives.Snapshot(s),Results=s.Results or s.XPResult or false,
+		Progression=Progression.Resolve(s.LifetimeXP or 0),
 		Missions=Missions.Snapshot(s),
 		CanDrop=not not (active(player) and C.DiscardDroppedItems),
-		Container=loot and {Id=loot.Id,Kind=loot.Kind,Name=container:GetAttribute("Area") or container.Name,Title=chestTitle,Items=L.DescribeInstances(loot.Items)} or false,
+		Container=loot and {Id=loot.Id,Kind=loot.Kind,Private=loot.Owner~=nil,Name=container:GetAttribute("Area") or container.Name,Title=chestTitle,Items=L.DescribeInstances(loot.Items)} or false,
 		OpenLoot=openLoot,ActionResult=actionResult,ScavengerCash=s.ScavengerCash,CurrencyName=C.Economy.CurrencyName,
 		SessionOnly=s.SessionOnly,SaveStatus=player:GetAttribute("ScavengerSaveStatus"),Message=message,ExtractUntil=s.ExtractUntil,
 		Extraction=inRound and exitSnapshot(s.Extraction),
@@ -166,7 +169,11 @@ local function saveProfile(player,s)
 		s.SaveFailed=true;player:SetAttribute("ScavengerDataReady",false)
 		cancelExtract(player)
 		-- Freeze reward mutations immediately after a failed save/lease loss.
-		if s.Status=="Active" then Service.Drop(player) end
+		if s.Status=="Active" then
+			-- Retain combat credit if final release can recover from this outage.
+			Progression.Settle(s,Service.RoundId)
+			Service.Drop(player)
+		end
 		status(player,"SaveFailed");protect(player)
 		Service.Send(player,"STASH profile saving failed. Rejoin shortly; recent progress may not have saved.")
 		finishIfEmpty()
@@ -443,7 +450,8 @@ local function renderContainer(model,empty)
 	model.Base.Search.MaxActivationDistance=C.InteractDistance
 	model.Base.Search.ActionText="Inspect loot"
 	if contents[model].Kind=="PlayerDrop" then
-		model.Base.Search.ObjectText="Player Loot: "..L.InstanceCount(contents[model].Items).." items"
+		local drop=contents[model]
+		model.Base.Search.ObjectText=(drop.Owner and "Commander reward: " or "Player Loot: ")..L.InstanceCount(drop.Items).." items"
 		return
 	end
 	model.Lid.CFrame=model.Base.CFrame * ((empty or contents[model].Opened) and CFrame.new(0,2.3,1.7)*CFrame.Angles(math.rad(-105),0,0) or CFrame.new(0,1.25,0))
@@ -475,10 +483,17 @@ local function clearDrops()
 	for model in pairs(drops) do removeDrop(model,"Loot is no longer available.") end
 end
 function Service.Loot(player,model)
-	if not active(player) or not containerValid(model,contents[model]) then return false end
+	if not active(player) then return false end
+	local loot=contents[model]
+	if not containerValid(player,model,loot) then
+		if loot and loot.Owner and loot.Owner~=player.UserId then
+			Service.Send(player,"This Commander cache belongs to another contributor.")
+		end
+		return false
+	end
 	if not near(player,model:FindFirstChild("Base"),C.InteractDistance,true) then return false end
 	states[player].OpenContainer=model;contents[model].Opened=true
-	local s=states[player];local loot=contents[model]
+	local s=states[player]
 	local before=tutorialVersion(s);Tutorial.Open(s,loot.Kind)
 	local bonus,completed=Objectives.Open(s,loot.Id,loot.Kind)
 	local missionChanged=Missions.Search(s,Service.RoundId,loot.Id,loot.Kind)
@@ -495,7 +510,7 @@ function Service.TakeItem(player,containerId,instanceId)
 	if type(containerId)~="string" or type(instanceId)~="string" then return false,"Invalid item request. Search the chest again." end
 	if not active(player) then return false,"Loot can only be taken while you are alive in an active round." end
 	local s=states[player];local model=s.OpenContainer;local loot=model and contents[model]
-	if not containerValid(model,loot) or loot.Id~=containerId or not near(player,model:FindFirstChild("Base"),C.InteractDistance,true) then
+	if not containerValid(player,model,loot) or loot.Id~=containerId or not near(player,model:FindFirstChild("Base"),C.InteractDistance,true) then
 		Service.Send(player,"Search a nearby container to take its loot.");return false,"Search a nearby container to take its loot."
 	end
 	if not loot.Items[instanceId] then Service.Send(player,"That item has already been taken.");return false,"That item has already been taken. Loot refreshed." end
@@ -507,7 +522,7 @@ function Service.TakeItem(player,containerId,instanceId)
 	local bonus,completed=Objectives.Collect(s,instanceId,loot.Kind)
 	progressChanged(player,s,before~=tutorialVersion(s),bonus,completed)
 	local empty=L.InstanceCount(loot.Items)==0
-	if empty and loot.Kind=="PlayerDrop" then removeDrop(model,"Player loot is empty.") else renderContainer(model,empty) end
+	if empty and loot.Kind=="PlayerDrop" then removeDrop(model,loot.Owner and "Commander reward is empty." or "Player loot is empty.") else renderContainer(model,empty) end
 	-- Notify every viewer after the atomic transfer, including other players at this chest.
 	for p,other in pairs(states) do if p==player or other.OpenContainer==model then Service.Send(p) end end
 	return true,"Taken "..C.Items[L.ItemId(s.BackpackItems[instanceId])].Name.."."
@@ -522,42 +537,21 @@ function Service.DropItem(player,instanceId)
 	return true,"Discarded "..C.Items[id].Name..". One backpack slot freed."
 end
 function Service.Pickup(player,model)
-	-- Compatibility entrypoint: player bags now open the shared selective UI.
-	if contents[model] and contents[model].Kind=="PlayerDrop" then return Service.Loot(player,model) end
-	local items=drops[model]
-	if not items or not active(player) or not near(player,model.PrimaryPart,C.InteractDistance,true) then return false end
-	local owner=model:GetAttribute("BossRewardOwner")
-	if owner and owner~=player.UserId then Service.Send(player,"This Commander cache belongs to another contributor.");return false end
-	local s=states[player];local taken=0
-	local before=tutorialVersion(s)
-	for instanceId in pairs(items) do
-		if L.TakeInstance(items,s.Unsecured,inventory(s),instanceId,Equipment.Capacity(s.Equipment)) then
-			taken+=1;local item=s.BackpackItems[instanceId]
-			Tutorial.Collect(s,L.ItemId(item),L.ItemValue(item))
-		end
-	end
-	if taken==0 then Service.Send(player,"Bag full.");return false end
-	progressChanged(player,s,before~=tutorialVersion(s))
-	if L.InstanceCount(items)==0 then
-		removeDrop(model)
-	else model.PrimaryPart.Search.ObjectText="Dropped loot: "..L.InstanceCount(items).." items" end
-	Service.Send(player,"Recovered "..taken.." unsecured items.");return true
+	-- Legacy callers may inspect a drop, never transfer the whole bag.
+	if not drops[model] then return false end
+	return Service.Loot(player,model)
 end
 local function createDrop(bag,pos,name,owner,ch,lastPosition)
 	local model=DropWorld.Create(map,pos,name,owner,ch,lastPosition)
 	if not model then return nil end
-	local prompt=model.PrimaryPart.Search
 	drops[model]=bag
-	if owner then
-		prompt.ObjectText="Commander reward: "..L.InstanceCount(bag).." items"
-		bindSearch(prompt,function(p)Service.Pickup(p,model)end)
-	else
-		nextDrop+=1
-		model:SetAttribute("Area","Fallen Player's Backpack")
-		contents[model]={Id=Service.RoundId..":drop:"..nextDrop,Round=Service.RoundId,Kind="PlayerDrop",Items=bag,Opened=false}
-		renderContainer(model,false)
-		bindSearch(prompt,function(p)Service.Loot(p,model)end)
-	end
+	nextDrop+=1
+	model:SetAttribute("Area",owner and "Commander Reward" or "Fallen Player's Backpack")
+	-- Both bags use PlayerDrop interaction rules. The caller supplies the rolled items.
+	contents[model]={Id=Service.RoundId..":drop:"..nextDrop,Round=Service.RoundId,
+		Kind="PlayerDrop",Owner=owner,Items=bag,Opened=false}
+	renderContainer(model,false)
+	bindSearch(model.Base.Search,function(p)Service.Loot(p,model)end)
 	model.Destroying:Connect(function()detachDrop(model,"Loot is no longer available.")end)
 	return model
 end
@@ -591,6 +585,12 @@ function Service.GrantBossLoot(player,token,position)
 	Service.Send(player,"Commander defeated! Your personal reward cache is beside the boss. Collect and extract to cash out.")
 	return true,model
 end
+-- Bot services call this only for a lethal hit on their own registered NPC.
+function Service.BotDefeated(player,humanoid,kind)
+	if active(player) and states[player].Participated==Service.RoundId then
+		Progression.Defeat(states[player],humanoid,kind)
+	end
+end
 local function eliminate(player,reason)
 	local s=states[player];if not s then return end
 	if s.Status~="Active" then
@@ -603,14 +603,17 @@ local function eliminate(player,reason)
 		return
 	end
 	status(player,"Eliminated");cancelExtract(player)
+	local settled=Progression.Settle(s,Service.RoundId)
 	Tutorial.Failure(s,reason=="timeout" and "timeout" or "death")
-	if Service.Phase=="Active" then Service.Drop(player)
+	local drop
+	if Service.Phase=="Active" then drop=Service.Drop(player)
 	else
 		-- EndRound freezes transfers before processing a not-yet-observed death.
 		-- Forfeit the same eligible records without spawning an inaccessible bag
 		-- during Results; protected records remain in the original inventory.
 		inventory(s);L.CommitDeathItems(s,L.DeathItems(s))
 	end
+	if settled and not drop then task.spawn(saveProfile,player,s) end
 	keepLoadout(player)
 	player:SetAttribute("Deaths",(player:GetAttribute("Deaths") or 0)+1)
 	if reason=="timeout" then
@@ -657,6 +660,7 @@ function Service.Secure(player,reason)
 	s.Results={Id=tostring(Service.RoundId)..":"..reason,Round=Service.RoundId,Reason=reason,
 		LootValue=value,CashEarned=paid and value or 0,LootCount=count,ItemsRetained=L.Count(s.Unsecured),
 		StashValue=paid and 0 or value,ObjectiveCash=s.RoundObjectiveCash or 0}
+	Progression.Settle(s,Service.RoundId)
 	protect(player)
 	Service.Send(player,"EXTRACTED — "..count.." loot / "..value.." "..C.Economy.CurrencyName..(paid and " awarded. Purchased supplies retained." or " secured in stash; cash balance limit reached."))
 	finishIfEmpty()
@@ -721,6 +725,7 @@ local function deploy(player)
 	reservations[player]=nil;usedSpawns[spawn.Id]=true;s.Participated=Service.RoundId;s.Extraction=exit
 	extractionUsage[exit.Id]=(extractionUsage[exit.Id] or 0)+1
 	s.Unsecured,s.BackpackItems=L.RestoreItems(L.PersistentItems(s));s.OpenContainer=nil
+	Progression.Begin(s,Service.MatchId)
 	s.Results=nil;s.RoundObjectiveCash=0;Tutorial.Deploy(s);Objectives.Deploy(s,Service.RoundId)
 	Missions.Deploy(s,Service.RoundId)
 	status(player,"Active");player.Character.HumanoidRootPart.Anchored=false;restoreLoadout(player)
@@ -728,7 +733,7 @@ local function deploy(player)
 	local ff=player.Character:FindFirstChild("ScavengerSafe");if ff then ff:Destroy() end
 	local initial=player.Character:FindFirstChildOfClass("ForceField");if initial then initial:Destroy() end
 	player.Character:PivotTo(spawn.CFrame+Vector3.new(0,3,0));s.LastPosition=spawn.Position+Vector3.new(0,3,0)
-	local _,hum=alive(player);hum.Health=hum.MaxHealth
+	local _,hum=alive(player);s.DeployedHumanoid=hum;hum.Health=hum.MaxHealth
 	RS.FirstPersonEvent:FireClient(player)
 	Service.Send(player,"FIND → SURVIVE → EXTRACT. One life. Finish extraction within 10 minutes or toxic gas eliminates you anywhere on the map.")
 	return true
@@ -769,16 +774,29 @@ end
 local function addPlayer(player)
 	if closing or loading[player] or states[player] then return end
 	loading[player]=true
+	if multiplayer then
+		local ok,allowed=pcall(multiplayer.Admit,player)
+		if not ok or not allowed or player.Parent~=Players then
+			loading[player]=nil
+			multiplayer.Reject(player)
+			return
+		end
+	end
 	player.Neutral=true;player.Team=nil;player:SetAttribute("ScavengerStatus","Loading")
 	player:SetAttribute("Kills",0);player:SetAttribute("Deaths",0)
 	local profile=Profiles.Load(player)
+	-- A destination join can race the source PlayerRemoving save.
+	if multiplayer and not profile and player.Parent==Players and not closing then profile=Profiles.Load(player) end
 	if not profile then loading[player]=nil; player:Kick("Your STASH inventory could not be safely loaded. Please rejoin shortly.");return end
 	local folder=Instance.new("Folder");folder.Name=tostring(player.UserId);folder.Parent=storage
 	local carried,items=L.RestoreItems(profile.CarriedItems)
 	local s={Status="Waiting",Queued=false,Unsecured=carried,BackpackItems=items,WeaponAmmo=profile.WeaponAmmo or table.clone(C.Marketplace.StarterLoaded),Secured=profile.Secured,ScavengerCash=profile.ScavengerCash,OwnedWeapons=profile.OwnedWeapons,SessionOnly=profile.SessionOnly,Loadout=folder,Participated=-1,LeaseToken=profile.LeaseToken}
 	s.Equipment=profile.Equipment or Equipment.Clean(nil)
 	Tutorial.Init(s,profile.Tutorial);Objectives.Init(s,profile.Objectives)
+	s.LifetimeXP=profile.LifetimeXP or 0
+	s.LastXPMatch=profile.LastXPMatch
 	Missions.Init(s,profile.Missions)
+	if multiplayer then s.Matchmaking=multiplayer.Initial(player) end
 	states[player]=s;status(player,"Waiting");publishCash(player,s);player:SetAttribute("ScavengerDataReady",true)
 	if not player.Parent or closing then s.Closing=true;player:SetAttribute("ScavengerDataReady",false);states[player]=nil;Profiles.Save(player,s,true);folder:Destroy();loading[player]=nil;return end
 	loading[player]=nil
@@ -826,7 +844,14 @@ function Service.StartRound()
 		local s=states[p]
 		if s and s.Queued~=false and p.Parent and not s.Closing and not s.SaveFailed and alive(p) then table.insert(eligible,p) end
 	end
-	local count=Deployment.Count(#eligible,math.min(#exterior,C.MaxPlayersPerRound),C.SpawnSettings.PlayerCountWeights,rng)
+	if multiplayer then
+		if not multiplayer.Ready(#eligible) or Service.RoundId~=0 then return false end
+		-- Four perimeter starts. Use the validated hall as the fifth only when needed.
+		if #eligible>#exterior and #interior>0 then
+			table.insert(exterior,table.remove(interior))
+		end
+	end
+	local count=multiplayer and #eligible or Deployment.Count(#eligible,math.min(#exterior,C.MaxPlayersPerRound),C.SpawnSettings.PlayerCountWeights,rng)
 	if count==0 then return false end
 	local queue=Deployment.Queue(eligible,states,rng)
 	local starts=Deployment.Allocate(count,exterior,interior,C.SpawnSettings.InteriorSpawnChance,rng,C.SpawnSafetyDistance)
@@ -842,6 +867,11 @@ function Service.StartRound()
 	for _,exit in ipairs(exits) do
 		if exit.Guaranteed then guaranteedExit=exit;break end
 	end
+	if multiplayer then
+		for _,p in ipairs(eligible) do states[p].Matchmaking={State="InMatch"} end
+	end
+	Service.MatchId=(multiplayer and multiplayer.MatchId and multiplayer.MatchId())
+		or (game.JobId..":"..tostring(Service.RoundId+1)..":"..game:GetService("HttpService"):GenerateGUID(false))
 	Service.RoundId+=1;Service.Phase="Active";Service.Deadline=workspace:GetServerTimeNow()+C.RoundSeconds
 	usedSpawns={};deploying=true
 	clearDrops()
@@ -893,6 +923,7 @@ function Service.EndRound()
 	end
 end
 local function returnToLobby(player)
+	if multiplayer then multiplayer.Leave(player);return end
 	local s=states[player]
 	if closing or not s or s.Closing or s.SaveFailed or s.Returning then return end
 	s.Returning=true
@@ -904,6 +935,7 @@ local function returnToLobby(player)
 	s.OpenContainer=nil
 	status(player,"Waiting")
 	if wasActive then
+		Progression.Settle(s,Service.RoundId)
 		local bag=Service.Drop(player)
 		-- A voluntary departure still forfeits unsecured loot if no bag can be placed.
 		if not bag then
@@ -923,7 +955,8 @@ local function returnToLobby(player)
 	finishIfEmpty()
 	Service.Send(player)
 end
-function Service.Init()
+function Service.Init(mode)
+	if not initialized then multiplayer=mode end
 	if initialized then return end;initialized=true
 	assert(C.SpawnSettings.HideSpawnMarkers and C.SpawnSettings.PersonalExtractionMarkers,"Scavenger requires private deployment and extraction")
 	World.HideStarts(map);World.HideExits(map)
@@ -962,8 +995,9 @@ function Service.Init()
 		if action=="Queue" then
 			local s=states[p]
 			if type(id)~="boolean" or s.Status=="Active" or s.Returning or s.Closing or s.SaveFailed or closing then return end
-			if os.clock()-(s.QueueRequestAt or -math.huge)<0.25 then return end
+			if (id or not multiplayer) and os.clock()-(s.QueueRequestAt or -math.huge)<0.25 then return end
 			s.QueueRequestAt=os.clock()
+			if multiplayer then multiplayer.Request(p,id);return end
 			if id then
 				s.Queued=true
 				if s.Status=="Waiting" and Service.Phase=="Active" then deploy(p) end
@@ -1026,14 +1060,26 @@ function Service.Init()
 		if correlated then Service.Send(p,nil,nil,{Id=requestId,Ok=ok==true,Message=message or "Action could not be completed. Please try again."}) end
 	end)
 	SSS.Blaster.Events.Eliminated.Event:Connect(function(killer,hum)
-		if hum:GetAttribute("SOOSchoolBot") or (hum.Parent and hum.Parent:GetAttribute("SOOSchoolBot")) then return end
+		if not hum or hum:GetAttribute("SOOSchoolBot") or (hum.Parent and hum.Parent:GetAttribute("SOOSchoolBot")) then return end
 		if not killer or not states[killer] or states[killer].Status~="Active" then return end
 		if hum:GetAttribute("ScavengerCounted") then return end;hum:SetAttribute("ScavengerCounted",true)
 		killer:SetAttribute("Kills",(killer:GetAttribute("Kills") or 0)+1)
+		-- Died may run before this server BindableEvent. Require the same
+		-- deployed character even when its elimination has already settled.
+		if hum.Health>0 or not hum.Parent or hum.Parent:GetAttribute("SOOBoss") then return end
+		local victim=Players:GetPlayerFromCharacter(hum.Parent)
+		local target=states[victim]
+		if victim~=killer and target and target.Participated==Service.RoundId
+			and (target.Status=="Active" or target.Status=="Eliminated")
+			and hum==target.DeployedHumanoid and hum.Parent==victim.Character
+			and active(killer) and states[killer].Participated==Service.RoundId then
+			Progression.Defeat(states[killer],hum,"Player")
+		end
 	end)
 	RS.TDM.LeaveRoom.OnServerEvent:Connect(function(p,roundId)
 		local s=states[p]
 		if not s or roundId~=Service.RoundId or os.clock()-(s.LobbyRequestAt or -math.huge)<0.5 then return end
+		if multiplayer and multiplayer.IsMatch and Service.RoundId==0 then return end
 		s.LobbyRequestAt=os.clock()
 		returnToLobby(p)
 	end)
@@ -1044,7 +1090,11 @@ function Service.Init()
 		s.Closing=true;p:SetAttribute("ScavengerDataReady",false)
 		s.Extraction=nil;reservations[p]=nil
 		cancelExtract(p)
-		if s.Status=="Active" then status(p,"Left");Service.Drop(p) end
+		if s.Status=="Active" then
+			status(p,"Left")
+			Progression.Settle(s,Service.RoundId)
+			Service.Drop(p)
+		end
 		-- Detach before UpdateAsync yields: round/remote callbacks cannot mutate a final snapshot.
 		states[p]=nil;requestTimes[p]=nil
 		for model in pairs(drops) do
@@ -1060,6 +1110,14 @@ function Service.Init()
 		local saved=Profiles.Save(p,s,true)
 		if not saved then warn("Scavenger final profile save failed for user "..p.UserId) end
 		s.Loadout:Destroy();releasing[p]=nil
+		return saved
+	end
+	if multiplayer then
+		multiplayer.Init(Service,function(p)
+			local s=states[p]
+			if s then return releasePlayer(p,s) end
+			return not loading[p] and not releasing[p]
+		end)
 	end
 	Players.PlayerRemoving:Connect(function(p)
 		local s=states[p];if s then releasePlayer(p,s) end
@@ -1097,10 +1155,18 @@ function Service.Init()
 	end)
 	task.spawn(function()
 		while not closing do
-			Service.Phase="Intermission";Service.Deadline=workspace:GetServerTimeNow()+C.IntermissionSeconds;broadcast()
-			while not closing and (workspace:GetServerTimeNow()<Service.Deadline or next(states)==nil) do task.wait(0.5) end
-			if closing then return end
-			while not closing and not Service.StartRound() do task.wait(0.5) end
+			if multiplayer then
+				if not multiplayer.IsMatch then return end
+				if not multiplayer.Await() or not Service.StartRound() then
+					multiplayer.Finish("Match incomplete. Press Play to search again.")
+					return
+				end
+			else
+				Service.Phase="Intermission";Service.Deadline=workspace:GetServerTimeNow()+C.IntermissionSeconds;broadcast()
+				while not closing and (workspace:GetServerTimeNow()<Service.Deadline or next(states)==nil) do task.wait(0.5) end
+				if closing then return end
+				while not closing and not Service.StartRound() do task.wait(0.5) end
+			end
 			if closing then return end
 			local deadlineWarned=false
 			while Service.Phase=="Active" and workspace:GetServerTimeNow()<Service.Deadline do
@@ -1115,6 +1181,7 @@ function Service.Init()
 			end
 			Service.EndRound()
 			while workspace:GetServerTimeNow()<resultsDeadline do task.wait(0.25) end
+			if multiplayer then multiplayer.Finish("Match complete.");return end
 		end
 	end)
 end

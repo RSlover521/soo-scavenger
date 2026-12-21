@@ -1,0 +1,121 @@
+-- Two independently loaded lobby modules, one backing store and a fresh destination.
+do
+	local cfg = table.clone(assert(loadstring(Sources["MatchConfig.luau"]))())
+	cfg.Match = 42
+	local queue = assert(loadstring(Sources["MatchQueue.luau"]))()
+	local time, serial, board, calls, reservations = 0, 0, nil, {}, 0
+	local store = {}
+	function store:GetHashMap() return self end
+	function store:GetAsync() return board end
+	function store:UpdateAsync(_, transform)
+		local result = transform(board)
+		if result then board = result end
+		return result
+	end
+	local function resume(thread, ...)
+		local ok, err = coroutine.resume(thread, ...)
+		assert(ok, err)
+	end
+	local function server(place, private)
+		local players = {PlayerRemoving=signal()}
+		local ts = {TeleportInitFailed=signal()}
+		function ts:ReserveServerAsync(id)
+			assert(id == cfg.Match)
+			reservations += 1
+			return "server-secret", "instance"
+		end
+		function ts:TeleportAsync(id, list, opts)
+			if self.throw then error("test transport error") end
+			for _, p in ipairs(list) do
+				calls[p.UserId] = {target=id, options=opts}
+				if id == cfg.Lobby then
+					assert(p.released)
+					p.Parent = nil
+				end
+			end
+		end
+		local services = {Players=players, TeleportService=ts, MemoryStoreService=store,
+			RunService={IsStudio=function() return false end},
+			HttpService={GenerateGUID=function() serial+=1 return tostring(serial) end}}
+		local api = {States={}, Send=function() end}
+		function players:GetPlayers()
+			local list={}
+			for p in pairs(api.States) do
+				if p.Parent==self then table.insert(list,p) end
+			end
+			return list
+		end
+		local jobs = {}
+		local executor = {wait=coroutine.yield, spawn=function(fn,...)
+			local thread=coroutine.create(fn)
+			table.insert(jobs,thread)
+			resume(thread,...)
+		end}
+		local env = {
+			game={GetService=function(_,k) return services[k] end,PlaceId=place,GameId=7,
+				PrivateServerId=private or "",PrivateServerOwnerId=0},
+			task=executor, workspace={GetServerTimeNow=function() return time end},
+			Enum={PlayerPresence={Connected=1}},script={Parent={MatchConfig=cfg,MatchQueue=queue}},
+			require=function(mod) return mod end,
+			Instance={new=function() return {
+				SetTeleportData=function(self,v) self.data=v end,
+				GetTeleportData=function(self) return self.data end,
+			} end},
+		}
+		local fn=assert(loadstring(Sources["Matchmaking.luau"]))
+		setfenv(fn,setmetatable(env,{__index=getfenv()}))
+		local mm=fn()
+		mm.Init(api,function(p) p.released=true return true end)
+		local function player(id, payload)
+			local p={Parent=players,UserId=id,Presence=1,Character={
+				FindFirstChildOfClass=function() return {Health=100} end,FindFirstChild=function() return true end},
+				GetJoinData=function() return {SourcePlaceId=cfg.Lobby,SourceGameId=7,TeleportData=payload} end}
+			api.States[p]={}
+			return p,api.States[p]
+		end
+		return mm,player,function() resume(jobs[1]) end,ts,jobs
+	end
+	local a,joinA,pollA,tsA,jobs=server(cfg.Lobby)
+	local b,joinB,pollB,tsB=server(cfg.Lobby)
+	local p,s=joinA(10)
+	local q,t=joinB(11)
+	a.Request(p,true)
+	a.Request(p,true)
+	pollA()
+	assert(s.Matchmaking.State=="Searching")
+	b.Request(q,true)
+	pollB()
+	pollA()
+	check("two independent lobby modules observe one 15-second countdown",
+		s.Matchmaking.Seconds==15 and t.Matchmaking.Seconds==15 and #board.waiting==2)
+	for i=1,15 do time=i pollA() pollB() end
+	pollA()
+	local first,second=calls[10].options,calls[11].options
+	check("both origins target the same reservation without exposing its access code in teleport data",
+		reservations==1 and first.ReservedServerAccessCode=="server-secret"
+		and second.ReservedServerAccessCode==first.ReservedServerAccessCode
+		and first.data.MatchId==second.data.MatchId and not first.data.code)
+	local match,arrive=server(cfg.Match,"instance")
+	local x=arrive(10,first.data)
+	local y=arrive(11,second.data)
+	check("only the reserved roster can enter",not match.Admit(arrive(12,first.data)) and match.Admit(x) and match.Admit(y))
+	assert(match.Await())
+	check("XP settlement uses sealed reservation identifier",match.MatchId()==first.data.MatchId)
+	check("destination seals once, requires full attendance and blocks replay",
+		match.Ready(2) and not match.Ready(1) and not match.Ready(3) and not match.Admit(x) and #board.matches==0)
+	-- A successful request with no departure must eventually recover.
+	time=52
+	resume(jobs[2])
+	check("transfer watchdog clears Teleporting",s.Matchmaking.State=="Idle" and not s.Queued)
+	tsB.TeleportInitFailed:Fire(q,nil,nil,cfg.Match,second)
+	check("late transfer failure restores Play",t.Matchmaking.State=="Idle" and not t.Queued)
+	a.Request(p,true) b.Request(q,true)
+	pollA() pollB()
+	tsA.throw=true
+	for i=53,67 do time=i pollA() pollB() end
+	pollA()
+	check("a thrown teleport call recovers and invalidates transfer",not s.Queued and s.Matchmaking.State=="Idle")
+	match.Finish("Match complete.")
+	check("return releases profiles before lobby transfers",x.released and y.released
+		and calls[10].target==cfg.Lobby and calls[11].target==cfg.Lobby)
+end

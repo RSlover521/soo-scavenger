@@ -103,17 +103,34 @@ do
 	a.Character:PivotTo(cf(cache.PrimaryPart.Position));b.Character:PivotTo(cf(cache.PrimaryPart.Position))
 	check('other contributor cannot steal owner reward cache',not S.Pickup(b,cache))
 	setBag(S.States[a],{copper=C.CarryLimit})
-	check('full backpack preserves entire boss cache',not S.Pickup(a,cache) and cache.Parent~=nil)
+	local prompt=cache.PrimaryPart.Search
+	prompt.PromptButtonHoldBegan:Fire(a)
+	now+=prompt.HoldDuration+0.01
+	prompt.Triggered:Fire(a)
+	local view=snapshot(a).Container
+	check('completed Commander prompt opens private selection even with full pack',snapshot(a).OpenLoot and view and view.Private and #view.Items==6)
+	local id=view.Items[1].InstanceId
+	check('full backpack preserves entire boss cache',not S.TakeItem(a,view.Id,id) and #snapshot(a).Container.Items==6)
+	S.States[b].OpenContainer=cache
+	check('forged viewer cannot take another player reward',not S.TakeItem(b,view.Id,id) and not snapshot(b).Container)
 	setBag(S.States[a],{copper=C.CarryLimit-1})
-	check('partial boss cache collection respects inventory capacity',S.Pickup(a,cache) and L.Count(S.States[a].Unsecured)==C.CarryLimit and cache.Parent~=nil)
-	setBag(S.States[a],{});S.Pickup(a,cache)
+	check('partial boss cache collection respects inventory capacity',S.TakeItem(a,view.Id,id) and L.Count(S.States[a].Unsecured)==C.CarryLimit and cache.Parent~=nil)
+	S.CloseLoot(a)
+	setBag(S.States[a],{})
+	check('reopen preserves unselected boss items',S.Pickup(a,cache) and #snapshot(a).Container.Items==5)
+	for _,item in ipairs(snapshot(a).Container.Items) do assert(S.TakeItem(a,view.Id,item.InstanceId)) end
 	check('remaining boss cache transfers once and replay fails',cache.Parent==nil and L.Count(S.States[a].Unsecured)==5 and not S.Pickup(a,cache))
 	activate(a,vector(40,0,0));activate(b,vector(50,0,0))
+	for _,pl in ipairs({a,b}) do
+		S.States[pl].Participated=S.RoundId
+		moduleValues.Progression.Begin(S.States[pl],"boss")
+	end
 	local rewards=0;local grant=S.GrantBossLoot
 	S.GrantBossLoot=function(p,token,pos) rewards+=1;return grant(p,token,pos) end
 	boss.ApplyPlayerDamage(a,boss.Humanoid,100000)
 	check('lethal contribution is recorded before synchronous death awards every eligible player',boss.Dead and boss.Humanoid.Health==0 and rewards==2)
 	boss.Humanoid.Died:Fire();boss.Step()
+	check('boss XP goes only to lethal hitter once despite shared loot',S.States[a].MatchXP.Boss==1 and S.States[a].MatchXP.Regular==0 and S.States[b].MatchXP.Boss==0)
 	check('duplicate death notifications cannot duplicate reward grants',rewards==2)
 	local defeated=boss.Model;now=boss.NextSpawn-0.01;boss.Step()
 	check('respawn cannot precede configured cooldown',boss.Model==defeated)

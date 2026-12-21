@@ -81,7 +81,7 @@ function W.Create(map,position,name,owner,character,lastPosition)
 	part.Anchored=true;part.CanCollide=false;part.CanTouch=false;part.Position=placed;part.Parent=model
 	model.PrimaryPart=part
 	local prompt=Instance.new("ProximityPrompt")
-	prompt.Name="Search";prompt.ActionText=owner and "Recover loot" or "Inspect loot";prompt.ObjectText="Player Loot"
+	prompt.Name="Search";prompt.ActionText="Inspect loot";prompt.ObjectText="Player Loot"
 	prompt.HoldDuration=C.SearchSeconds;prompt.MaxActivationDistance=C.InteractDistance
 	prompt.RequiresLineOfSight=true;prompt.Parent=part
 	model.Parent=drops

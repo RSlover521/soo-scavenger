@@ -80,9 +80,41 @@ do
 	assert(S.StartExtract(justInTime,atExit(justInTime)));queue={};now=S.Deadline-.001
 	check('completion strictly before deadline succeeds despite delayed polling',S.Secure(justInTime,'extract') and st.Status=='Extracted' and st.ScavengerCash==900 and not S.Secure(justInTime,'extract'))
 	local leaving,remaining=fixture(2);setBag(S.States[leaving],{gem=1});assert(S.StartExtract(leaving,atExit(leaving)))
+	S.BotDefeated(leaving,{Health=0},"Regular")
 	local leftState=S.States[leaving];Players.PlayerRemoving:Fire(leaving);leaving.Parent=nil;expire()
 	check('disconnect cancels extraction without rewards or duplicate death',S.States[leaving]==nil and leftState.Status=='Left' and leftState.ScavengerCash==0 and not leftState.ExtractToken and leaving:GetAttribute('Deaths')==0)
+	check('disconnect settles combat once and forfeits cash',leftState.LifetimeXP==5 and leftState.XPResult.Experience.Cash==0)
 	check('remaining participant still times out after disconnect',S.States[remaining].Status=='Eliminated' and remaining:GetAttribute('Deaths')==1)
+	local fighter,target=fixture(2)
+	net.Action.OnServerEvent:Fire(fighter,"AwardXP",{LifetimeXP=999999,CashEarned=999999,Player=50})
+	local attack=S.States[fighter]
+	check("client cannot submit earnings, eliminations or XP",attack.LifetimeXP==0 and attack.MatchXP.Player==0)
+	local victim=target.Character.Humanoid
+	victim.Health=0
+	SSS.Blaster.Events.Eliminated:Fire(fighter,victim,100)
+	SSS.Blaster.Events.Eliminated:Fire(fighter,victim,100)
+	SSS.Blaster.Events.Eliminated:Fire(fighter,fighter.Character.Humanoid,100)
+	setBag(attack,{gem=2})
+	expire()
+	check("PvP event after death credits one defeat through timeout",attack.LifetimeXP==50
+		and snapshot(fighter).Progression.LifetimeXP==50 and snapshot(fighter).Results.Experience.Player==50)
+	local winner=fixture(1)
+	local winning=S.States[winner]
+	winning.ScavengerCash=500000
+	setBag(winning,{gem=2})
+	assert(L.AddPurchased(winning,'bandage',1,C.CarryLimit))
+	assert(S.StartExtract(winner,atExit(winner)))
+	advance(C.ExtractSeconds+.2)
+	local paid=2*C.Items.gem.Value
+	check('only extracted loot cash yields XP once, excluding balance and purchased supplies',
+		winning.Results.CashEarned==paid and winning.Results.Experience.Cash==math.floor(paid/1000)
+		and not S.Secure(winner,'extract') and winning.LifetimeXP==math.floor(paid/1000))
+	local capped=fixture(1)
+	S.States[capped].ScavengerCash=C.Economy.MaxCash
+	setBag(S.States[capped],{gem=2})
+	assert(S.StartExtract(capped,atExit(capped)))
+	advance(C.ExtractSeconds+.2)
+	check('unpaid stash overflow awards zero XP',S.States[capped].Results.StashValue==paid and S.States[capped].LifetimeXP==0)
 	local canceled=fixture(1);setBag(S.States[canceled],{gem=1});assert(S.StartExtract(canceled,atExit(canceled)))
 	S.EndRound();advance(C.ExtractSeconds+.2)
 	check('early round end cancels pending extraction without reward',S.States[canceled].ScavengerCash==0 and not S.States[canceled].ExtractToken and S.States[canceled].Status~='Extracted')

@@ -11,6 +11,17 @@ local rarityPresentation=require(net:WaitForChild("RarityPresentation"))
 local UI=require(net:WaitForChild("UI"))
 local pg=player:WaitForChild("PlayerGui")
 local extraction=require(net:WaitForChild("ExtractionPresentation")).Start()
+-- Nearby Commander caches share a prompt key. Hide other owners' prompts
+-- locally so they cannot win selection over this player's reward.
+local drops=workspace:WaitForChild("ScavengerMap"):WaitForChild("Drops")
+local function filterRewardPrompt(prompt)
+	if not prompt:IsA("ProximityPrompt") or not prompt.Parent then return end
+	local model=prompt.Parent.Parent
+	local owner=model and model:GetAttribute("BossRewardOwner")
+	if owner and owner~=player.UserId then prompt.Enabled=false end
+end
+drops.DescendantAdded:Connect(filterRewardPrompt)
+for _,descendant in ipairs(drops:GetDescendants()) do filterRewardPrompt(descendant) end
 local currency=C.Economy.CurrencyName
 local gui=Instance.new("ScreenGui");gui.Name="ScavengerHUD";gui.ResetOnSpawn=false;gui.DisplayOrder=15;gui.Parent=player:WaitForChild("PlayerGui")
 local function signalPage(attribute)
@@ -119,7 +130,7 @@ local backpackTab=button(bag,"BackpackTab",UDim2.fromOffset(16,52),UDim2.new(0.5
 local chestTab=button(bag,"ChestTab",UDim2.new(0.5,4,0,52),UDim2.new(0.5,-20,0,44),"Loot",function()if data and data.Container then tab="Chest";render(data) end end)
 chestTab.TextWrapped=true
 local function updateChestTabText(container)
-	chestTab.Text=container and ((not bagTitle.Visible and container.Title) or "Shared loot") or "No loot open"
+	chestTab.Text=container and ((not bagTitle.Visible and container.Title) or (container.Private and "Personal loot" or "Shared loot")) or "No loot open"
 end
 local capacity=label(bag,"Capacity",UDim2.fromOffset(16,100),UDim2.new(1,-32,0,26),"Loading inventory…",amber)
 local total=label(bag,"Total",UDim2.fromOffset(16,128),UDim2.new(1,-32,0,24),"");total.TextSize=14
@@ -328,7 +339,7 @@ render=function(d,openLoot)
 	save.Text=d.SessionOnly and "Studio session: cash, stash and equipment last for this play session." or
 		(d.SaveStatus=="Save failed" and "SAVE FAILED — recent progress may not have saved." or
 		(d.SaveStatus=="Saving" and "Saving STASH Cash, stash and equipment…" or "STASH Cash, stash and equipment save to your profile."))
-	feedback.Text=pending and "Waiting for server…" or (os.clock()<feedbackUntil and feedbackText or (tab=="Chest" and (full and "Backpack full. Open Backpack and drop an item." or "Shared loot: choose items to take. Others can take them too.") or (d.CanDrop and "Drop permanently discards an item and frees one slot." or "Backpack changes are available during an active round.")))
+	feedback.Text=pending and "Waiting for server…" or (os.clock()<feedbackUntil and feedbackText or (tab=="Chest" and (full and "Backpack full. Open Backpack and drop an item." or (d.Container.Private and "Choose items to take. Only you can collect this reward." or "Shared loot: choose items to take. Others can take them too.")) or (d.CanDrop and "Drop permanently discards an item and frees one slot." or "Backpack changes are available during an active round.")))
 	feedback.TextColor3=os.clock()<feedbackUntil and feedbackColor or amber
 end
 net.Update.OnClientEvent:Connect(function(d)

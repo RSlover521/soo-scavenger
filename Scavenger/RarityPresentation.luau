@@ -8,6 +8,22 @@ local palette={
 	mythic=Color3.fromRGB(243,155,63),
 	fabled=Color3.fromRGB(243,210,108),
 }
+-- Item Mythic/Fabled predate the eight rank tiers. Keep item styling intact.
+local rankPalette={
+	Common=palette.common, Uncommon=palette.uncommon, Rare=palette.rare, Epic=palette.epic,
+	Legendary=Color3.fromRGB(247,112,184), Mythic=Color3.fromRGB(247,82,87),
+	Divine=palette.mythic, Eternal=palette.fabled,
+}
+local function number(value)
+	local grouped=tostring(value):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
+	return grouped
+end
+function R.Rank(rank)
+	local title=rank.Name:upper().."  ·  LEVEL "..rank.Level..(rank.MaxLevel and " MAX" or "")
+	local progress=number(rank.Current).." / "..number(rank.Required).." XP"
+	if rank.Complete then progress="COMPLETE  ·  "..number(rank.LifetimeXP).." LIFETIME XP" end
+	return title,progress,rankPalette[rank.Rarity],rank.Current/rank.Required
+end
 local base=Color3.fromRGB(16,20,26)
 local selection=Color3.fromRGB(245,248,255)
 R.MutedText=Color3.fromRGB(190,204,207)

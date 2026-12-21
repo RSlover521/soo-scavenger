@@ -25,7 +25,8 @@ do
 	for _,old in ipairs(Players:GetPlayers()) do old.Parent=nil end
 	local a,b=player(),player()
 	a.Character.DescendantRemoving=signal();b.Character.DescendantRemoving=signal()
-	local service={Phase="Active",Deadline=now+10000,RoundId=17,States={}}
+	local credited={}
+	local service={BotDefeated=function(p,h,k)table.insert(credited,{p,h,k})end,Phase="Active",Deadline=now+10000,RoundId=17,States={}}
 	for _,pl in ipairs({a,b}) do
 		service.States[pl]={Status="Active",Participated=17};pl:SetAttribute("ScavengerStatus","Active");pl:SetAttribute("SOOSpectating",false)
 		pl.Character:PivotTo(cf(300,3,0))
@@ -144,6 +145,7 @@ do
 	check("invalid numeric weapon damage is rejected",not sys:DamageBot(a,r.Humanoid,0/0) and not sys:DamageBot(a,r.Humanoid,-5))
 	a:SetAttribute("SOOSpectating",true);check("spectator cannot damage regular bots",not sys:DamageBot(a,r.Humanoid,35));a:SetAttribute("SOOSpectating",false)
 	local stale=r.Humanoid;sys:DamageBot(a,stale,100)
+	check("only lethal regular bot damage credits XP once",#credited==1 and credited[1][1]==a and credited[1][2]==stale and credited[1][3]=="Regular")
 	check("lethal weapon damage cleans model without loot",r.Removed and not sys.ByHumanoid[stale] and not sys:DamageBot(a,stale,100))
 	while sys.Spawns[1]<c.MaxSpawnsPerSlotPerRound do r=sys:Spawn(1);sys:Remove(r) end
 	check("per-slot round respawn budget cannot grow unbounded",sys.Spawns[1]==c.MaxSpawnsPerSlotPerRound and not sys:Spawn(1))
