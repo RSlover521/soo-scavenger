@@ -50,6 +50,7 @@ bundle += '\n' + (ROOT/'Scavenger/tests/school_bot_runtime.luau').read_text(enco
 bundle += '\n' + (ROOT/'Scavenger/tests/dagger_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/matchmaking_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/match_transfer_runtime.luau').read_text(encoding='utf-8')
+bundle += '\n' + (ROOT/'Scavenger/tests/place_roles_runtime.luau').read_text(encoding='utf-8')
 with tempfile.TemporaryDirectory(prefix='scavenger-tests-') as temp:
     script = Path(temp)/'tests.luau'
     script.write_text(bundle, encoding='utf-8')

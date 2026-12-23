@@ -562,6 +562,15 @@ do
 		return S.Phase=='Results' and S.Deadline==0 and net:GetAttribute('Phase')=='Results'
 			and net:GetAttribute('Deadline')==0 and d.Phase=='Results' and d.Deadline==0
 	end
+	local one,two=fixture(2)
+	local saved={}
+	moduleValues.Profiles.Save=function(pl,_,release)
+		if release then saved[pl]=(saved[pl] or 0)+1 end
+		return true
+	end
+	game.Close()
+	Players.PlayerRemoving:Fire(one)
+	check("shutdown detaches and releases both profiles exactly once",not next(S.States) and saved[one]==1 and saved[two]==1)
 	local last=fixture(1);setBag(S.States[last],{gem=1})
 	local deathDeadline=S.Deadline;last.Character.Humanoid.Health=0
 	check('last death immediately completes battlefield and broadcasts zero timer',zeroTimer(last) and now<deathDeadline and ends==1)

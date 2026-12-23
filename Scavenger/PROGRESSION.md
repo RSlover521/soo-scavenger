@@ -1,6 +1,6 @@
 # STASH lifetime progression
 
-Use the [paired build workflow](MULTIPLAYER.md) for deployment. This local build includes equipment and lifetime progression. Match remains disabled until configured.
+Use the [paired build workflow](MULTIPLAYER.md) for deployment. This local build includes equipment and lifetime progression. The paired builds target the verified places. Live progression testing requires an isolated private pair.
 
 ## Files and responsibilities
 

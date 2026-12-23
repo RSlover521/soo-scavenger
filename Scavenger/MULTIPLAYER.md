@@ -1,43 +1,42 @@
-# STASH solo matchmaking
+# STASH paired deployment
 
-On 2026-12-21 the Roblox games and universe places APIs returned STASH 10784338001 with only start place 95959589801712. Match = 0 disables matchmaking in the tracked snapshot. Keep the v13 download and reconciled RC as recovery points. Compare a fresh cloud download before any future promotion.
+## Release status on 2026-12-23 UTC
+
+STASH universe `10784338001` has exactly two places. Open Cloud confirmed the root and Studio confirmed both IDs. The table lists local Studio downloads in `.scratch/cloud-20261223/`. Keep these backups outside the deployment directory and copy them to durable storage before cleanup.
+
+| Role | Place ID | Download | SHA-256 |
+| --- | --- | --- | --- |
+| Start Lobby | 95959589801712 | Lobby-v14.rbxl | efcae1665e0ac6fd4b43b720585345536c975bbee1df486e4ccfa66ef984a4e4 |
+| Match | 136710165814639 | Match-136710165814639-v2.rbxl | 7374121bbdbde928af431f5801fd5de8b1f5afe5f114dc9adf09831937e899f5 |
+
+**Hold production.** [Match access](https://create.roblox.com/dashboard/creations/experiences/10784338001/places/136710165814639/access) shows 50 visitors and Fully Open. The [universe default](https://create.roblox.com/dashboard/creations/experiences/10784338001/advanced-settings) is also Fully Open. Before promotion the owner must set Match to 5 and Secure within Universe only, save and verify the effective rule. Preserve normal joins to the root. No cloud writes or publication were performed.
+
+All 30,063 paths and 113 scripts matched v13. Only nine service UniqueId properties differed across the decoded Lobby files. Match v2 had 84 serialized instances, default baseplate and spawn, and no scripts. Keep the pinned v13 world and previous RC unchanged. Recheck both current cloud versions and reconcile any later edits before deployment.
 
 ## Private setup
 
-1. In Creator Dashboard open the intended experience → Configure → Places and check for an existing Match. Reuse it if present. For a missing Match, open a blank Baseplate in Studio → File → Publish As → select the intended experience → Add as a new place → Create. Never select the start place for this step. Name the new place Match. In its settings set Max Players to 5 and save. Record both Place IDs and the experience ID.
+1. Identify a separate private test universe with two existing places, including its start place and a Match sibling. The visible Scavenger new ver universe 10772284383 had only one place. Do not reuse production or overwrite unrelated projects.
 2. For rehearsal use a separate private experience with its own start and Match places. A private server within production still shares production profiles. Keep Studio API access off. Grant playtest access only to testers.
 3. Run the paired build below. Review the printed paths and hashes. Publish only to the private targets via Publish As, selecting the existing Match first and the existing start place second. Keep ReplicatedStorage.GameMode set to Scavenger. Do not change production access or publish production builds during rehearsal.
-4. In Creator Dashboard → Audience → Access Settings → Access Control for Places select **Secure within universe only**. Ensure Match has no looser Direct Access Control override. Leave **Allow Third Party Teleports** off. No HTTP requests, Open Cloud key, MessagingService subscription or paid VIP servers are required. Use an account with permission to edit and publish both Places. See [Roblox teleport configuration](https://create.roblox.com/docs/projects/teleport).
+4. In Creator Dashboard → Audience → Advanced settings → Access Control for Places select **Secure within universe only**. Verify the effective rule under Places → Match → Access and set Maximum Visitor Count to 5. Leave **Allow Third Party Teleports** off. No HTTP requests, Open Cloud key, MessagingService subscription or paid VIP servers are required. Use an account with permission to edit and publish both Places. See [Roblox teleport configuration](https://create.roblox.com/docs/projects/teleport).
 5. Live servers use the built-in MemoryStore and DataStore services. Studio API access is unnecessary for the CLI tests. This implementation deliberately disables queuing in Studio and retains session-only Studio profiles. Do not enable Studio access to production progression for testing. For cutover drain older single-place servers and avoid mixing incompatible builds. Change the matchmaking version in both Places for incompatible rules, leaving the progression store unchanged.
 
-## Implementation report
+## Build and role boundaries
 
-| Path relative to Scavenger | Change |
-| --- | --- |
-| ../STASH Multiplayer.rbxl | New two-role candidate. Original SOO Scavenger.rbxl stays intact. |
-| MatchConfig.luau | New server module for IDs, rules and timeouts. |
-| MatchQueue.luau | New queue transitions, duplicate checks, allocation, validation and status projection. |
-| Matchmaking.luau | New lobby polling, reservations, dispatch, admission, single-use roster and return handling. |
-| Bootstrap.server.luau | Injects the multiplayer service and gates encounter initialization. |
-| Service.luau | Validates before profile acquisition, adds private state to snapshots, routes queue and leave actions, checks all starts and runs one round. |
-| StagingUI.luau | Adapts the actual shipped deployment panel, including Play, Cancel and Keep waiting. |
-| tools/build_multiplayer.py | Builds both targets from the pinned STASH production download. |
-| tests/matchmaking_runtime.luau, tests/match_transfer_runtime.luau | New deterministic queue and simulated server tests. |
-| tests/run.py | Includes both suites. |
-| MULTIPLAYER.md | Setup and acceptance report. |
+Use `Scavenger/` for edits. The builder merges 69 exports into the pinned world and wraps legacy entry points. Both outputs have the same paths and 119 identical script sources. Only Bootstrap and ScavengerClient differ. The Lobby omits encounter startup and BossHUD. Match omits MarketplaceUI. Universe and place guards route the shop scripts to Lobby and weapon combat, target, health, kill tracking and fall damage scripts to Match. RoomReporter belongs to the old room system and exits in Scavenger mode. Service binds trader or field prompts according to role and restores owned tools and ammo in Match independently of ShopServer. Profiles, inventory, equipment, XP, reward settlement, crates, map assets and shared UI remain in the common tree.
 
-The source of truth is Scavenger plus the pinned v13 world. Both targets share MatchConfig, MatchQueue, Matchmaking, Profiles, Ledger, Progression, equipment, remotes and the client. Lobby handles queueing, trading, inventory and rank. Match alone boots BossService and SchoolBotService. Service gates deployment, combat, extraction, settlement and return on the reserved roster. The generated bootstrap checks the target universe and place before startup. Both retain map, safe area, trader, rigs, shared HUD and lobby modules because Service and client startup still resolve world and UI dependencies. Split those initializers before trimming the world or deleting modules.
+Review the inherited ServerScriptService.Script player-specific health bonus before release. It remains in the Match build for compatibility. Studio edit state and CLI compilation do not establish its live interaction with equipment.
 
 Use Python and [the dependencies](tools/requirements.txt) from the repository root. Save Studio edits separately before rebuilding.
 
 ```powershell
-python Scavenger/tools/build_multiplayer.py
+python Scavenger/tools/build_multiplayer.py --compiler .scratch/luau/luau-compile.exe
 python Scavenger/tests/run.py --luau .scratch/luau/luau.exe
 # Set these variables to the private experience and place IDs first.
-python Scavenger/tools/build_multiplayer.py --places $UniverseId $LobbyId $MatchId
+python Scavenger/tools/build_multiplayer.py --compiler .scratch/luau/luau-compile.exe --places $UniverseId $LobbyId $MatchId
 ```
 
-Without arguments the builder compares scripts and paths to the archived RC. Source edits can cause this comparison to fail. With --places it queries Roblox for the root and exactly two places, then embeds the same IDs in both outputs under a new .scratch/deploy directory. No upload occurs. If metadata is unavailable, stop and recheck IDs and permissions. Verify privacy, capacity and access manually. Keep the previous pair for rollback and drain mixed-version servers.
+Without --places the builder verifies the archived RC hash and builds and compiles both roles in memory. With --places it first checks the public Roblox metadata for the root and sole sibling. A private universe must expose sufficient metadata for verification. Never substitute production IDs for a failed rehearsal lookup. The production candidate arguments are `--places 10784338001 95959589801712 136710165814639`. Each invocation writes a fresh pair and a SHA-256 manifest under `.scratch/deploy/`. The builder never uploads. Keep each pair together for rollback. The separate sync_place.py CLI targets the historical SOO Scavenger.rbxl and reports drift by design. Do not use --write to update that archive.
 
 Substitute a local Luau CLI path with luau-compile beside it if needed. Legacy tests instantiate Service without the multiplayer adapter to exercise existing gameplay. Both published roles must use the supplied Bootstrap.
 
@@ -54,7 +53,7 @@ Substitute a local Luau CLI path with luau-compile beside it if needed. Legacy t
 
 The shared record intentionally caps waiting and pending transfers together at **80 users**. At capacity new entries receive a retry message. Poll intervals add visible jitter. Monitor [MemoryStore limits](https://create.roblox.com/docs/cloud-services/memory-stores), including the 32 KB value limit, contention, throttling and transfer latency before raising capacity. A larger deployment will need partitioning with explicit ownership. No guarantee of atomic delivery exists across teleport calls. Platform cross-play settings may split a reservation across jobs, in which case incomplete jobs must abort. A crashed profile owner can leave its existing 180-second lease until expiry. Long outages can require rejoining.
 
-The unified candidate passed 1,247 deterministic checks. All 118 repository Luau files and 121 embedded scripts compiled. Studio rendering, live teleports and persistence remain unverified.
+The paired candidate passed 1,269 deterministic checks. All 119 repository Luau files and 121 embedded scripts per role compiled. Studio rendering, live teleports and persistence remain unverified.
 
 ### Published test checklist
 

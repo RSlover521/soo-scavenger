@@ -225,6 +225,7 @@ local function tutorialVersion(s)
 	return t.Stage..":"..tostring(t.Completed)..":"..tostring(t.Skipped)
 end
 function Service.CanSell(player)
+	if multiplayer and multiplayer.IsMatch then return false end
 	local s=states[player];local root=alive(player)
 	return s and not s.Closing and not s.SaveFailed and not player:GetAttribute("SOOSpectating") and s.Status~="Active" and root and (root.Position-C.WaitingPosition).Magnitude<=30
 end
@@ -237,6 +238,7 @@ local function saleItems(s,id)
 	return list
 end
 function Service.MarketSnapshot(player)
+	if multiplayer and multiplayer.IsMatch then return nil end
 	local s=states[player];if not s then return nil end
 	if not s.MarketToken then s.MarketToken=game:GetService("HttpService"):GenerateGUID(false);s.MarketSequence=0 end
 	local entries={};local free=math.max(0,Equipment.Capacity(s.Equipment)-L.Count(s.Unsecured))
@@ -253,6 +255,7 @@ function Service.MarketSnapshot(player)
 		CanBuy=not s.Closing and not s.SaveFailed and not player:GetAttribute("SOOSpectating") and not not alive(player),Free=free}
 end
 function Service.MarketTransaction(player,request)
+	if multiplayer and multiplayer.IsMatch then return {Ok=false,Message="Trade in the lobby."} end
 	local s=states[player]
 	if closing or not s or s.Closing or s.SaveFailed or not player.Parent or not player:GetAttribute("ScavengerDataReady") then return {Ok=false,Message="Your profile is not ready."} end
 	if not s.MarketToken or type(request)~="table" or request.Token~=s.MarketToken or type(request.Sequence)~="number" or request.Sequence%1~=0 or request.Sequence<1 or request.Sequence>2147483647 then return {Ok=false,Message="Invalid marketplace request. Reopen the market."} end
@@ -370,6 +373,7 @@ function Service.ReloadAmmo(player,tool)
 	return true
 end
 function Service.TryPurchase(player,weaponName,deliver)
+	if multiplayer and multiplayer.IsMatch then return false,"Purchase weapons in the lobby." end
 	local s=states[player];local price=C.Economy.WeaponPrices[weaponName]
 	if player:GetAttribute("SOOSpectating") then return false,"Purchases are unavailable while spectating." end
 	if not s or s.Closing or s.SaveFailed or not player.Parent or not player:GetAttribute("ScavengerDataReady") then return false,"Your STASH profile is not ready. Please wait." end
@@ -398,7 +402,23 @@ local function restoreLoadout(player)
 		if duplicate and duplicate:IsA("Tool") then duplicate:Destroy() end
 		v.CanBeDropped=false;v.Parent=bag
 	end
-	Dagger.Give(player,bag,active)
+	if multiplayer and multiplayer.IsMatch then
+		-- Match has no shop listener. Restore owned tools from the leased profile.
+		for name,owned in pairs(s.OwnedWeapons) do
+			if owned and not bag:FindFirstChild(name) and not (player.Character and player.Character:FindFirstChild(name)) then
+				local template=RS.Shop.Weapons:FindFirstChild(name)
+				if template and template:IsA("Tool") then
+					local tool=template:Clone()
+					tool.CanBeDropped=false
+					tool:SetAttribute("_ammo",tool:GetAttribute("magazineSize") or 0)
+					tool:SetAttribute("_reloading",false)
+					Service.InitializeAmmo(player,tool)
+					tool.Parent=bag
+				end
+			end
+		end
+	end
+	if not multiplayer or multiplayer.IsMatch then Dagger.Give(player,bag,active) end
 end
 local function bindSearch(prompt,callback)
 	local timingTolerance=0.1
@@ -693,6 +713,7 @@ function Service.StartExtract(player,zone)
 	return true
 end
 function Service.Sell(player)
+	if multiplayer and multiplayer.IsMatch then return false,"Sell in the lobby." end
 	local s=states[player];local root=alive(player)
 	if player:GetAttribute("SOOSpectating") then return false,"Sell secured stash after the round ends." end
 	if not s or s.Closing or s.SaveFailed or s.Status=="Active" or not root or (root.Position-C.WaitingPosition).Magnitude>30 then return false,"Sell secured stash at the safe area after your round." end
@@ -961,38 +982,55 @@ function Service.Init(mode)
 	assert(C.SpawnSettings.HideSpawnMarkers and C.SpawnSettings.PersonalExtractionMarkers,"Scavenger requires private deployment and extraction")
 	World.HideStarts(map);World.HideExits(map)
 	Players.CharacterAutoLoads=false
+	-- Standalone fixtures retain both sets of interactions.
+	local field=not multiplayer or multiplayer.IsMatch
+	local lobby=not multiplayer or not multiplayer.IsMatch
 	-- Existing camera event doubles as a streaming-focus request. It grants no
 	-- participation or rewards; target eligibility comes from this manager.
-	RS.FirstPersonEvent.OnServerEvent:Connect(function(p,userId)
-		local s=states[p]
-		if not s or not p:GetAttribute("SOOSpectating") then return end
-		if userId==nil then s.SpectateTarget=nil;p.ReplicationFocus=nil;return end
-		if type(userId)~="number" or userId~=userId or userId%1~=0 or math.abs(userId)>9007199254740991 then return end
-		local target=Players:GetPlayerByUserId(userId)
-		if target==p or not target or not active(target) or states[target].Participated~=Service.RoundId then return end
-		s.SpectateTarget=target;p.ReplicationFocus=alive(target)
-	end)
-	workspace.BlueSpawn.Enabled=false;workspace.RedSpawn.Enabled=false
-	-- Update the existing map sign at runtime; preserve authored geometry/properties.
-	local traderLabel=map.Trader:FindFirstChild("Label")
-	local traderText=traderLabel and traderLabel:FindFirstChildOfClass("TextLabel")
-	if traderText then traderText.Text="SAFE AREA / SUPPLY MARKET\nSUPPLIES · EQUIPMENT · SECURED LOOT" end
-	map.Trader.Trade.ActionText="Open marketplace";map.Trader.Trade.ObjectText="Supplies, equipment & salvage"
-	for _,m in ipairs(map.Containers:GetChildren()) do
-		local sign=m.Base:FindFirstChild("Label")
-		if sign and sign:IsA("BillboardGui") then sign:Destroy() end
-		local prompt=m.Base.Search
-		prompt.ObjectText="Loot Chest"
-		prompt.HoldDuration=C.ChestSearchSeconds
-		bindSearch(prompt,function(p)Service.Loot(p,m)end)
+	if field then
+		RS.FirstPersonEvent.OnServerEvent:Connect(function(p,userId)
+			local s=states[p]
+			if not s or not p:GetAttribute("SOOSpectating") then return end
+			if userId==nil then s.SpectateTarget=nil;p.ReplicationFocus=nil;return end
+			if type(userId)~="number" or userId~=userId or userId%1~=0 or math.abs(userId)>9007199254740991 then return end
+			local target=Players:GetPlayerByUserId(userId)
+			if target==p or not target or not active(target) or states[target].Participated~=Service.RoundId then return end
+			s.SpectateTarget=target;p.ReplicationFocus=alive(target)
+		end)
 	end
-	for _,z in ipairs(map.Extractions:GetChildren()) do z.Beacon.Extract.Triggered:Connect(function(p)Service.StartExtract(p,z)end) end
-	map.Trader.Trade.Triggered:Connect(function(p)
-		if not p:GetAttribute("SOOSpectating") and alive(p) and near(p,map.Trader,C.InteractDistance,true) then Service.Send(p,nil,nil,{OpenMarket=true}) end
-	end)
+	workspace.BlueSpawn.Enabled=false;workspace.RedSpawn.Enabled=false
+	if lobby then
+		-- Update the existing map sign at runtime; preserve authored geometry/properties.
+		local traderLabel=map.Trader:FindFirstChild("Label")
+		local traderText=traderLabel and traderLabel:FindFirstChildOfClass("TextLabel")
+		if traderText then traderText.Text="SAFE AREA / SUPPLY MARKET\nSUPPLIES · EQUIPMENT · SECURED LOOT" end
+		map.Trader.Trade.ActionText="Open marketplace";map.Trader.Trade.ObjectText="Supplies, equipment & salvage"
+	else
+		map.Trader.Trade.Enabled=false
+	end
+	if field then
+		for _,m in ipairs(map.Containers:GetChildren()) do
+			local sign=m.Base:FindFirstChild("Label")
+			if sign and sign:IsA("BillboardGui") then sign:Destroy() end
+			local prompt=m.Base.Search
+			prompt.ObjectText="Loot Chest"
+			prompt.HoldDuration=C.ChestSearchSeconds
+			bindSearch(prompt,function(p)Service.Loot(p,m)end)
+		end
+		for _,z in ipairs(map.Extractions:GetChildren()) do z.Beacon.Extract.Triggered:Connect(function(p)Service.StartExtract(p,z)end) end
+	else
+		for _,m in ipairs(map.Containers:GetChildren()) do m.Base.Search.Enabled=false end
+		for _,z in ipairs(map.Extractions:GetChildren()) do z.Beacon.Extract.Enabled=false end
+	end
+	if lobby then
+		map.Trader.Trade.Triggered:Connect(function(p)
+			if not p:GetAttribute("SOOSpectating") and alive(p) and near(p,map.Trader,C.InteractDistance,true) then Service.Send(p,nil,nil,{OpenMarket=true}) end
+		end)
+	end
 	remote.OnServerEvent:Connect(function(p,action,id,itemId,requestId)
 		if type(action)~="string" or not states[p] then return end
 		if action=="Queue" then
+			if not lobby then return end
 			local s=states[p]
 			if type(id)~="boolean" or s.Status=="Active" or s.Returning or s.Closing or s.SaveFailed or closing then return end
 			if (id or not multiplayer) and os.clock()-(s.QueueRequestAt or -math.huge)<0.25 then return end
@@ -1015,6 +1053,7 @@ function Service.Init(mode)
 			Service.Send(p,nil,nil,{Mission={Ok=ok,Mode=id,Id=itemId,Message=message}});return
 		end
 		if action=="Market" then
+			if not lobby then return end
 			local st=states[p];local at=os.clock()
 			if at-(st.MarketRemoteAt or -math.huge)<0.1 then return end
 			st.MarketRemoteAt=at
@@ -1059,23 +1098,25 @@ function Service.Init(mode)
 		else ok=false;message="Unknown inventory action. Reopen your backpack." end
 		if correlated then Service.Send(p,nil,nil,{Id=requestId,Ok=ok==true,Message=message or "Action could not be completed. Please try again."}) end
 	end)
-	SSS.Blaster.Events.Eliminated.Event:Connect(function(killer,hum)
-		if not hum or hum:GetAttribute("SOOSchoolBot") or (hum.Parent and hum.Parent:GetAttribute("SOOSchoolBot")) then return end
-		if not killer or not states[killer] or states[killer].Status~="Active" then return end
-		if hum:GetAttribute("ScavengerCounted") then return end;hum:SetAttribute("ScavengerCounted",true)
-		killer:SetAttribute("Kills",(killer:GetAttribute("Kills") or 0)+1)
-		-- Died may run before this server BindableEvent. Require the same
-		-- deployed character even when its elimination has already settled.
-		if hum.Health>0 or not hum.Parent or hum.Parent:GetAttribute("SOOBoss") then return end
-		local victim=Players:GetPlayerFromCharacter(hum.Parent)
-		local target=states[victim]
-		if victim~=killer and target and target.Participated==Service.RoundId
-			and (target.Status=="Active" or target.Status=="Eliminated")
-			and hum==target.DeployedHumanoid and hum.Parent==victim.Character
-			and active(killer) and states[killer].Participated==Service.RoundId then
-			Progression.Defeat(states[killer],hum,"Player")
-		end
-	end)
+	if field then
+		SSS.Blaster.Events.Eliminated.Event:Connect(function(killer,hum)
+			if not hum or hum:GetAttribute("SOOSchoolBot") or (hum.Parent and hum.Parent:GetAttribute("SOOSchoolBot")) then return end
+			if not killer or not states[killer] or states[killer].Status~="Active" then return end
+			if hum:GetAttribute("ScavengerCounted") then return end;hum:SetAttribute("ScavengerCounted",true)
+			killer:SetAttribute("Kills",(killer:GetAttribute("Kills") or 0)+1)
+			-- Died may run before this server BindableEvent. Require the same
+			-- deployed character even when its elimination has already settled.
+			if hum.Health>0 or not hum.Parent or hum.Parent:GetAttribute("SOOBoss") then return end
+			local victim=Players:GetPlayerFromCharacter(hum.Parent)
+			local target=states[victim]
+			if victim~=killer and target and target.Participated==Service.RoundId
+				and (target.Status=="Active" or target.Status=="Eliminated")
+				and hum==target.DeployedHumanoid and hum.Parent==victim.Character
+				and active(killer) and states[killer].Participated==Service.RoundId then
+				Progression.Defeat(states[killer],hum,"Player")
+			end
+		end)
+	end
 	RS.TDM.LeaveRoom.OnServerEvent:Connect(function(p,roundId)
 		local s=states[p]
 		if not s or roundId~=Service.RoundId or os.clock()-(s.LobbyRequestAt or -math.huge)<0.5 then return end

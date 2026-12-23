@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+import subprocess
 import tempfile
 from pathlib import Path
 from urllib.request import urlopen
@@ -11,6 +12,15 @@ from sync_place import Place, ROOT, sources
 BASE = ROOT / "STASH Production v13.rbxl"
 OUTPUT = ROOT / "STASH RC.rbxl"
 EXPECTED = "05c3c383329546ce8d12bbb3c6bc2015006324c92373eb479787bc69552d123a"
+RC_HASH = "83cd33148200f3fc88d04bab126a38ddeaaee58ac20bde722a56dccabb264b1b"
+PRODUCTION = (10784338001, 95959589801712, 136710165814639)
+ROLE_SCRIPTS = {
+    "Lobby": ("ServerScriptService.Shop.ShopServer", "StarterPlayer.StarterPlayerScripts.ShopClient"),
+    "Match": ("ServerScriptService.Blaster.Scripts.Blaster", "ServerScriptService.FallDmg",
+              "ServerScriptService.SubPlaceKillTracker", "StarterPlayer.StarterCharacterScripts.FallDmg",
+              "ServerScriptService.Targets", "ServerScriptService.Blaster.Scripts.AccessoryFiltering",
+              "ServerScriptService.TwoXHealthGamePass", "ServerScriptService.Script"),
+}
 
 
 def build(exports):
@@ -43,6 +53,8 @@ def get_json(url):
 def verify(universe, lobby, match):
     if min(universe, lobby, match) <= 0 or lobby == match:
         raise ValueError("Supply a universe and two distinct positive Place IDs")
+    if (universe, lobby, match) != PRODUCTION and set(PRODUCTION).intersection((universe, lobby, match)):
+        raise ValueError("Rehearsals require a separate universe and two isolated places")
     game, = get_json(f"https://games.roblox.com/v1/games?universeIds={universe}")["data"]
     places = get_json(f"https://develop.roblox.com/v1/universes/{universe}/places?limit=100")
     if (game["id"] != universe or game["rootPlaceId"] != lobby or places["nextPageCursor"]
@@ -55,7 +67,20 @@ def targets(universe, lobby, match):
     exports = sources(release=True)
     config = "ServerScriptService.Scavenger.MatchConfig"
     bootstrap = "ServerScriptService.Scavenger.Bootstrap"
+    client = "StarterPlayer.StarterPlayerScripts.ScavengerClient"
+    # Guard legacy entry points too, including the client waiting for the fall remote.
+    original = Place(BASE.read_bytes())
+    legacy = {original.paths[i]: src for i, src in original.sources.items()}
+    reporter = "ServerScriptService.RoomReporter"
+    exports[reporter] = ('if game.ReplicatedStorage:GetAttribute("GameMode") == "Scavenger" then return end\n'
+                         + legacy[reporter])
+    for role, target in (("Lobby", lobby), ("Match", match)):
+        for path in ROLE_SCRIPTS[role]:
+            exports[path] = (f"if game.GameId ~= {universe} or game.PlaceId ~= {target} then return end\n"
+                             + exports.get(path, legacy[path]))
     for key, value in (("Lobby", lobby), ("Match", match)):
+        if universe == PRODUCTION[0] and f"{key} = {value}," not in exports[config]:
+            raise ValueError(f"Production ID drift in MatchConfig.{key}")
         exports[config], count = re.subn(rf"(?m)^\s*{key} = \d+,", f"\t{key} = {value},", exports[config])
         if count != 1:
             raise ValueError(f"Review MatchConfig.{key}")
@@ -65,29 +90,61 @@ def targets(universe, lobby, match):
     for role, place in (("Lobby", lobby), ("Match", match)):
         guard = f'assert(game.GameId == {universe} and game.PlaceId == {place}, "Wrong STASH target")\n'
         entry = common if role == "Lobby" else common + gate + encounters
-        yield role, build({**exports, bootstrap: guard + entry})
+        ui = exports[client]
+        # The shared client ends with the two optional UI initializers.
+        skip = "BossHUD" if role == "Lobby" else "MarketplaceUI"
+        lines = [line for line in ui.splitlines(True) if f'WaitForChild("{skip}")' in line]
+        if len(lines) != 1 or "task.spawn" not in lines[0]:
+            raise ValueError(f"Review {skip} startup")
+        yield role, build({**exports, bootstrap: guard + entry, client: ui.replace(lines[0], "")})
+
+
+def compile_embedded(pair, compiler):
+    lobby, match = (Place(pair[role]) for role in ("Lobby", "Match"))
+    differences = {lobby.paths[i] for i, src in lobby.sources.items() if src != match.sources[i]}
+    if lobby.paths != match.paths or differences != {
+        "ServerScriptService.Scavenger.Bootstrap", "StarterPlayer.StarterPlayerScripts.ScavengerClient"
+    }:
+        raise ValueError("Unexpected difference between paired builds")
+    with tempfile.TemporaryDirectory() as tmp:
+        for role, data in pair.items():
+            place = Place(data)
+            files = []
+            for ref, source in place.sources.items():
+                file = Path(tmp) / f"{role}-{ref}.luau"
+                file.write_text(source, encoding="utf-8")
+                files.append(str(file))
+            subprocess.run([compiler, "--null", *files], check=True)
+            print(f"{role}: compiled {len(files)} embedded scripts")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--places", nargs=3, type=int, metavar=("UNIVERSE", "LOBBY", "MATCH"))
+    parser.add_argument("--compiler", default="luau-compile")
     args = parser.parse_args()
+    if sha256(OUTPUT.read_bytes()).hexdigest() != RC_HASH:
+        raise ValueError("Archived RC changed")
     if not args.places:
-        candidate = Place(build(sources(release=True)))
-        saved = Place(OUTPUT.read_bytes())
-        if saved.paths != candidate.paths or saved.sources != candidate.sources:
-            raise ValueError("Tracked RC differs from source")
-        print("RC paths and scripts verified. No deployment files written.")
+        compile_embedded(dict(targets(*PRODUCTION)), args.compiler)
+        print("Archived RC and paired sources verified. No deployment files written.")
         return
     verify(*args.places)
     pair = dict(targets(*args.places))
+    compile_embedded(pair, args.compiler)
     base = ROOT / ".scratch" / "deploy"
     base.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="-".join(map(str, args.places)) + "-", dir=base))
+    manifest = {"universe": args.places[0], "places": {}}
     for role, data in pair.items():
         output = directory / f"STASH {role}.rbxl"
         output.write_bytes(data)
-        print(output, sha256(data).hexdigest())
+        digest = sha256(data).hexdigest()
+        if sha256(output.read_bytes()).hexdigest() != digest:
+            raise IOError(output)
+        manifest["places"][role] = {"id": args.places[1 if role == "Lobby" else 2], "sha256": digest}
+        print(output, digest)
+    (directory / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
