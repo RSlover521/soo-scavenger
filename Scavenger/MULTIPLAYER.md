@@ -9,16 +9,18 @@ STASH universe `10784338001` has exactly two places. Open Cloud confirmed the ro
 | Start Lobby | 95959589801712 | Lobby-v14.rbxl | efcae1665e0ac6fd4b43b720585345536c975bbee1df486e4ccfa66ef984a4e4 |
 | Match | 136710165814639 | Match-136710165814639-v2.rbxl | 7374121bbdbde928af431f5801fd5de8b1f5afe5f114dc9adf09831937e899f5 |
 
-**Hold production.** [Match access](https://create.roblox.com/dashboard/creations/experiences/10784338001/places/136710165814639/access) shows 50 visitors and Fully Open. The [universe default](https://create.roblox.com/dashboard/creations/experiences/10784338001/advanced-settings) is also Fully Open. Before promotion the owner must set Match to 5 and Secure within Universe only, save and verify the effective rule. Preserve normal joins to the root. No cloud writes or publication were performed.
+**Hold production pending live testing and explicit approval.** The [production Match override](https://create.roblox.com/dashboard/creations/experiences/10784338001/places/136710165814639/access) now shows 5 visitors and Secure within Universe only. Preserve normal joins to the root. No cloud writes or publication were performed.
 
 All 30,063 paths and 113 scripts matched v13. Only nine service UniqueId properties differed across the decoded Lobby files. Match v2 had 84 serialized instances, default baseplate and spawn, and no scripts. Keep the pinned v13 world and previous RC unchanged. Recheck both current cloud versions and reconcile any later edits before deployment.
 
 ## Private setup
 
-1. Identify a separate private test universe with two existing places, including its start place and a Match sibling. The visible Scavenger new ver universe 10772284383 had only one place. Do not reuse production or overwrite unrelated projects.
-2. For rehearsal use a separate private experience with its own start and Match places. A private server within production still shares production profiles. Keep Studio API access off. Grant playtest access only to testers.
-3. Run the paired build below. Review the printed paths and hashes. Publish only to the private targets via Publish As, selecting the existing Match first and the existing start place second. Keep ReplicatedStorage.GameMode set to Scavenger. Do not change production access or publish production builds during rehearsal.
-4. In Creator Dashboard → Audience → Advanced settings → Access Control for Places select **Secure within universe only**. Verify the effective rule under Places → Match → Access and set Maximum Visitor Count to 5. Leave **Allow Third Party Teleports** off. No HTTP requests, Open Cloud key, MessagingService subscription or paid VIP servers are required. Use an account with permission to edit and publish both Places. See [Roblox teleport configuration](https://create.roblox.com/docs/projects/teleport).
+Open Cloud confirmed STASH Testing is PRIVATE. Its universe is 10793401306, its start Lobby is 98369647671318 and its Match sibling is 109345802234822. Place 77043844720813 is the root of a separate universe. Never select it for this rehearsal.
+
+1. [Testing Match access](https://create.roblox.com/dashboard/creations/experiences/10793401306/places/109345802234822/access) showed 50 visitors and Fully Open during verification. Set Maximum Visitor Count to 5 and Direct Access Control to Secure within Universe only. Save and verify both values.
+2. Verify the private universe and both IDs again before publishing. Back up both existing testing places with Download a Copy and inspect for changes. A private server in production shares production profiles. Keep Studio API access off.
+3. Build and validate the pair below. Review both hashes. Publish As to the existing testing Match first and testing Lobby second. Keep ReplicatedStorage.GameMode set to Scavenger. Do not publish to production during rehearsal.
+4. Use authorized accounts in the Roblox client for the published checklist below. See [Roblox teleport configuration](https://create.roblox.com/docs/projects/teleport). The 33 queue and transfer checks run in Studio Edit used simulated players, storage and transport. No live round was played.
 5. Live servers use the built-in MemoryStore and DataStore services. Studio API access is unnecessary for the CLI tests. This implementation deliberately disables queuing in Studio and retains session-only Studio profiles. Do not enable Studio access to production progression for testing. For cutover drain older single-place servers and avoid mixing incompatible builds. Change the matchmaking version in both Places for incompatible rules, leaving the progression store unchanged.
 
 ## Build and role boundaries
@@ -32,11 +34,15 @@ Use Python and [the dependencies](tools/requirements.txt) from the repository ro
 ```powershell
 python Scavenger/tools/build_multiplayer.py --compiler .scratch/luau/luau-compile.exe
 python Scavenger/tests/run.py --luau .scratch/luau/luau.exe
-# Set these variables to the private experience and place IDs first.
+python Scavenger/tests/test_build_targets.py
+$UniverseId, $LobbyId, $MatchId = 10793401306, 98369647671318, 109345802234822
 python Scavenger/tools/build_multiplayer.py --compiler .scratch/luau/luau-compile.exe --places $UniverseId $LobbyId $MatchId
+# Use the directory containing manifest.json printed for this build.
+$Pair = Read-Host 'Private build directory'
+python Scavenger/tests/run.py --luau .scratch/luau/luau.exe --rehearsal $Pair
 ```
 
-Without --places the builder verifies the archived RC hash and builds and compiles both roles in memory. With --places it first checks the public Roblox metadata for the root and sole sibling. A private universe must expose sufficient metadata for verification. Never substitute production IDs for a failed rehearsal lookup. The production candidate arguments are `--places 10784338001 95959589801712 136710165814639`. Each invocation writes a fresh pair and a SHA-256 manifest under `.scratch/deploy/`. The builder never uploads. Keep each pair together for rollback. The separate sync_place.py CLI targets the historical SOO Scavenger.rbxl and reports drift by design. Do not use --write to update that archive.
+Without --places the builder verifies the archived RC hash and builds and compiles both roles in memory. With --places it first checks the public Roblox metadata for the root and sole sibling. When the public games API masks the root with two zero IDs and [TITLE UNAVAILABLE], the builder accepts only the exact Open Cloud verified STASH Testing tuple and still checks the live place list. This does not verify current privacy. The rehearsal check compares the manifest, file hashes, paths and scripts with fresh builds, rejects production IDs and runs the Luau fixtures with embedded shared server modules. Never substitute production IDs for a failed rehearsal lookup. The production candidate arguments are `--places 10784338001 95959589801712 136710165814639`. Each invocation writes a fresh pair and a SHA-256 manifest under `.scratch/deploy/`. The builder never uploads. Keep each pair together for rollback. The separate sync_place.py CLI targets the historical SOO Scavenger.rbxl and reports drift by design. Do not use --write to update that archive.
 
 Substitute a local Luau CLI path with luau-compile beside it if needed. Legacy tests instantiate Service without the multiplayer adapter to exercise existing gameplay. Both published roles must use the supplied Bootstrap.
 

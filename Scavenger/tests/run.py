@@ -7,6 +7,7 @@ import hashlib
 from datetime import datetime, timezone
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -14,16 +15,44 @@ ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--luau', default=shutil.which('luau') or '/workspace/cloud-tools/luau-0.722/luau')
 parser.add_argument('--report', type=Path, help='Write current successful-run evidence to this JSON file')
+parser.add_argument('--rehearsal', type=Path, help='Verify both private builds and exercise their shared server modules')
 args = parser.parse_args()
 files = sorted(p for p in (ROOT/'Scavenger').rglob('*.luau') if '.scratch' not in p.parts)
 subprocess.run([str(Path(args.luau).with_name('luau-compile')), '--null', *map(str, files)], check=True)
 sources = {p.relative_to(ROOT/'Scavenger').as_posix(): p.read_text(encoding='utf-8') for p in files if 'tests' not in p.parts}
+universe = 7  # Synthetic source-only fixture.
+manifest = None
+if args.rehearsal:
+    sys.path.insert(0, str(ROOT / 'Scavenger/tools'))
+    from build_multiplayer import Place, PRODUCTION, REHEARSAL, targets
+    universe, lobby, match = REHEARSAL
+    manifest = json.loads((args.rehearsal / 'manifest.json').read_text(encoding='utf-8'))
+    if manifest['universe'] != universe:
+        raise ValueError('Expected STASH Testing')
+    for role, expected in targets(*REHEARSAL):
+        raw = (args.rehearsal / f'STASH {role}.rbxl').read_bytes()
+        entry = manifest['places'][role]
+        if entry['id'] != (lobby if role == 'Lobby' else match) or entry['sha256'] != hashlib.sha256(raw).hexdigest():
+            raise ValueError(f'Invalid {role} manifest')
+        current, reference = Place(raw), Place(expected)
+        if current.paths != reference.paths or current.sources != reference.sources:
+            raise ValueError(f'{role} differs from the current release sources')
+        for ref, source in current.sources.items():
+            path = current.paths[ref]
+            if any(str(value) in source for value in PRODUCTION):
+                raise ValueError(f'Production identifier in {role} {path}')
+            if path.startswith('ServerScriptService.Scavenger.'):
+                name = path.split('.')[-1] + '.luau'
+                if name in sources:
+                    sources[name] = source
+        print(f'Verified {role} scripts, paths, IDs and file hash')
 def literal(text):
     delimiter = '='
     while ']'+delimiter+']' in text:
         delimiter += '='
     return '['+delimiter+'[\n'+text+']'+delimiter+']'
-bundle = 'local Sources = {\n'+''.join('['+json.dumps(name)+']='+literal(source)+',\n' for name,source in sources.items())+'}\n'
+bundle = f'local TestUniverse = {universe}\n'
+bundle += 'local Sources = {\n'+''.join('['+json.dumps(name)+']='+literal(source)+',\n' for name,source in sources.items())+'}\n'
 bundle += (ROOT/'Scavenger/tests/runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/progression_runtime.luau').read_text(encoding='utf-8')
 bundle += '\n' + (ROOT/'Scavenger/tests/death_drop_runtime.luau').read_text(encoding='utf-8')
@@ -63,6 +92,7 @@ if args.report:
     checks = [line.removeprefix('PASS: ') for line in result.stdout.splitlines() if line.startswith('PASS: ')]
     args.report.write_text(json.dumps({
         'environment': 'Local Luau CLI; deterministic Roblox API test doubles',
+        'rehearsal_manifest': manifest,
         'luau_executable_sha256': hashlib.sha256(Path(args.luau).read_bytes()).hexdigest(),
         'generated_at_utc': datetime.now(timezone.utc).isoformat(),
         'compiled_luau_files': len(files),

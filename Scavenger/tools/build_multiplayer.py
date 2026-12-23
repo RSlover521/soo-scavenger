@@ -14,6 +14,8 @@ OUTPUT = ROOT / "STASH RC.rbxl"
 EXPECTED = "05c3c383329546ce8d12bbb3c6bc2015006324c92373eb479787bc69552d123a"
 RC_HASH = "83cd33148200f3fc88d04bab126a38ddeaaee58ac20bde722a56dccabb264b1b"
 PRODUCTION = (10784338001, 95959589801712, 136710165814639)
+# Authenticated Open Cloud confirmed PRIVATE, rootPlace and both place paths.
+REHEARSAL = (10793401306, 98369647671318, 109345802234822)
 ROLE_SCRIPTS = {
     "Lobby": ("ServerScriptService.Shop.ShopServer", "StarterPlayer.StarterPlayerScripts.ShopClient"),
     "Match": ("ServerScriptService.Blaster.Scripts.Blaster", "ServerScriptService.FallDmg",
@@ -57,10 +59,19 @@ def verify(universe, lobby, match):
         raise ValueError("Rehearsals require a separate universe and two isolated places")
     game, = get_json(f"https://games.roblox.com/v1/games?universeIds={universe}")["data"]
     places = get_json(f"https://develop.roblox.com/v1/universes/{universe}/places?limit=100")
-    if (game["id"] != universe or game["rootPlaceId"] != lobby or places["nextPageCursor"]
+    identity = game["id"], game["rootPlaceId"]
+    # The public games endpoint masks private roots. Never accept a contradictory
+    # root or infer roles from place ordering. Still require live membership below.
+    masked = (identity == (0, 0) and game.get("name") == "[TITLE UNAVAILABLE]"
+              and (universe, lobby, match) == REHEARSAL)
+    if (identity != (universe, lobby) and not masked):
+        raise ValueError("Unverified start place")
+    if (places["nextPageCursor"]
             or len(places["data"]) != 2 or {(p["universeId"], p["id"]) for p in places["data"]}
             != {(universe, lobby), (universe, match)}):
         raise ValueError("Roblox did not confirm the start place and exactly one Match sibling")
+    if masked:
+        print("Using pinned STASH Testing root with live place membership. Recheck privacy before upload.")
 
 
 def targets(universe, lobby, match):

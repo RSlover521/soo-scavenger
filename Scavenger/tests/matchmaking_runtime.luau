@@ -1,7 +1,6 @@
 do
 	local Q = assert(loadstring(Sources["MatchQueue.luau"]))()
-	local c = table.clone(assert(loadstring(Sources["MatchConfig.luau"]))())
-	c.Match = 42
+	local c = assert(loadstring(Sources["MatchConfig.luau"]))()
 	local function join(user)
 		return {user=user, join=user}
 	end

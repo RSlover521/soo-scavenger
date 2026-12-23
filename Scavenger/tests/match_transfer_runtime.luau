@@ -1,7 +1,7 @@
 -- Two independently loaded lobby modules, one backing store and a fresh destination.
 do
-	local cfg = table.clone(assert(loadstring(Sources["MatchConfig.luau"]))())
-	cfg.Match = 42
+	local cfg = assert(loadstring(Sources["MatchConfig.luau"]))()
+	assert(cfg.Match > 0 and cfg.Lobby > 0 and cfg.Match ~= cfg.Lobby)
 	local queue = assert(loadstring(Sources["MatchQueue.luau"]))()
 	local time, serial, board, calls, reservations = 0, 0, nil, {}, 0
 	local store = {}
@@ -52,7 +52,7 @@ do
 			resume(thread,...)
 		end}
 		local env = {
-			game={GetService=function(_,k) return services[k] end,PlaceId=place,GameId=7,
+			game={GetService=function(_,k) return services[k] end,PlaceId=place,GameId=TestUniverse,
 				PrivateServerId=private or "",PrivateServerOwnerId=0},
 			task=executor, workspace={GetServerTimeNow=function() return time end},
 			Enum={PlayerPresence={Connected=1}},script={Parent={MatchConfig=cfg,MatchQueue=queue}},
@@ -69,7 +69,7 @@ do
 		local function player(id, payload)
 			local p={Parent=players,UserId=id,Presence=1,Character={
 				FindFirstChildOfClass=function() return {Health=100} end,FindFirstChild=function() return true end},
-				GetJoinData=function() return {SourcePlaceId=cfg.Lobby,SourceGameId=7,TeleportData=payload} end}
+				GetJoinData=function() return {SourcePlaceId=cfg.Lobby,SourceGameId=TestUniverse,TeleportData=payload} end}
 			api.States[p]={}
 			return p,api.States[p]
 		end
