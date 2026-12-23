@@ -9,7 +9,32 @@ STASH universe `10784338001` has exactly two places. Open Cloud confirmed the ro
 | Start Lobby | 95959589801712 | Lobby-v14.rbxl | efcae1665e0ac6fd4b43b720585345536c975bbee1df486e4ccfa66ef984a4e4 |
 | Match | 136710165814639 | Match-136710165814639-v2.rbxl | 7374121bbdbde928af431f5801fd5de8b1f5afe5f114dc9adf09831937e899f5 |
 
-**Hold production pending live testing and explicit approval.** The [production Match override](https://create.roblox.com/dashboard/creations/experiences/10784338001/places/136710165814639/access) now shows 5 visitors and Secure within Universe only. Preserve normal joins to the root. No cloud writes or publication were performed.
+## Public deployment on 2026-12-23 UTC
+
+Published the paired release from faba08d to existing STASH, Match first. Reopening the cloud places showed Match v6 and start Lobby v18. Each had 121 script paths and source fingerprints matching its build. Open Cloud confirmed public visibility, the original start place and a five-player Match limit. The [Match access override](https://create.roblox.com/dashboard/creations/experiences/10784338001/places/136710165814639/access) was previously verified as Secure within Universe only. No server shutdown was requested. Live teleports, durable player handoffs and cross-place settlement remain unverified.
+
+The immediate pre-release Studio downloads in `.scratch/cloud-20261223/` are:
+
+| Role | Download | SHA-256 |
+| --- | --- | --- |
+| Start Lobby | Lobby-v16.rbxl | 21a027a19daea9c3b65604ab06d45dd57dd7293c6953c06182d8b2047a7cc814 |
+| Match | Match-136710165814639-v4.rbxl | db5bb93ad99d6ed5aec63dbba17a8a2c600a2ac1a9fb816831f424d599d44774 |
+
+Studio denied permission grants for the following audio. Ask the asset owners to authorize universe 10784338001 or replace these with cleared sounds. Check playback in the Roblox client before marking them resolved.
+
+| Sound | Asset ID |
+| --- | --- |
+| Sniper charger | 77327455352947 |
+| Sniper equip | 136377888631306 |
+| Sniper shot | 128984783044538 |
+| AK-47 shot | 119891715088509 |
+| MP5 shot | 118093534285174 |
+| MP5 magazine removal | 121552111492508 |
+| Deagle shot | 97701693149559 |
+| Hitmarker | 110880421773596 |
+| SoundService.Sound | 115310114356950 |
+
+### Original reconciliation
 
 All 30,063 paths and 113 scripts matched v13. Only nine service UniqueId properties differed across the decoded Lobby files. Match v2 had 84 serialized instances, default baseplate and spawn, and no scripts. Keep the pinned v13 world and previous RC unchanged. Recheck both current cloud versions and reconcile any later edits before deployment.
 
