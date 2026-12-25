@@ -1,6 +1,6 @@
 ## STASH release review
 
-The [weapon rarity update](Scavenger/WEAPON_RARITY.md) is an unpublished paired build. Review its migration and rollout notes before deploying either place.
+The current unpublished [STASH Lobby](STASH%20Lobby.rbxl) and [STASH Match](STASH%20Match.rbxl) include the [weapon rarity update](Scavenger/WEAPON_RARITY.md). Each build checks its production universe and place ID at startup, so opening an unbound file in Studio allows inspection but blocks local Play. Review the migration and rollout notes before deploying either place.
 
 Keep [STASH RC](STASH%20RC.rbxl) as the reconciled offline snapshot. Generate both deployment targets from Scavenger. The [production backup](STASH%20Production%20v13.rbxl) came from reopening place 95959589801712 in universe 10784338001. Version 11 was an older Studio snapshot. SOO Scavenger, STASH Multiplayer and STASH Progression are historical development inputs. The release builder preserves the v13 world, applies 69 exports and role guards and uses StagingUI. The alternate lobby remains source-only.
 
