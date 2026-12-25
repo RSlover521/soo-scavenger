@@ -171,11 +171,12 @@ UI.make("UIListLayout",inspectionScroll,"List",{Padding=UDim.new(0,8),SortOrder=
 local function inspect(def,name,description,value)
 	for _,child in ipairs(inspectionScroll:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
 	inspectedName.Text=name
+	inspectedName.TextColor3=def.Kind=="Weapon" and rarityPresentation.WeaponColor(def.Rarity) or green
 	local image, artwork=UI.artwork(inspectionScroll,"Preview",UDim2.new(),UDim2.fromOffset(96,86),def,C.ItemPresentation.PlaceholderImage)
 	if artwork then artwork:GetPropertyChangedSignal("IsLoaded"):Connect(function() image.ImageTransparency=artwork.IsLoaded and 1 or 0 end) end
 	local fullName=label(inspectionScroll,"FullName",UDim2.new(),UDim2.new(1,-8,0,24),name,text,"heading")
 	fullName.LayoutOrder=1;fullName.AutomaticSize=Enum.AutomaticSize.Y
-	local facts={value and (value.." Cash sell value") or "Sell value unavailable"}
+	local facts={def.Kind=="Weapon" and "Not for resale" or value and (value.." Cash sell value") or "Sell value unavailable"}
 	if type(def.Kind)=="string" and def.Kind:match("%S") then table.insert(facts,def.Kind) end
 	if type(def.Rarity)=="string" and def.Rarity:match("%S") then table.insert(facts,def.Rarity) end
 	local meta=label(inspectionScroll,"Stats",UDim2.new(),UDim2.new(1,-8,0,25),table.concat(facts,"  /  "),amber,"mono",12)
@@ -258,9 +259,10 @@ local function row(item,value,action,enabled,callback)
 	if def.Rounds and item.Units then name=name.." · "..item.Units.." rounds" end
 	local description=nonempty(def.Description) or "Recovered salvage. Someone might find a use for it."
 	local rarity=nonempty(def.Rarity)
-	local tier=rarityPresentation.GetColor(rarity)
+	local weapon=def.Kind=="Weapon"
+	local tier=weapon and rarityPresentation.WeaponColor(rarity) or rarityPresentation.GetColor(rarity)
 	local frame=UI.line(scroll,"Item",UDim2.new(),UDim2.new(),palette.Raised)
-	rarityPresentation.Apply(frame,rarity,{Disabled=action~=nil and (not enabled or pending~=nil)})
+	rarityPresentation.Apply(frame,rarity,{Accent=tier,Disabled=action~=nil and (not enabled or pending~=nil)})
 	table.insert(records,{Node=frame})
 	local content=UI.make("Frame",frame,"Content",{Position=UDim2.fromOffset(7,7),Size=UDim2.new(1,-14,1,-14),BackgroundTransparency=1})
 	local header=UI.make("Frame",content,"Header",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1})
@@ -269,7 +271,7 @@ local function row(item,value,action,enabled,callback)
 	UI.line(icon,"Category",UDim2.new(0,0,1,-2),UDim2.new(1,0,0,2),tier)
 	local details=UI.make("Frame",header,"Details",{Position=UDim2.fromOffset(55,0),Size=UDim2.new(1,action and -129 or -55,1,0),BackgroundTransparency=1})
 	label(details,"Name",UDim2.new(),UDim2.new(1,0,0,36),name,text,"heading",13).TextTruncate=Enum.TextTruncate.AtEnd
-	label(details,"Value",UDim2.fromOffset(0,35),UDim2.new(1,0,0,25),value and (value.." Cash sell value") or "Sell value unavailable",amber,"mono",11)
+	label(details,"Value",UDim2.fromOffset(0,35),UDim2.new(1,0,0,25),weapon and rarity or value and (value.." Cash sell value") or "Sell value unavailable",weapon and tier or amber,"mono",11)
 	local inspectButton
 	inspectButton=button(frame,"Inspect",UDim2.new(),UDim2.new(1,action and -76 or 0,1,0),"",function()
 		previousSlot=GS.SelectedObject==inspectButton and inspectButton or nil
@@ -327,6 +329,17 @@ render=function(d,openLoot)
 			local instanceId=item.InstanceId
 			row(item,item.Value,"Drop",d.CanDrop,function()request("Drop",instanceId)end)
 		end
+		if d.WeaponLoadout and d.OwnedWeapons then
+			section("WEAPONS / permanent stash")
+			for _,id in ipairs(d.OwnedWeapons) do
+				local v=C.Weapons.Variants[id]
+				if v then
+					local selected=d.WeaponLoadout[v.Base]==id
+					local action=selected and "Equipped" or d.CanSelectWeapon and "Equip" or nil
+					row({Id=id},nil,action,not selected,function()request("SelectWeapon",id)end)
+				end
+			end
+		end
 		section("SECURED STASH / available to sell")
 		for _,item in ipairs(d.Secured) do local def=C.Items[item.Id];row(item,def and def.Value and def.Value*item.Count) end
 		if #d.Secured==0 then section("Finish extraction before 00:00 to earn "..currency..". Toxic gas eliminates anyone left.") end
@@ -339,7 +352,7 @@ render=function(d,openLoot)
 	save.Text=d.SessionOnly and "Studio session: cash, stash and equipment last for this play session." or
 		(d.SaveStatus=="Save failed" and "SAVE FAILED — recent progress may not have saved." or
 		(d.SaveStatus=="Saving" and "Saving STASH Cash, stash and equipment…" or "STASH Cash, stash and equipment save to your profile."))
-	feedback.Text=pending and "Waiting for server…" or (os.clock()<feedbackUntil and feedbackText or (tab=="Chest" and (full and "Backpack full. Open Backpack and drop an item." or (d.Container.Private and "Choose items to take. Only you can collect this reward." or "Shared loot: choose items to take. Others can take them too.")) or (d.CanDrop and "Drop permanently discards an item and frees one slot." or "Backpack changes are available during an active round.")))
+	feedback.Text=pending and "Waiting for server…" or (os.clock()<feedbackUntil and feedbackText or (tab=="Chest" and (full and "Backpack full. Open Backpack and drop an item." or (d.Container.Private and "Choose items to take. Only you can collect this reward." or "Shared loot: choose items to take. Others can take them too.")) or (d.CanDrop and "Drop permanently discards an item and frees one slot." or "Select a weapon to equip it for your next match.")))
 	feedback.TextColor3=os.clock()<feedbackUntil and feedbackColor or amber
 end
 net.Update.OnClientEvent:Connect(function(d)

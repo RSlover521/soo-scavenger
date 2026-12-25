@@ -1,6 +1,7 @@
 local UI = require(script.Parent.LobbyUI)
 local Registry = require(script.Parent.LobbyRegistry)
 local Rarity = require(script.Parent.RarityPresentation)
+local Weapons = require(script.Parent.Config).Weapons
 local T = UI.Theme
 local Pages = {}
 local renderers = {}
@@ -34,7 +35,12 @@ end
 local function gear(data)
 	if not data or not data.OwnedWeapons then return "Equipment is loading." end
 	if #data.OwnedWeapons == 0 then return "No equipment on record." end
-	return table.concat(data.OwnedWeapons, ", ")
+	local labels={}
+	for _,id in ipairs(data.OwnedWeapons) do
+		local v=Weapons.Variants[id]
+		if v and (not data.WeaponLoadout or data.WeaponLoadout[v.Base]==id) then table.insert(labels,v.Label) end
+	end
+	return table.concat(labels, ", ")
 end
 
 local function tutorialStatus(data)
@@ -135,14 +141,15 @@ local function inventoryCard(ctx, source, title, items, empty)
 		local def = ctx.Items[item.Id] or {}
 		local count = item.Count and " ×" .. item.Count or ""
 		local key = item.InstanceId or item.Id
-		UI.Action(card, "Inspect_" .. tostring(key), (def.Name or item.Id) .. count, function()
+		local inspect=UI.Action(card, "Inspect_" .. tostring(key), (def.Label or def.Name or item.Id) .. count, function()
 			local price = item.Value or def.Value
 			local details = def.Description or "Item details are unavailable."
 			if def.Rarity then details ..= "\nRarity: " .. def.Rarity end
-			if price then details ..= "\nSell value per item: " .. UI.Cash(price) end
+			if price and def.Kind~="Weapon" then details ..= "\nSell value per item: " .. UI.Cash(price) end
 			if item.Units then details ..= "\nRounds: " .. tostring(item.Units) end
-			ctx.Confirm(def.Name or item.Id, details)
+			ctx.Confirm(def.Label or def.Name or item.Id, details)
 		end)
+		if def.Kind=="Weapon" then inspect.TextColor3=Rarity.WeaponColor(def.Rarity) end
 	end
 	return card
 end

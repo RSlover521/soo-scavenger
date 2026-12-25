@@ -72,18 +72,15 @@ local function purchasesFor(player)
 	end
 	return playerPurchases[player]
 end
-local function priceFor(weapon)
-	if SCAVENGER then return assert(scavengerConfig.Economy.WeaponPrices[weapon.name],"Missing Scavenger weapon price") end
-	return weapon.price
-end
-local function statsFor(weapon)
+local function statsFor(weapon,variant)
 	if not SCAVENGER then return weapon.statsText end
 	local template=weaponTemplates:FindFirstChild(weapon.name)
 	if not template then return weapon.statsText end
-	local damage=template:GetAttribute("damage")
-	local rate=template:GetAttribute("rateOfFire")
-	local rays=template:GetAttribute("raysPerShot")
-	local magazine=template:GetAttribute("magazineSize")
+	local overrides=variant.Attributes
+	local damage=overrides.damage or template:GetAttribute("damage")
+	local rate=overrides.rateOfFire or template:GetAttribute("rateOfFire")
+	local rays=overrides.raysPerShot or template:GetAttribute("raysPerShot")
+	local magazine=overrides.magazineSize or template:GetAttribute("magazineSize")
 	if not damage or not rate or not rays or not magazine then return weapon.statsText end
 	return string.format("DMG: %g x %d | RPM: %g | Mag: %d",damage,rays,rate,magazine)
 end
@@ -100,15 +97,29 @@ end
 local function sendCatalog(player)
 	if not sendCatalogRemote then return end
 	local catalog = {}
-	for _, weapon in ipairs(WEAPON_CATALOG) do
+	local function add(weapon,variant,price)
 		table.insert(catalog, {
-			name = weapon.name,
-			price = priceFor(weapon),
+			name = variant and variant.Id or weapon.name,
+			price = price,
 			icon = weapon.icon,
 			description = weapon.description,
-			statsText = statsFor(weapon),
+			statsText = statsFor(weapon,variant),
 			mirrorImage = weapon.mirrorImage -- Adds the flag to the shop data
 		})
+	end
+	if SCAVENGER then
+		local W=scavengerConfig.Weapons
+		for id,v in pairs(W.Variants) do
+			local price=W.Price(id)
+			if price then add(assert(getWeaponDef(v.Base)),v,price) end
+		end
+		table.sort(catalog,function(a,b)
+			local x,y=W.Variants[a.name],W.Variants[b.name]
+			if x.Order==y.Order then return x.Base<y.Base end
+			return x.Order<y.Order
+		end)
+	else
+		for _,weapon in ipairs(WEAPON_CATALOG) do add(weapon,nil,weapon.price) end
 	end
 	sendCatalogRemote:FireClient(player, catalog)
 end
@@ -147,7 +158,6 @@ local function giveWeaponToPlayer(player, weaponName)
 	end
 	tool:SetAttribute("_reloading", false)
 
-	if SCAVENGER then tool.CanBeDropped=false;scavengerService.InitializeAmmo(player,tool) end
 	tool.Parent = backpack
 	return true
 end
@@ -184,9 +194,9 @@ end)
 buyWeaponRemote.OnServerEvent:Connect(function(player, weaponName, requestId)
 	if SCAVENGER then
 		local ok,message
-		if typeof(weaponName)~="string" or not getWeaponDef(weaponName) then
+		if typeof(weaponName)~="string" or not scavengerConfig.Weapons.Price(weaponName) then
 			ok=false;message="That weapon is unavailable."
-		else ok,message=scavengerService.TryPurchase(player,weaponName,giveWeaponToPlayer) end
+		else ok,message=scavengerService.TryPurchase(player,weaponName) end
 		-- Always refresh ownership after commit, independently of attribute replication.
 		sendShopUpdate(player,{Id=type(requestId)=="string" and #requestId<=64 and requestId or nil,Ok=ok==true,Message=message})
 		return
@@ -228,6 +238,7 @@ local function onCharacterAdded(player, character)
 		local backpack = player:FindFirstChild("Backpack")
 		if not backpack then return end
 
+		if SCAVENGER then scavengerService.RestoreWeapons(player);return end
 		for weaponName in pairs(purchases) do
 			-- Don't duplicate if already in backpack or hands
 			if not backpack:FindFirstChild(weaponName) and not character:FindFirstChild(weaponName) then

@@ -118,7 +118,7 @@ function L.Merge(target, source)
 end
 function L.Roll(tableId, rng)
 	local t=assert(C.LootTables[tableId],"Unknown loot table")
-	local total=0; for _,e in ipairs(t.Entries) do total+=e[2] end
+	local total=0; for _,e in ipairs(t.Entries) do assert(C.Items[e[1]],"Unknown loot item");total+=e[2] end
 	local bag={}
 	for _=1,t.Rolls do
 		local r=rng:NextNumber(0,total)
@@ -136,8 +136,16 @@ function L.Secure(state,cashOut)
 	end
 	state.Unsecured=bag -- detach before any save, UI, or yielding work
 	state.BackpackItems=retained
+	local count=L.Count(moved)
+	-- Extracted weapon IDs unlock permanent ownership, never cash or supply sales.
+	for id in pairs(moved) do
+		if C.Weapons.Variants[id] then
+			state.OwnedWeapons[id]=true
+			moved[id]=nil
+		end
+	end
 	if not cashOut then L.Merge(state.Secured,moved) end
-	return L.Value(moved),L.Count(moved)
+	return L.Value(moved),count
 end
 function L.Sell(state)
 	local value=L.Value(state.Secured)

@@ -4,6 +4,8 @@ local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local SCAVENGER=ReplicatedStorage:GetAttribute("GameMode")=="Scavenger"
 local UI=SCAVENGER and require(ReplicatedStorage:WaitForChild("Scavenger"):WaitForChild("UI"))
+local variants=SCAVENGER and require(ReplicatedStorage.Scavenger.Config).Weapons.Variants
+local rarity=SCAVENGER and require(ReplicatedStorage.Scavenger:WaitForChild("RarityPresentation"))
 local currency=SCAVENGER and require(ReplicatedStorage:WaitForChild("Scavenger").Config).Economy.CurrencyName or "coins"
 
 local player = Players.LocalPlayer
@@ -165,6 +167,7 @@ scrollFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
 scrollFrame.Parent = shopFrame
 
 local listLayout = Instance.new("UIListLayout")
+listLayout.SortOrder=Enum.SortOrder.LayoutOrder
 listLayout.Padding = UDim.new(0, 0)
 listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 listLayout.Parent = scrollFrame
@@ -256,7 +259,7 @@ local function defaultFeedback()
 	if not catalogLoaded or not balanceLoaded then return "Loading weapons and STASH Cash…" end
 	if #WEAPON_CATALOG==0 then return "No weapons available. Close and reopen the shop to refresh." end
 	if not player:GetAttribute("ScavengerDataReady") then return "Loading your STASH profile. Purchases will be available shortly." end
-	return "Weapons stay owned across rounds and rejoins."
+	return "Purchases equip immediately. Switch owned variants in your backpack."
 end
 
 local shopBlocked
@@ -323,6 +326,8 @@ local function buildCards(catalog)
 
 	for i, weapon in ipairs(WEAPON_CATALOG) do
 		local card = Instance.new("Frame")
+		local variant=variants and variants[weapon.name]
+		card.LayoutOrder=i
 		card.Name = weapon.name
 		card.Size = UDim2.new(1, -10, 0, 110)
 		card.BackgroundColor3 = CARD_COLOR
@@ -354,11 +359,12 @@ local function buildCards(catalog)
 		nameLabel.Size = UDim2.new(1, -120, 0, 24)
 		nameLabel.Position = UDim2.new(0, 90, 0, 8)
 		nameLabel.BackgroundTransparency = 1
-		nameLabel.Text = weapon.name
+		nameLabel.Name = "WeaponTitle"
+		nameLabel.Text = variant and variant.Label or weapon.name
 		nameLabel.Font = Enum.Font.Oswald
 		nameLabel.TextSize = 18
 		nameLabel.TextScaled=true
-		nameLabel.TextColor3 = TEXT_COLOR
+		nameLabel.TextColor3 = variant and rarity.WeaponColor(variant.Rarity) or TEXT_COLOR
 		nameLabel.TextXAlignment = Enum.TextXAlignment.Left
 		nameLabel.Parent = card
 
@@ -418,9 +424,10 @@ local function buildCards(catalog)
 		buyCorner.CornerRadius = UDim.new(0, 0)
 		buyCorner.Parent = buyButton
 		if SCAVENGER then
-			card.Size=UDim2.new(1,-8,0,160);UI.focus(buyButton);UI.line(card,"Accent",UDim2.new(),UDim2.fromOffset(2,160),UI.Color.AccentDim);card.BorderSizePixel=0;cardCorner.CornerRadius=UDim.new(0,UI.Radius.Sharp)
+			card.Size=UDim2.new(1,-8,0,160);UI.focus(buyButton);UI.line(card,"Accent",UDim2.new(),UDim2.fromOffset(2,160),nameLabel.TextColor3);card.BorderSizePixel=0;cardCorner.CornerRadius=UDim.new(0,UI.Radius.Sharp)
 			icon.Size=UDim2.fromOffset(48,48);icon.Position=UDim2.fromOffset(12,12);icon.AnchorPoint=Vector2.new(0,0);icon.BackgroundColor3=UI.Color.Background;icon.BackgroundTransparency=0
-			nameLabel.Position=UDim2.fromOffset(76,8);nameLabel.Size=UDim2.new(1,-88,0,24);nameLabel.Font=UI.font("heading");nameLabel.TextScaled=false;nameLabel.TextSize=16
+			nameLabel.Position=UDim2.fromOffset(76,8);nameLabel.Size=UDim2.new(1,-88,0,24);nameLabel.Font=UI.font("heading");nameLabel.TextScaled=true
+			local cap=Instance.new("UITextSizeConstraint");cap.MaxTextSize=16;cap.Parent=nameLabel
 			statsLabel.Position=UDim2.fromOffset(76,34);statsLabel.Size=UDim2.new(1,-88,0,38);statsLabel.Font=UI.font("mono");statsLabel.TextScaled=false;statsLabel.TextWrapped=true;statsLabel.TextSize=12;statsLabel.TextColor3=UI.Color.Muted
 			descLabel.Position=UDim2.fromOffset(12,74);descLabel.Size=UDim2.new(1,-24,0,26);descLabel.Font=UI.font();descLabel.TextWrapped=true;descLabel.TextSize=13;descLabel.TextColor3=UI.Color.Text
 			priceLabel.Position=UDim2.fromOffset(12,106);priceLabel.Size=UDim2.new(1,-124,0,44);priceLabel.Font=UI.font("mono");priceLabel.TextScaled=false;priceLabel.TextWrapped=true;priceLabel.TextSize=13
@@ -437,7 +444,7 @@ local function buildCards(catalog)
 				if pendingPurchase or not catalogLoaded or not balanceLoaded or not player:GetAttribute("ScavengerDataReady") then return end
 				if ownedWeapons[weapon.name] or currentCoins<weapon.price then return end
 				requestSerial+=1;pendingPurchase={Id="shop:"..requestSerial,Until=os.clock()+5,Name=weapon.name}
-				shopFeedback.Text="Purchasing "..weapon.name.."…";shopFeedback.TextColor3=PRICE_COLOR;updateBuyButtons()
+				shopFeedback.Text="Purchasing "..(variant and variant.Label or weapon.name).."…";shopFeedback.TextColor3=PRICE_COLOR;updateBuyButtons()
 				buyWeaponRemote:FireServer(weapon.name,pendingPurchase.Id);return
 			end
 			buyWeaponRemote:FireServer(weapon.name)

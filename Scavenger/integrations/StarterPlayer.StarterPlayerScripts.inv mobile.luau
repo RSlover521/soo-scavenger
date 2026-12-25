@@ -8,6 +8,8 @@ local UIS = game:GetService("UserInputService")
 
 -- 🛠️ QUICK CONFIGURATION
 local UI = RS:GetAttribute("GameMode") == "Scavenger" and require(RS:WaitForChild("Scavenger"):WaitForChild("UI"))
+local variants=UI and require(RS.Scavenger.Config).Weapons.Variants
+local rarity=UI and require(RS.Scavenger:WaitForChild("RarityPresentation"))
 local WEAPON_SLOTS = 4
 local MAX_SLOTS = UI and WEAPON_SLOTS + 1 or WEAPON_SLOTS
 local ACTIVE_COLOR = UI and UI.Color.Selected or Color3.fromRGB(138, 138, 138)  -- Blue highlight when holding an item
@@ -64,6 +66,15 @@ if UI then
 	end
 	resizeHotbar()
 	screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resizeHotbar)
+end
+
+local equipped
+if UI then
+	equipped=UI.label(screenGui,"EquippedWeapon",UDim2.new(.5,-116,1,-88),UDim2.fromOffset(232,24),"",UI.Color.Text,"heading",14)
+	equipped.TextXAlignment=Enum.TextXAlignment.Center
+	equipped.BackgroundColor3=UI.Color.Surface
+	equipped.BackgroundTransparency=.1
+	equipped.Visible=false
 end
 
 -- Generate the visual slots with Image overlays
@@ -206,9 +217,20 @@ local function _updateHotbarImpl()
 		end
 	end
 
+	if equipped then equipped.Visible=false end
 	-- Redraw the buttons visually based on current tool states
 	for i = 1, MAX_SLOTS do
 		local slot = visualSlots[i]
+		if UI then
+			local tool=slot.CurrentTool
+			local v=tool and variants[tool:GetAttribute("WeaponId") or tool.Name]
+			slot.Stroke.Color=v and rarity.WeaponColor(v.Rarity) or UI.Color.Text
+			if v and tool.Parent==character then
+				equipped.Text=v.Label
+				equipped.TextColor3=slot.Stroke.Color
+				equipped.Visible=true
+			end
+		end
 		if slot.CurrentTool then
 			-- Check if the tool has an assigned image thumbnail
 			if slot.CurrentTool.TextureId ~= "" then

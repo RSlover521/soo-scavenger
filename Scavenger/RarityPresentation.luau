@@ -14,6 +14,9 @@ local rankPalette={
 	Legendary=Color3.fromRGB(247,112,184), Mythic=Color3.fromRGB(247,82,87),
 	Divine=palette.mythic, Eternal=palette.fabled,
 }
+function R.WeaponColor(tier)
+	return rankPalette[tier]
+end
 local function number(value)
 	local grouped=tostring(value):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
 	return grouped
@@ -37,7 +40,7 @@ function R.GetColor(rarity)
 end
 function R.GetStyle(rarity,options)
 	options=options or {}
-	local accent=R.GetColor(rarity)
+	local accent=options.Accent or R.GetColor(rarity)
 	local amount=options.Pressed and 0.22 or (options.Hovered and 0.32 or (options.Selected and 0.30 or 0.28))
 	if options.Disabled then amount=0.20 end
 	return {Background=base:Lerp(accent,amount),

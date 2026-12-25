@@ -220,6 +220,7 @@ do
 	openPack()
 	local catalog={};local stash={}
 	for id,def in pairs(C.Items) do
+		if def.Kind=='Weapon' then continue end
 		table.insert(catalog,{Id=id,InstanceId='art:'..id,Name=def.Name,Value=def.Value})
 		table.insert(stash,{Id=id,Count=2})
 		check('item has centralized presentation fields: '..id,type(def.Description)=='string' and #def.Description>0 and type(def.Image)=='string' and (def.Image=='' or def.Image:match('^rbxassetid://[1-9]%d*$')))
@@ -260,6 +261,26 @@ do
 	check('unknown stash metadata keeps quantity and honest unavailable price without crashing',rows[2].Content.Header.Details:FindFirstChild('Name').Text=='unlisted ×3' and rows[2].Content.Header.Details.Value.Text=='Sell value unavailable')
 	check('unknown item row uses neutral gray fallback',sameColor(rows[1].BackgroundColor3,rarity.GetStyle(nil).Background))
 	do
+		for id,v in pairs(C.Weapons.Variants) do
+			local tint=rarity.WeaponColor(v.Rarity)
+			show(uiData({OwnedWeapons={id},WeaponLoadout={[v.Base]=id}}))
+			local row=scroll.Item
+			row.Inspect.Activated:Fire()
+			check("equipped stash and detail panel "..id,row.Action.Text=="Equipped" and not row.Action.Active
+				and row.Content.Header.Details:FindFirstChild("Name").Text==v.Name
+				and row.Content.Header.Details.Value.Text==v.Rarity and sameColor(row.RarityBorder.Color,tint)
+				and sameColor(bag.Inspection.ItemName.TextColor3,tint)
+				and string.find(bag.Inspection.Details.Stats.Text,v.Rarity,1,true))
+			bag.Inspection.Back.Activated:Fire()
+			for _,kind in ipairs({"Chest","Player Crate","Boss Crate"}) do
+				show(uiData({Container={Id="test",Name=kind,Private=kind=="Boss Crate",
+					Items={{Id=id,InstanceId="loot",Value=0}}},OpenLoot=true}))
+				local loot=scroll.Item
+				assert(loot.Action.Text=="Take" and loot.Content.Header.Details.Value.Text==v.Rarity
+					and loot.Content.Header.Details:FindFirstChild("Name").Text==v.Name and sameColor(loot.RarityBorder.Color,tint))
+				bag.BackpackTab.Activated:Fire()
+			end
+		end
 		local original=C.Items.copper.Rarity
 		for _,tier in ipairs({'Common','Uncommon','Rare','Epic','Mythic','FABLED'}) do
 			C.Items.copper.Rarity=tier
@@ -452,6 +473,11 @@ do
 	end
 	local cashUI,cashTitle,cashPrice=shopUI('Scavenger')
 	check('Scavenger shop and persistent counter label correct currency',cashPrice=='Price: 50000 STASH Cash' and cashTitle.CoinsFrame.CoinsLabel.Text=='50000 STASH Cash' and cashUI.CoinsCounter.CoinsLabel.Text=='50000 STASH Cash')
+	do
+		local weaponTitle=cashUI.ShopFrame.WeaponList["AK-47"].WeaponTitle
+		check("weapon shop displays condition and Epic color",weaponTitle.Text=="Intact AK-47 · Epic"
+			and sameColor(weaponTitle.TextColor3,rarity.WeaponColor("Epic")))
+	end
 	local buy=cashUI.ShopFrame.WeaponList['AK-47'].BuyButton;shop.BuyWeapon.Requests={}
 	local shopToggle=uiPlayer.PlayerGui.WeaponShopToggle.ShopToggle
 	uiPlayer.PlayerGui:SetAttribute('ScavengerMarketOpen',true);shopToggle.Activated:Fire()

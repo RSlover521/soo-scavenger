@@ -59,7 +59,7 @@ local C = {
 	},
 	-- Name is the existing display name; Value remains the authoritative sell price.
 	-- Image contains only real uploaded image IDs. Empty images use the placeholder. Rarity is optional;
-	-- no rarity tiers currently exist, so none are assigned here.
+	-- the original supplies and salvage stay neutral. Weapon entries are generated below.
 	Items = {
 		ammo_deagle={Name="Deagle Ammo Pack",Value=240,Kind="Ammo",Weapon="Deagle",Rounds=14,Magazine=7,Image="rbxassetid://89403376369379",
 			Description="14 rounds for the Deagle. One backpack slot. Partial packs remain until empty; loaded rounds stay in the weapon."},
@@ -118,4 +118,86 @@ local C = {
 		{Id="M02",Area="South First Aid",Position=Vector3.new(-170,-127.9549,355),Table="Medical"},
 	},
 }
+-- Bare template IDs are the permanent Epic IDs. Never parse a client suffix:
+-- the generated registry is the complete allowlist for all item boundaries.
+local W = {
+	Tiers = {
+		{Name="Common", Prefix="Damaged"},
+		{Name="Uncommon", Prefix="Repaired"},
+		{Name="Rare", Prefix="Unscathed"},
+		{Name="Epic", Prefix="Intact"},
+		{Name="Legendary", Prefix="Improved"},
+		{Name="Mythic", Prefix="Polished"},
+		{Name="Divine", Prefix="Refined"},
+		{Name="Eternal", Prefix="Special", Unique=true},
+	},
+	Ranges = {Deagle={1,4}, ["AK-47"]={1,8}, MP5={1,8}, Sniper={3,8}},
+	Variants = {},
+	-- Sparse Tool attribute overrides by family and tier. Empty inherits the
+	-- actual source Tool, including StarterPack.Deagle, without rounding.
+	Attributes = {Deagle={}, ["AK-47"]={}, MP5={}, Sniper={}},
+	EternalTraits = {["AK-47"]={}, MP5={}, Sniper={}},
+}
+C.Weapons=W
+local ammoByWeapon={}
+for _,item in pairs(C.Items) do
+	if item.Weapon then ammoByWeapon[item.Weapon]=item end
+end
+for order,tier in ipairs(W.Tiers) do
+	tier.Order=order
+	for base,range in pairs(W.Ranges) do
+		if order<range[1] or order>range[2] then continue end
+		local id=if tier.Name=="Epic" then base else base..":"..tier.Name
+		local attributes=W.Attributes[base][tier.Name] or {}
+		local name=tier.Prefix.." "..base
+		local variant={
+			Id=id, Base=base, Kind="Weapon", Name=name, Label=name.." · "..tier.Name,
+			Image=ammoByWeapon[base].Image, Attributes=attributes,
+			Magazine=attributes.magazineSize or ammoByWeapon[base].Magazine,
+			Rarity=tier.Name, Order=order, Value=0, Traits=tier.Unique and W.EternalTraits[base],
+			Description="Select one owned variant per weapon in your lobby backpack. Variants share reserve ammunition.",
+		}
+		assert(not C.Items[id])
+		W.Variants[id]=variant
+		C.Items[id]=variant
+	end
+end
+
+function W.Price(id)
+	local v=W.Variants[id]
+	if v and v.Order<=5 then return C.Economy.WeaponPrices[v.Base] end
+	return nil
+end
+
+function W.Owns(owned,id)
+	return W.Variants[id]~=nil and (id=="Deagle" or owned[id]==true)
+end
+
+-- Additive, deterministic migration. Legacy IDs win unless explicitly changed.
+function W.Loadout(owned,selected)
+	local result={Deagle="Deagle"}
+	for id,yes in pairs(owned) do
+		local v=W.Variants[id]
+		if yes and v then
+			local prior=W.Variants[result[v.Base]]
+			if not prior or id==v.Base or (prior.Id~=v.Base and prior.Order<v.Order) then
+				result[v.Base]=id
+			end
+		end
+	end
+	for base,id in pairs(selected or {}) do
+		if W.Owns(owned,id) and W.Variants[id].Base==base then result[base]=id end
+	end
+	return result
+end
+
+function W.Configure(tool,id)
+	local v=W.Variants[id]
+	if not v or tool.Name~=v.Base then return false end
+	for key,value in pairs(v.Attributes) do tool:SetAttribute(key,value) end
+	tool:SetAttribute("WeaponId",id)
+	tool:SetAttribute("WeaponRarity",v.Rarity)
+	tool.ToolTip=v.Label
+	return true
+end
 return C

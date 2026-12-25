@@ -34,6 +34,6 @@ do
 		check('invalid rarity safely falls back: '..tostring(value),rarity.Normalize(value)==nil and rarity.GetColor(value)==rarity.GetColor('Common'))
 	end
 	check('missing rarity safely falls back without assigning a tier',rarity.Normalize(nil)==nil and rarity.GetColor(nil)==rarity.GetColor('Common'))
-	local count=0;for _,def in pairs(C.Items) do count+=1;assert(def.Rarity==nil,'Existing item assignments changed') end
-	check('production catalog contains only the original 13 items and no Fabled assignments',count==13)
+	local count=0;for _,def in pairs(C.Items) do if def.Kind=='Weapon' then continue end;count+=1;assert(def.Rarity==nil,'Existing item assignments changed') end
+	check('non-weapon catalog retains the original 13 items and no Fabled assignments',count==13)
 end

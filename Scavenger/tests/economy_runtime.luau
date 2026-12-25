@@ -85,6 +85,82 @@ do
 	migrated.Released=nil;migrated.ScavengerCash=0;migrated.OwnedWeapons={}
 	local stale;task.spawn(function()stale=P.Save(legacy,migrated,true)end);advance(7)
 	check('stale session cannot overwrite cash or ownership after reconnect',stale==false and data[key].ScavengerCash==32100 and data[key].OwnedWeapons.MP5)
+	-- Exercise every family/tier pair through the real remote, not only the UI.
+	do
+		local W=C.Weapons
+		local tiers={"Common","Uncommon","Rare","Epic","Legendary","Mythic","Divine","Eternal"}
+		local conditions={"Damaged","Repaired","Unscathed","Intact","Improved","Polished","Refined","Special"}
+		local expected={["AK-47"]=50000,MP5=65000,Sniper=150000}
+		local collector=player();register(collector)
+		local state=S.States[collector]
+		state.ScavengerCash=2000000
+		local supported,sold=0,0
+		local all={}
+		for _,base in ipairs({"Deagle","AK-47","MP5","Sniper"}) do
+			for order,tier in ipairs(tiers) do
+				local id=order==4 and base or base..":"..tier
+				local valid=not (base=="Deagle" and order>4 or base=="Sniper" and order<3)
+				local price=valid and order<=5 and expected[base] or nil
+				local before=state.ScavengerCash
+				shop.BuyWeapon.OnServerEvent:Fire(collector,id,"variant")
+				check("server price and eligibility "..id,prices[id]==price and shop.UpdateShop.Last[4].Ok==(price~=nil)
+					and state.ScavengerCash==before-(price or 0) and (state.OwnedWeapons[id]==true)==(price~=nil))
+				local v=W.Variants[id]
+				if not valid then
+					check("unsupported variant cannot enter inventory or equipment "..id,not v and not pcall(L.NewItem,id)
+						and not S.SelectWeapon(collector,id) and not W.Configure(object("Tool",base),id))
+					continue
+				end
+				supported+=1
+				if price then sold+=1 end
+				local tool=object("Tool",base)
+				tool:SetAttribute("damage",37)
+				check("variant inherits template and displays condition "..id,v.Order==order and v.Rarity==tier
+					and v.Name==conditions[order].." "..base and W.Configure(tool,id) and tool.ToolTip==v.Label
+					and tool:GetAttribute("damage")==37 and (v.Traits~=nil)==(order==8))
+				local loot={Unsecured={},BackpackItems={},OwnedWeapons={},Secured={}}
+				local key,item=L.NewItem(id)
+				assert(L.TakeInstance({[key]=item},loot.Unsecured,loot.BackpackItems,key,1))
+				local drops=L.DeathItems(loot)
+				assert(drops[key]==id and L.CommitDeathItems(loot,drops))
+				assert(L.TakeInstance(drops,loot.Unsecured,loot.BackpackItems,key,1))
+				local value,count=L.Secure(loot,true)
+				check("weapon survives crate transfer and extraction "..id,loot.OwnedWeapons[id] and count==1 and value==0)
+				all[id]=true
+			end
+		end
+		check("exact weapon and market totals",supported==26 and sold==13 and #shop.SendCatalog.Last[2]==13)
+		state.WeaponAmmo["MP5:Legendary"]=15
+		state.WeaponAmmo.MP5=4
+		assert(S.SelectWeapon(collector,"MP5"))
+		check("selected Epic retains independent magazine",collector.Backpack.MP5:GetAttribute("_ammo")==4)
+		assert(S.SelectWeapon(collector,"MP5:Legendary"))
+		local copies=0
+		for _,tool in ipairs(collector.Backpack:GetChildren()) do if tool.Name=="MP5" then copies+=1 end end
+		check("only one active variant per family",copies==1 and collector.Backpack.MP5:GetAttribute("_ammo")==15
+			and not S.SelectWeapon(collector,"MP5:Eternal"))
+		local user=player();local userKey=tostring(user.UserId)
+		data[userKey]={Version=4,OwnedWeapons={MP5=true,Sniper=true},WeaponAmmo={MP5=11,Deagle=2},Secured={gem=2}}
+		for i=1,2 do
+			local d=P.Load(user)
+			check("legacy weapon migration pass "..i,d.WeaponLoadout.Deagle=="Deagle" and d.WeaponLoadout.MP5=="MP5"
+				and d.WeaponLoadout.Sniper=="Sniper" and d.WeaponAmmo.Deagle==2 and d.WeaponAmmo.MP5==11 and d.Secured.gem==2)
+			assert(P.Save(user,d,true))
+		end
+		local d=P.Load(user)
+		d.OwnedWeapons=all;d.WeaponLoadout.MP5="MP5:Eternal";d.WeaponAmmo["MP5:Eternal"]=12
+		assert(P.Save(user,d,true))
+		d=P.Load(user)
+		for id in pairs(all) do assert(d.OwnedWeapons[id]) end
+		check("all variants and selected Eternal persist independently",d.WeaponLoadout.MP5=="MP5:Eternal"
+			and d.WeaponAmmo.MP5==11 and d.WeaponAmmo["MP5:Eternal"]==12)
+		local invalid=player();local invalidKey=tostring(invalid.UserId)
+		data[invalidKey]={OwnedWeapons={["Sniper:Common"]=true},Secured={gem=4}}
+		local rejected=false
+		task.spawn(function() rejected=P.Load(invalid)==nil end);advance(7)
+		check("invalid ownership fails closed without overwriting profile",rejected and data[invalidKey].Secured.gem==4
+			and data[invalidKey].OwnedWeapons["Sniper:Common"] and not data[invalidKey].Lease)
+	end
 	-- A new shop invocation in Classic takes the original branch end to end.
 	for _,old in ipairs(Players:GetPlayers()) do old.Parent=nil end
 	local classic=player();classic:SetAttribute('ScavengerCash',123456)

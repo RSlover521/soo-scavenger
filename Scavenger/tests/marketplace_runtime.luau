@@ -14,6 +14,9 @@ do
 		return S.MarketTransaction(buyer,request),request
 	end
 	for id,e in pairs(C.Marketplace.Catalog) do check('buy/sell spread is strictly positive: '..id,e.BuyPrice>C.Items[id].Value and C.Items[id].Value/e.BuyPrice==0.4) end
+	for _,id in ipairs({"MP5:Mythic","Sniper:Divine","AK-47:Eternal","Deagle:Legendary","Sniper:Common","MP5"}) do
+		check("supply transaction cannot bypass weapon sales "..id,not trade("Buy",id,1).Ok and st.ScavengerCash==100000)
+	end
 	local r,req=trade('Buy','bandage',1)
 	check('one medical purchase debits real Cash and occupies one existing backpack slot',r.Ok and st.ScavengerCash==99250 and st.Unsecured.bandage==1 and L.InstanceCount(st.BackpackItems)==1)
 	local replay=S.MarketTransaction(buyer,req)

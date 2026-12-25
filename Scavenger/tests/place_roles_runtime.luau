@@ -12,7 +12,8 @@ do
 		local loads=0
 		moduleValues.Profiles.Load=function()
 			loads+=1
-			return {Secured={},ScavengerCash=1200,OwnedWeapons={["AK-47"]=true},SessionOnly=true}
+			return {Secured={},ScavengerCash=1200,OwnedWeapons={["AK-47"]=true,["AK-47:Divine"]=true},SessionOnly=true,
+				WeaponLoadout={["AK-47"]="AK-47:Divine"},WeaponAmmo={["AK-47:Divine"]=9}}
 		end
 		moduleValues.Profiles.Save=function()return true end
 		local mode={IsMatch=isMatch,Init=function()end,Await=function()task.wait(60)end,
@@ -26,6 +27,9 @@ do
 		check("rejection precedes profile load, Match="..tostring(isMatch),denied.rejected and loads==0)
 		local admitted=player();Players.PlayerAdded:Fire(admitted)
 		assert(loads==1 and api.States[admitted])
+		local restored=admitted.Backpack:FindFirstChild("AK-47")
+		check("selected variant and ammo restored, Match="..tostring(isMatch),restored and restored:GetAttribute("WeaponId")=="AK-47:Divine"
+			and restored:GetAttribute("_ammo")==9 and api.SelectWeapon(admitted,"AK-47")==not isMatch)
 		if isMatch then
 			local tool=admitted.Backpack:FindFirstChild("AK-47")
 			check("Match restores owned weapon without shop listener",tool and not tool.CanBeDropped)

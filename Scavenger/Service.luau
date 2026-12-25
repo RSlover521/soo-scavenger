@@ -3,6 +3,7 @@ local RS=game:GetService("ReplicatedStorage")
 local SS=game:GetService("ServerStorage")
 local SSS=game:GetService("ServerScriptService")
 local C=require(RS.Scavenger.Config)
+local W=C.Weapons
 local L=require(script.Parent.Ledger)
 local Profiles=require(script.Parent.Profiles)
 local Progression=require(script.Parent.Progression)
@@ -99,9 +100,13 @@ function Service.Send(player,message,openLoot,actionResult)
 	local chestTitle=loot and loot.Kind=="Chest" and "Loot Chest" or nil
 	local ownedWeapons, knownWeapons = {}, {}
 	for name in pairs(C.Marketplace.StarterLoaded) do knownWeapons[name] = true end
-	for name in pairs(s.OwnedWeapons) do knownWeapons[name] = true end
+	for name in pairs(s.OwnedWeapons) do if W.Owns(s.OwnedWeapons,name) then knownWeapons[name]=true end end
 	for name in pairs(knownWeapons) do table.insert(ownedWeapons, name) end
-	table.sort(ownedWeapons)
+	table.sort(ownedWeapons,function(a,b)
+		local x,y=W.Variants[a],W.Variants[b]
+		if x.Base==y.Base then return x.Order<y.Order end
+		return x.Base<y.Base
+	end)
 	player:SetAttribute("ScavengerUnsecuredValue",L.InventoryValue(s))
 	player:SetAttribute("ScavengerSecuredValue",L.Value(s.Secured))
 	local inRound=active(player)
@@ -109,7 +114,8 @@ function Service.Send(player,message,openLoot,actionResult)
 		Matchmaking=s.Matchmaking,Status=s.Status,Queued=s.Queued~=false,Unsecured=describe(s.Unsecured),Secured=describe(s.Secured),
 		UnsecuredValue=L.InventoryValue(s),SecuredValue=L.Value(s.Secured),
 		CarriedLootValue=L.Value(payableLoot(s)),
-		Count=L.Count(s.Unsecured),Capacity=Equipment.Capacity(s.Equipment),Backpack=L.DescribeInstances(inventory(s)),OwnedWeapons=ownedWeapons,
+		Count=L.Count(s.Unsecured),Capacity=Equipment.Capacity(s.Equipment),Backpack=L.DescribeInstances(inventory(s)),
+		OwnedWeapons=ownedWeapons,WeaponLoadout=W.Loadout(s.OwnedWeapons,s.WeaponLoadout),CanSelectWeapon=not multiplayer or not multiplayer.IsMatch,
 		Equipment=Equipment.Snapshot(s.Equipment or Equipment.Clean(nil),not closing and not not Service.CanSell(player)),
 		Marketplace=Service.MarketSnapshot(player),
 		Tutorial=Tutorial.Snapshot(s),Objectives=Objectives.Snapshot(s),Results=s.Results or s.XPResult or false,
@@ -243,10 +249,11 @@ function Service.MarketSnapshot(player)
 	if not s.MarketToken then s.MarketToken=game:GetService("HttpService"):GenerateGUID(false);s.MarketSequence=0 end
 	local entries={};local free=math.max(0,Equipment.Capacity(s.Equipment)-L.Count(s.Unsecured))
 	for id,def in pairs(C.Items) do
+		if W.Variants[id] then continue end
 		local catalog=C.Marketplace.Catalog[id];local totals={};local total=0
 		for i,item in ipairs(saleItems(s,id)) do total+=item.Value;totals[i]=total end
 		table.insert(entries,{Id=id,BuyPrice=catalog and catalog.BuyPrice,SellPrice=def.Value,Category=catalog and catalog.Category or "Salvage",
-			Reserve=def.Weapon and Service.ReserveAmmo(player,def.Weapon),Loaded=def.Weapon and s.WeaponAmmo and s.WeaponAmmo[def.Weapon] or 0,
+			Reserve=def.Weapon and Service.ReserveAmmo(player,def.Weapon),Loaded=def.Weapon and s.WeaponAmmo and s.WeaponAmmo[(s.WeaponLoadout or {})[def.Weapon] or def.Weapon] or 0,
 			Owned=s.Unsecured[id] or 0,Stash=s.Secured[id] or 0,SaleTotals=totals,
 			BuyMax=catalog and math.min(C.Marketplace.MaxQuantity,free,math.floor(s.ScavengerCash/catalog.BuyPrice)) or 0})
 	end
@@ -292,7 +299,7 @@ function Service.MarketTransaction(player,request)
 		return response
 	end
 	local def=type(id)=="string" and C.Items[id]
-	if not def then return result(false,"That item is unavailable.") end
+	if not def or W.Variants[id] then return result(false,"That item is unavailable.") end
 	if type(q)~="number" or q%1~=0 or q<1 or q>C.Marketplace.MaxQuantity then return result(false,"Choose a whole quantity from 1 to "..C.Marketplace.MaxQuantity..".") end
 	local amount
 	if request.Mode=="Buy" then
@@ -324,19 +331,20 @@ function Service.MarketTransaction(player,request)
 	publishCash(player,s);task.spawn(saveProfile,player,s)
 	return r
 end
-function Service.InitializeAmmo(player,tool)
+function Service.InitializeAmmo(player,tool,variantId)
 	local s=states[player];if not s then return end
-	for _,def in pairs(C.Items) do
-		if def.Weapon==tool.Name then
-			s.WeaponAmmo=s.WeaponAmmo or table.clone(C.Marketplace.StarterLoaded)
-			tool:SetAttribute("_ammo",s.WeaponAmmo[tool.Name] or 0);tool:SetAttribute("_reloading",false)
-			return
-		end
-	end
+	local id=variantId or (s.WeaponLoadout or {})[tool.Name] or tool.Name
+	if not W.Configure(tool,id) then return false end
+	s.WeaponAmmo=s.WeaponAmmo or table.clone(C.Marketplace.StarterLoaded)
+	tool:SetAttribute("_ammo",s.WeaponAmmo[id] or 0)
+	tool:SetAttribute("_reloading",false)
+	return true
 end
 function Service.RecordAmmo(player,tool)
 	local s=states[player];if not s then return end
-	s.WeaponAmmo=s.WeaponAmmo or {};s.WeaponAmmo[tool.Name]=tool:GetAttribute("_ammo")
+	local id=tool:GetAttribute("WeaponId") or tool.Name
+	if not W.Variants[id] or W.Variants[id].Base~=tool.Name then return end
+	s.WeaponAmmo=s.WeaponAmmo or {};s.WeaponAmmo[id]=tool:GetAttribute("_ammo")
 	if not s.AmmoSavePending then
 		s.AmmoSavePending=true
 		task.delay(2,function()s.AmmoSavePending=nil;if states[player]==s then saveProfile(player,s) end end)
@@ -352,7 +360,10 @@ function Service.ReloadAmmo(player,tool)
 	local s=states[player];local id
 	for key,def in pairs(C.Items) do if def.Weapon==tool.Name then id=key;break end end
 	if not id then return false end
-	local def=C.Items[id];local loaded=tool:GetAttribute("_ammo");local need=def.Magazine-loaded
+	local variant=W.Variants[tool:GetAttribute("WeaponId") or tool.Name]
+	if not variant or variant.Base~=tool.Name then return false end
+	local loaded=tool:GetAttribute("_ammo")
+	local need=variant.Magazine-loaded
 	if need<=0 then return false end
 	local transferred=0
 	-- Consume partial packs first. A nonempty remainder still occupies its slot.
@@ -372,22 +383,70 @@ function Service.ReloadAmmo(player,tool)
 	tool:SetAttribute("_ammo",loaded+transferred);Service.RecordAmmo(player,tool);Service.Send(player)
 	return true
 end
-function Service.TryPurchase(player,weaponName,deliver)
+-- Clone only the family template. Keep Tool.Name stable for the hotbar,
+-- animations, ammo packs and fire validation. Replace one slot atomically.
+local function installWeapon(player,id)
+	local s=states[player]
+	local v=W.Variants[id]
+	local bag=player:FindFirstChild("Backpack")
+	if not s or not v or not bag then return false end
+	local source=if v.Base=="Deagle" then game:GetService("StarterPack") else RS.Shop.Weapons
+	local template=source:FindFirstChild(v.Base)
+	if not template or not template:IsA("Tool") then return false end
+	local tool=template:Clone()
+	tool.CanBeDropped=false
+	if not Service.InitializeAmmo(player,tool,id) then tool:Destroy();return false end
+	s.WeaponLoadout=s.WeaponLoadout or {}
+	s.WeaponLoadout[v.Base]=id
+	for _,parent in pairs({bag,player.Character,s.Loadout}) do
+		local old=parent:FindFirstChild(v.Base)
+		if old and old:IsA("Tool") then old:Destroy() end
+	end
+	tool.Parent=bag
+	return true
+end
+
+function Service.RestoreWeapons(player)
+	local s=states[player]
+	local bag=player:FindFirstChild("Backpack")
+	if not s or not bag then return end
+	s.WeaponLoadout=W.Loadout(s.OwnedWeapons,s.WeaponLoadout)
+	for base,id in pairs(s.WeaponLoadout) do
+		local existing=bag:FindFirstChild(base) or (player.Character and player.Character:FindFirstChild(base))
+		if existing then Service.InitializeAmmo(player,existing,id)
+		elseif base~="Deagle" then installWeapon(player,id) end
+	end
+end
+
+function Service.SelectWeapon(player,id)
+	local s=states[player]
+	if closing or (multiplayer and multiplayer.IsMatch) or not s or s.Closing or s.SaveFailed or s.Returning
+		or not player:GetAttribute("ScavengerDataReady")
+		or s.Status=="Active" or not alive(player) or player:GetAttribute("SOOSpectating")
+		or not W.Owns(s.OwnedWeapons,id) then return false,"Select an owned weapon in the lobby." end
+	local v=W.Variants[id]
+	if s.WeaponLoadout and s.WeaponLoadout[v.Base]==id then return false,"Already equipped." end
+	if not installWeapon(player,id) then return false,"Weapon unavailable." end
+	task.spawn(saveProfile,player,s)
+	return true,"Selected "..W.Variants[id].Label
+end
+
+function Service.TryPurchase(player,weaponName)
 	if multiplayer and multiplayer.IsMatch then return false,"Purchase weapons in the lobby." end
-	local s=states[player];local price=C.Economy.WeaponPrices[weaponName]
+	local s=states[player];local price=W.Price(weaponName)
 	if player:GetAttribute("SOOSpectating") then return false,"Purchases are unavailable while spectating." end
 	if not s or s.Closing or s.SaveFailed or not player.Parent or not player:GetAttribute("ScavengerDataReady") then return false,"Your STASH profile is not ready. Please wait." end
 	if not alive(player) then return false,"Wait until you respawn to purchase a weapon." end
 	if not price then return false,"That weapon is unavailable." end
-	if s.OwnedWeapons[weaponName] then return false,"You already own "..weaponName.."." end
+	if s.OwnedWeapons[weaponName] then return false,"You already own "..W.Variants[weaponName].Label.."." end
 	if s.ScavengerCash<price then return false,"Insufficient STASH Cash. You need "..(price-s.ScavengerCash).." more." end
 	-- Shop delivery clones a validated template without yielding. Commit ownership
 	-- and cash together before UI/save callbacks can run; client only supplies a name.
-	if not deliver(player,weaponName) then return false,"Weapon delivery failed. Your cash was not charged." end
+	if not installWeapon(player,weaponName) then return false,"Weapon delivery failed. Your cash was not charged." end
 	s.OwnedWeapons[weaponName]=true;s.ScavengerCash-=price
-	publishCash(player,s);Service.Send(player,"Purchased "..weaponName.." for "..price.." "..C.Economy.CurrencyName..".")
+	publishCash(player,s);Service.Send(player,"Purchased "..W.Variants[weaponName].Label.." for "..price.." "..C.Economy.CurrencyName..".")
 	task.spawn(saveProfile,player,s)
-	return true,"Purchased "..weaponName..". Owned across STASH rounds."
+	return true,"Purchased "..W.Variants[weaponName].Label..". Owned across STASH rounds."
 end
 local function keepLoadout(player)
 	local s=states[player];if not s then return end
@@ -402,22 +461,8 @@ local function restoreLoadout(player)
 		if duplicate and duplicate:IsA("Tool") then duplicate:Destroy() end
 		v.CanBeDropped=false;v.Parent=bag
 	end
-	if multiplayer and multiplayer.IsMatch then
-		-- Match has no shop listener. Restore owned tools from the leased profile.
-		for name,owned in pairs(s.OwnedWeapons) do
-			if owned and not bag:FindFirstChild(name) and not (player.Character and player.Character:FindFirstChild(name)) then
-				local template=RS.Shop.Weapons:FindFirstChild(name)
-				if template and template:IsA("Tool") then
-					local tool=template:Clone()
-					tool.CanBeDropped=false
-					tool:SetAttribute("_ammo",tool:GetAttribute("magazineSize") or 0)
-					tool:SetAttribute("_reloading",false)
-					Service.InitializeAmmo(player,tool)
-					tool.Parent=bag
-				end
-			end
-		end
-	end
+	-- Both roles use the same selected variants, including late profile loads.
+	Service.RestoreWeapons(player)
 	if not multiplayer or multiplayer.IsMatch then Dagger.Give(player,bag,active) end
 end
 local function bindSearch(prompt,callback)
@@ -811,7 +856,7 @@ local function addPlayer(player)
 	if not profile then loading[player]=nil; player:Kick("Your STASH inventory could not be safely loaded. Please rejoin shortly.");return end
 	local folder=Instance.new("Folder");folder.Name=tostring(player.UserId);folder.Parent=storage
 	local carried,items=L.RestoreItems(profile.CarriedItems)
-	local s={Status="Waiting",Queued=false,Unsecured=carried,BackpackItems=items,WeaponAmmo=profile.WeaponAmmo or table.clone(C.Marketplace.StarterLoaded),Secured=profile.Secured,ScavengerCash=profile.ScavengerCash,OwnedWeapons=profile.OwnedWeapons,SessionOnly=profile.SessionOnly,Loadout=folder,Participated=-1,LeaseToken=profile.LeaseToken}
+	local s={Status="Waiting",Queued=false,Unsecured=carried,BackpackItems=items,WeaponAmmo=profile.WeaponAmmo or table.clone(C.Marketplace.StarterLoaded),Secured=profile.Secured,ScavengerCash=profile.ScavengerCash,OwnedWeapons=profile.OwnedWeapons,WeaponLoadout=W.Loadout(profile.OwnedWeapons,profile.WeaponLoadout),SessionOnly=profile.SessionOnly,Loadout=folder,Participated=-1,LeaseToken=profile.LeaseToken}
 	s.Equipment=profile.Equipment or Equipment.Clean(nil)
 	Tutorial.Init(s,profile.Tutorial);Objectives.Init(s,profile.Objectives)
 	s.LifetimeXP=profile.LifetimeXP or 0
@@ -1091,6 +1136,7 @@ function Service.Init(mode)
 				Service.StartExtract(p,assigned.Zone)
 			end
 			return
+		elseif action=="SelectWeapon" and lobby then ok,message=Service.SelectWeapon(p,id)
 		elseif action=="Sell" then ok,message=Service.Sell(p)
 		elseif action=="Heal" then ok,message=Service.Heal(p,id)
 		elseif action=="Take" then ok,message=Service.TakeItem(p,id,itemId)

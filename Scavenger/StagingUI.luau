@@ -412,11 +412,16 @@ function Staging.start(gui, player, actions)
 			local equipped = player.Character and player.Character:FindFirstChildOfClass("Tool")
 			for _, container in pairs({player.Character, player:FindFirstChildOfClass("Backpack")}) do
 				for _, item in ipairs(container:GetChildren()) do
-					if item:IsA("Tool") then table.insert(names, item.Name) end
+					if item:IsA("Tool") then
+						local v=Config.Weapons.Variants[item:GetAttribute("WeaponId") or item.Name]
+						table.insert(names,v and v.Label or item.Name)
+					end
 				end
 			end
 			table.sort(names)
-			loadout.Text = equipped and ("EQUIPPED / " .. equipped.Name)
+			local v=equipped and Config.Weapons.Variants[equipped:GetAttribute("WeaponId") or equipped.Name]
+			loadout.TextColor3=v and Rarity.WeaponColor(v.Rarity) or color.Muted
+			loadout.Text = equipped and ("EQUIPPED / " .. (v and v.Label or equipped.Name))
 				or #names > 0 and ("LOADOUT / " .. table.concat(names, "  ·  ")) or ""
 		end
 		local mm = data.Matchmaking

@@ -1,5 +1,7 @@
 # SOO supply marketplace
 
+For STASH weapons, open **Gear → Weapon shop**. Purchases select the new variant immediately. Use **Pack → Weapons** in the lobby to switch between owned variants. See [weapon prices, eligibility and persistence](WEAPON_RARITY.md). The supply marketplace rejects weapon IDs for both purchases and sales.
+
 In the lobby, open **Trade** and choose **Browse supplies** or **Sell items**. You can also use **Market [N]**, the touch Market button, or the safe-area trader from the game view. **M** opens the field map and **B** opens the weapon shop. Buy and Sell include category filters, item artwork and descriptions, owned counts, quantity, totals, Cash, free backpack slots and server feedback. In short landscape, select **Search & sort** to open those controls. Every sale and any purchase of 10,000 Cash or more show an item, source, quantity and total for confirmation. Confirm within 12 seconds or review the quote again. See the [central lobby coverage matrix](LOBBY.md) for future player-commerce destinations.
 
 ## Catalog and balance
