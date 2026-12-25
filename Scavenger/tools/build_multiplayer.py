@@ -1,5 +1,6 @@
 """Build a local, unpublished STASH candidate from the pinned Studio download."""
 import argparse
+from collections import Counter
 import json
 import re
 import subprocess
@@ -11,6 +12,8 @@ from sync_place import Place, ROOT, sources
 
 BASE = ROOT / "STASH Production v13.rbxl"
 OUTPUT = ROOT / "STASH RC.rbxl"
+LOBBY = ROOT / "STASH Lobby.rbxl"
+LOCAL_LOBBY = 'local localLobby = game:GetService("RunService"):IsStudio() and game.GameId == 0 and game.PlaceId == 0\n'
 EXPECTED = "05c3c383329546ce8d12bbb3c6bc2015006324c92373eb479787bc69552d123a"
 RC_HASH = "83cd33148200f3fc88d04bab126a38ddeaaee58ac20bde722a56dccabb264b1b"
 PRODUCTION = (10784338001, 95959589801712, 136710165814639)
@@ -100,6 +103,15 @@ def targets(universe, lobby, match):
         raise ValueError("Review bootstrap role boundary")
     for role, place in (("Lobby", lobby), ("Match", match)):
         guard = f'assert(game.GameId == {universe} and game.PlaceId == {place}, "Wrong STASH target")\n'
+        overrides = {}
+        if role == "Lobby":
+            # Local Play has no universe/place identity. Never grant the exception
+            # to Match, published servers or Studio sessions bound to another ID.
+            guard = LOCAL_LOBBY + guard.replace("assert(", "assert(localLobby or ")
+            for path in ROLE_SCRIPTS["Lobby"]:
+                check, body = exports[path].split("\n", 1)
+                condition = check.removeprefix("if ").removesuffix(" then return end")
+                overrides[path] = LOCAL_LOBBY + f"if not localLobby and ({condition}) then return end\n" + body
         entry = common if role == "Lobby" else common + gate + encounters
         ui = exports[client]
         # The shared client ends with the two optional UI initializers.
@@ -107,15 +119,34 @@ def targets(universe, lobby, match):
         lines = [line for line in ui.splitlines(True) if f'WaitForChild("{skip}")' in line]
         if len(lines) != 1 or "task.spawn" not in lines[0]:
             raise ValueError(f"Review {skip} startup")
-        yield role, build({**exports, bootstrap: guard + entry, client: ui.replace(lines[0], "")})
+        scripts = {**exports, **overrides, bootstrap: guard + entry, client: ui.replace(lines[0], "")}
+        if role == "Lobby":
+            # Preserve the Studio-authored waiting area and empty interaction folders.
+            # Source patches never reintroduce Match geometry into the Lobby.
+            template = Place(LOBBY.read_bytes())
+            paths = set(template.paths.values())
+            required = {"Workspace.WaitingPlatform", "Workspace.ScavengerMap.Trader.Trade",
+                        "Workspace.ScavengerMap.Drops", "Workspace.ScavengerMap.Containers",
+                        "Workspace.ScavengerMap.Extractions", "Workspace.ScavengerMap.Spawns"}
+            if not required <= paths or any(p.startswith(("Workspace.School Reconstruction",
+                    "Workspace.AlderbankCampus", "Workspace.Mesh_", "Workspace.Jeep",
+                    "Workspace.ScavengerMap.Containers.", "Workspace.ScavengerMap.Extractions.")) for p in paths):
+                raise ValueError("Review Lobby waiting area and map separation")
+            yield role, template.patch(scripts)
+        else:
+            yield role, build(scripts)
 
 
 def compile_embedded(pair, compiler):
     lobby, match = (Place(pair[role]) for role in ("Lobby", "Match"))
-    differences = {lobby.paths[i] for i, src in lobby.sources.items() if src != match.sources[i]}
-    if lobby.paths != match.paths or differences != {
-        "ServerScriptService.Scavenger.Bootstrap", "StarterPlayer.StarterPlayerScripts.ScavengerClient"
-    }:
+    # Studio assigns different referents to the smaller Lobby. Compare by path
+    # and source, retaining duplicate LocalScript paths in the comparison.
+    specific = {"ServerScriptService.Scavenger.Bootstrap",
+                "StarterPlayer.StarterPlayerScripts.ScavengerClient", *ROLE_SCRIPTS["Lobby"]}
+    def shared(place):
+        return Counter((place.paths[i], src) for i, src in place.sources.items()
+                       if place.paths[i] not in specific and not place.paths[i].startswith("Workspace.Jeep."))
+    if shared(lobby) != shared(match):
         raise ValueError("Unexpected difference between paired builds")
     with tempfile.TemporaryDirectory() as tmp:
         for role, data in pair.items():

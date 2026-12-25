@@ -16,7 +16,7 @@ do
 		local ok, err = coroutine.resume(thread, ...)
 		assert(ok, err)
 	end
-	local function server(place, private)
+	local function server(place, private, studio)
 		local players = {PlayerRemoving=signal()}
 		local ts = {TeleportInitFailed=signal()}
 		function ts:ReserveServerAsync(id)
@@ -35,8 +35,9 @@ do
 			end
 		end
 		local services = {Players=players, TeleportService=ts, MemoryStoreService=store,
-			RunService={IsStudio=function() return false end},
+			RunService={IsStudio=function() return studio==true end},
 			HttpService={GenerateGUID=function() serial+=1 return tostring(serial) end}}
+		if studio then services.MemoryStoreService=nil end
 		local api = {States={}, Send=function() end}
 		function players:GetPlayers()
 			local list={}
@@ -74,6 +75,15 @@ do
 			return p,api.States[p]
 		end
 		return mm,player,function() resume(jobs[1]) end,ts,jobs
+	end
+	do
+		local preview,join,_,_,jobs=server(0,nil,true)
+		local user,state=join(9)
+		check("local Studio Lobby admits player without MemoryStore",preview.Admit(user)
+			and preview.Initial(user).State=="Idle" and #jobs==0)
+		preview.Request(user,true)
+		check("Studio Play explains published matchmaking without reserving a server",
+			state.Matchmaking.State=="Idle" and state.Matchmaking.Message:find("published") and reservations==0)
 	end
 	local a,joinA,pollA,tsA,jobs=server(cfg.Lobby)
 	local b,joinB,pollB,tsB=server(cfg.Lobby)

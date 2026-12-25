@@ -4,7 +4,7 @@ local Http = game:GetService("HttpService")
 local Run = game:GetService("RunService")
 local C = require(script.Parent.MatchConfig)
 local Q = require(script.Parent.MatchQueue)
-local store = game:GetService("MemoryStoreService"):GetHashMap("STASH-"..C.Version)
+local store = not Run:IsStudio() and game:GetService("MemoryStoreService"):GetHashMap("STASH-"..C.Version)
 local key = "solo-"..C.Match
 local M = {IsMatch=game.PlaceId == C.Match and C.Match > 0 and C.Match ~= C.Lobby}
 local tickets, removals, arrivals, returning = {}, {}, {}, {}
@@ -255,7 +255,7 @@ function M.Init(api, releasePlayer)
 			if data and data.MatchId then fail(p, data.MatchId) end
 		end
 	end)
-	if M.IsMatch then return end
+	if M.IsMatch or Run:IsStudio() then return end
 	task.spawn(function()
 		while true do
 			local ok, err = pcall(poll)

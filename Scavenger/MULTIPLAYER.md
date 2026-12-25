@@ -1,5 +1,11 @@
 # STASH paired deployment
 
+## Local Lobby preview
+
+Open the root `STASH Lobby.rbxl` in Studio and press Play. With both IDs zero, only Studio can start the Lobby bootstrap and shop locally. The menu uses session-only profiles. The Play button explains that matchmaking needs published places. Studio skips queue polling and reservations. Published servers still require the correct universe and role IDs. The production Lobby sends players to reserved Match servers in place `136710165814639`.
+
+The builder patches the root Lobby's scripts in place in memory, retaining the waiting platform, trader, rails and empty interaction folders. Keep this file as the Lobby geometry source. The full map and Jeep belong to Match. The two files have independent instance IDs, so the build compares shared scripts by path and source. Use the private pair to verify real teleports before release.
+
 ## Release status on 2026-12-23 UTC
 
 STASH universe `10784338001` has exactly two places. Open Cloud confirmed the root and Studio confirmed both IDs. The table lists local Studio downloads in `.scratch/cloud-20261223/`. Keep these backups outside the deployment directory and copy them to durable storage before cleanup.
