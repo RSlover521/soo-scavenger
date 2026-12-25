@@ -1,6 +1,6 @@
 # STASH weapon variants
 
-Both places read `Config.Weapons`. The registry generates 26 weapon entries in `Config.Items`. Each entry has a stable ID, family, display name, full label, rarity, order, image and gameplay attributes. `RarityPresentation.WeaponColor` reuses the eight rank accents. Existing salvage and supplies keep their own styling.
+Both places read `Config.Weapons`. The registry generates 26 weapon entries in `Config.Items`. Each entry has a stable ID, family, display name, full label, rarity, order, image and gameplay attributes. `RarityPresentation.WeaponColor` uses light blue for Divine weapons and the rank accents for other tiers. Existing salvage and supplies keep their own styling.
 
 | Order | Tier | Condition | Accent |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ Both places read `Config.Weapons`. The registry generates 26 weapon entries in `
 | 4 | Epic | Intact | #A66AF1 |
 | 5 | Legendary | Improved | #F770B8 |
 | 6 | Mythic | Polished | #F75257 |
-| 7 | Divine | Refined | #F39B3F |
+| 7 | Divine | Refined | #03E8FC |
 | 8 | Eternal | Special | #F3D26C |
 
 | Family | Supported | Lobby sales | Cash per variant |

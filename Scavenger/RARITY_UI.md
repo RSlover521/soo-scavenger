@@ -3,7 +3,7 @@
 Presentation-only styling is shared by `RarityPresentation.luau`, installed at
 `ReplicatedStorage.Scavenger.RarityPresentation`. `Config.Items[id].Rarity`
 remains the source of item rarity. [Weapon variants](WEAPON_RARITY.md)
-use `WeaponColor` and the eight rank accents, including red Mythic. The following
+use `WeaponColor` with light blue Divine (#03E8FC) and the other seven rank accents. The following
 six-color palette applies to non-weapons. The original 13 definitions have **no rarity metadata**;
 they therefore display the safe neutral gray fallback. Do not infer rarity
 from item value, loot-table weight or artwork.

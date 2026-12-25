@@ -6,6 +6,8 @@ do
 	object('ModuleScript','RarityPresentation',net)
 	local rarity=loadSource('RarityPresentation.luau',{Color3={fromRGB=function(r,g,b)return color(r/255,g/255,b/255)end}})
 	moduleValues.RarityPresentation=rarity
+	local divine=rarity.WeaponColor("Divine")
+	check("Divine weapons use #03E8FC",divine.R==3/255 and divine.G==232/255 and divine.B==252/255)
 	local expected={Common={116,123,133},Uncommon={67,182,107},Rare={68,142,240},Epic={166,106,241},Mythic={243,155,63},Fabled={243,210,108}}
 	local _,_,pink=rarity.Rank(moduleValues.Progression.Resolve(68000))
 	local _,_,red=rarity.Rank(moduleValues.Progression.Resolve(168000))
