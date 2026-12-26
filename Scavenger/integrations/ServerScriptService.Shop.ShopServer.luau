@@ -74,7 +74,8 @@ local function purchasesFor(player)
 end
 local function statsFor(weapon,variant)
 	if not SCAVENGER then return weapon.statsText end
-	local template=weaponTemplates:FindFirstChild(weapon.name)
+	local source=if weapon.name=="Deagle" then game:GetService("StarterPack") else weaponTemplates
+	local template=source:FindFirstChild(weapon.name)
 	if not template then return weapon.statsText end
 	local overrides=variant.Attributes
 	local damage=overrides.damage or template:GetAttribute("damage")
@@ -111,7 +112,13 @@ local function sendCatalog(player)
 		local W=scavengerConfig.Weapons
 		for id,v in pairs(W.Variants) do
 			local price=W.Price(id)
-			if price then add(assert(getWeaponDef(v.Base)),v,price) end
+			if price then
+				-- StarterPack weapons have no Classic shop entry.
+				local weapon=getWeaponDef(v.Base) or {
+					name=v.Base, icon=v.Image, description=v.Description, statsText="", mirrorImage=false,
+				}
+				add(weapon,v,price)
+			end
 		end
 		table.sort(catalog,function(a,b)
 			local x,y=W.Variants[a.name],W.Variants[b.name]

@@ -160,7 +160,7 @@ python Scavenger/tools/sync_place.py
 Fresh validation checklist (supersedes old Coins/sale instructions below):
 
 1. Reopen root RBXL. A new Studio session starts with 0 Scavenger Cash and free
-   Deagle. The shop shows AK-47 50,000, MP5 65,000 and Sniper 150,000. Check both
+   Deagle. The Rare offers show AK-47 50,000, MP5 65,000 and Sniper 150,000. Check both
    balance counters, chest/backpack values, compact phone layout and trader sign.
 2. Take Copper Wire (900), another valuable and medicine. Drop the valuable and
    consume the medicine after damage. Extraction should immediately pay 900 once;

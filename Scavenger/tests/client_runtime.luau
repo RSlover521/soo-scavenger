@@ -463,8 +463,8 @@ do
 		loadSource('integrations/StarterPlayer.StarterPlayerScripts.ShopClient.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
 		local screen=uiPlayer.PlayerGui.WeaponShop
 		local title=screen.ShopFrame.TitleBar
-		shop.SendCatalog.OnClientEvent:Fire({{name='AK-47',price=mode=='Scavenger' and 50000 or 75,statsText='Test weapon'}})
-		shop.UpdateShop.OnClientEvent:Fire(50000,{})
+		shop.SendCatalog.OnClientEvent:Fire({{name='AK-47',price=mode=='Scavenger' and C.Weapons.Price('AK-47') or 75,statsText='Test weapon'}})
+		shop.UpdateShop.OnClientEvent:Fire(mode=='Scavenger' and 166667 or 50000,{})
 		local priceText
 		for _,child in ipairs(screen.ShopFrame.WeaponList['AK-47']:GetChildren()) do
 			if child.Text and string.find(child.Text,'Price:',1,true) then priceText=child.Text end
@@ -472,7 +472,7 @@ do
 		return screen,title,priceText
 	end
 	local cashUI,cashTitle,cashPrice=shopUI('Scavenger')
-	check('Scavenger shop and persistent counter label correct currency',cashPrice=='Price: 50000 STASH Cash' and cashTitle.CoinsFrame.CoinsLabel.Text=='50000 STASH Cash' and cashUI.CoinsCounter.CoinsLabel.Text=='50000 STASH Cash')
+	check('Scavenger shop and persistent counter label correct currency',cashPrice=='Price: 166667 STASH Cash' and cashTitle.CoinsFrame.CoinsLabel.Text=='166667 STASH Cash' and cashUI.CoinsCounter.CoinsLabel.Text=='166667 STASH Cash')
 	do
 		local weaponTitle=cashUI.ShopFrame.WeaponList["AK-47"].WeaponTitle
 		check("weapon shop displays condition and Epic color",weaponTitle.Text=="Intact AK-47 · Epic"
@@ -495,18 +495,18 @@ do
 	check('Scavenger affordable weapon has a full-size enabled Buy button',buy.Text=='Buy' and buy.Active and buy.Size.Y.Offset==44)
 	buy.Activated:Fire();buy.Activated:Fire();local purchase=shop.BuyWeapon.Requests[1]
 	check('shop pending purchase blocks repeated clicks',#shop.BuyWeapon.Requests==1 and buy.Text=='Buying…' and not buy.Active)
-	shop.UpdateShop.OnClientEvent:Fire(50000,{})
+	shop.UpdateShop.OnClientEvent:Fire(166667,{})
 	check('unrelated cash updates do not release pending purchase',not buy.Active)
-	shop.UpdateShop.OnClientEvent:Fire(50000,{}, {Id=purchase[2],Ok=false,Message='Insufficient STASH Cash.'})
+	shop.UpdateShop.OnClientEvent:Fire(166667,{}, {Id=purchase[2],Ok=false,Message='Insufficient STASH Cash.'})
 	check('shop failure restores controls and reports server reason',buy.Active and cashUI.ShopFrame.Feedback.Text=='Insufficient STASH Cash.')
-	shop.UpdateShop.OnClientEvent:Fire(49999,{})
+	shop.UpdateShop.OnClientEvent:Fire(166666,{})
 	buy.Activated:Fire()
 	check('unaffordable weapon says Need Cash and cannot request purchase',buy.Text=='Need Cash' and not buy.Active and #shop.BuyWeapon.Requests==1)
-	shop.UpdateShop.OnClientEvent:Fire(50000,{});buy.Activated:Fire();purchase=shop.BuyWeapon.Requests[2]
+	shop.UpdateShop.OnClientEvent:Fire(166667,{});buy.Activated:Fire();purchase=shop.BuyWeapon.Requests[2]
 	shop.UpdateShop.OnClientEvent:Fire(0,{'AK-47'},{Id=purchase[2],Ok=true,Message='Purchased AK-47.'})
 	check('shop matching success displays permanent ownership and result',buy.Text=='Owned' and not buy.Active and cashUI.ShopFrame.Feedback.Text=='Purchased AK-47.')
 	buy.Activated:Fire();check('already-owned weapon sends no duplicate purchase',#shop.BuyWeapon.Requests==2)
-	shop.UpdateShop.OnClientEvent:Fire(50000,{});buy.Activated:Fire();now+=5.1;Run.RenderStepped:Fire()
+	shop.UpdateShop.OnClientEvent:Fire(166667,{});buy.Activated:Fire();now+=5.1;Run.RenderStepped:Fire()
 	check('shop timeout releases controls and requests cash ownership refresh',buy.Active and string.find(cashUI.ShopFrame.Feedback.Text,'response delayed',1,true))
 	uiPlayer:SetAttribute('ScavengerDataReady',false);buy.Activated:Fire()
 	check('shop waits for authoritative profile readiness',buy.Text=='Loading…' and not buy.Active and #shop.BuyWeapon.Requests==3)

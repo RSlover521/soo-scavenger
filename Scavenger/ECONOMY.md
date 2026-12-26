@@ -32,7 +32,9 @@ of 10. It now sells for exactly **900 Scavenger Cash**.
 | Research Award (`trophy`) | 120 | 12,000 | Upstairs-only valuable, 30% of high-value rolls |
 | Cut Sapphire (`gem`) | 180 | 24,000 | Upstairs-only rare prize, 10% of high-value rolls |
 
-| Weapon | Classic price, unchanged | Scavenger Cash | Role |
+See [weapon rarity pricing](WEAPON_RARITY.md) for all tiers.
+
+| Weapon | Classic price, unchanged | Rare reference in STASH Cash | Role |
 | --- | ---: | ---: | --- |
 | Starting Deagle | Free starting tool | Free starting tool | Entry weapon; no duplicate purchase option |
 | AK-47 | 75 | 50,000 | Mid-tier automatic rifle, 10 damage, 600 RPM, 30-round magazine |

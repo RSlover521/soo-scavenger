@@ -362,13 +362,13 @@ local shop=object('Folder','Shop',RS);local weapons=object('Folder','Weapons',sh
 for _,name in ipairs({'BuyWeapon','UpdateShop','SendCatalog'}) do object('RemoteEvent',name,shop) end
 local template=object('Tool','AK-47',weapons);template:SetAttribute('magazineSize',30)
 loadSource('integrations/ServerScriptService.Shop.ShopServer.luau')
-p:SetAttribute('Coins',385);state.ScavengerCash=80000;p:SetAttribute('ScavengerCash',80000);p.Character.Humanoid.Health=100
+p:SetAttribute('Coins',385);state.ScavengerCash=196667;p:SetAttribute('ScavengerCash',196667);p.Character.Humanoid.Health=100
 shop.BuyWeapon.OnServerEvent:Fire(p,'AK-47')
 check('Scavenger Cash buys AK-47 without touching Classic Coins',state.ScavengerCash==30000 and p:GetAttribute('Coins')==385 and p.Backpack:FindFirstChild('AK-47')~=nil and state.OwnedWeapons['AK-47'])
 shop.BuyWeapon.OnServerEvent:Fire(p,'AK-47')
 check('purchase replay cannot debit twice',state.ScavengerCash==30000)
 state.ScavengerCash=90000
-shop.BuyWeapon.OnServerEvent:Fire(p,'MP5')
+shop.BuyWeapon.OnServerEvent:Fire(p,'MP5:Rare')
 check('missing weapon template cannot debit cash',state.ScavengerCash==90000 and not state.OwnedWeapons.MP5)
 check('missing weapon template reports delivery failure without charging',not shop.UpdateShop.Last[4].Ok and string.find(shop.UpdateShop.Last[4].Message,'delivery failed',1,true))
 SSS.Shop.RoundPhase:Fire('end');task.delay(0.1,function()SSS.Shop.RoundPhase:Fire('start')end);advance(0.6)

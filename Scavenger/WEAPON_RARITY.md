@@ -13,12 +13,16 @@ Both places read `Config.Weapons`. The registry generates 26 weapon entries in `
 | 7 | Divine | Refined | #03E8FC |
 | 8 | Eternal | Special | #F3D26C |
 
-| Family | Supported | Lobby sales | Cash per variant |
-| --- | --- | --- | ---: |
-| Deagle | Common–Epic | None. Intact remains free. | — |
-| AK-47 | Common–Eternal | Common–Legendary | 50,000 |
-| MP5 | Common–Eternal | Common–Legendary | 65,000 |
-| Sniper | Rare–Eternal | Rare–Legendary | 150,000 |
+The server rounds once after multiplying the Rare reference by the tier multiplier. Unsupported variants and tiers without a multiplier have no offer. Mythic, Divine and Eternal are unavailable for cash. All weapon resale values remain zero.
+
+| Family | Supported | Common ×0.10 | Uncommon ×0.32 | Rare ×1 | Epic ×10/3 | Legendary ×25/3 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Deagle | Common–Epic | — | — | — | — | — |
+| AK-47 | Common–Eternal | 5,000 | 16,000 | 50,000 | 166,667 | 416,667 |
+| MP5 | Common–Eternal | 6,500 | 20,800 | 65,000 | 216,667 | 541,667 |
+| Sniper | Rare–Eternal | — | — | 150,000 | 500,000 | 1,250,000 |
+
+The Intact Deagle remains complimentary. There is no prior Deagle sale price in either place. Its listings stay disabled until a Rare reference is supplied in `Config.Economy.RareWeaponPrices`. The starter allocation grants access independently of purchased ownership.
 
 The lobby sends 13 offers. ShopServer and Service independently check the same server-side price lookup before delivery. The client sends a single registered ID and request token. A purchase equips the new variant in the family's slot. **Pack → Weapons** switches the selection in the lobby. The Match restores that selection and refuses purchases and loadout changes. Classic uses its original shop.
 

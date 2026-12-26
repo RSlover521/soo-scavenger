@@ -28,7 +28,9 @@ local C = {
 	Economy = {
 		CurrencyName = "STASH Cash", StartingCash = 0,
 		MaxCash = 9007199254740991, -- largest exact integer; reject overflow, never truncate a payout.
-		WeaponPrices = {["AK-47"]=50000, MP5=65000, Sniper=150000},
+		-- A missing Rare reference excludes the family from cash sales.
+		WeaponMultipliers = {Common=0.10, Uncommon=0.32, Rare=1, Epic=10/3, Legendary=25/3},
+		RareWeaponPrices = {["AK-47"]=50000, MP5=65000, Sniper=150000},
 	},
 	WaitingPosition = Vector3.new(-0.842, 124, 84.499),
 	-- Presentation only. This built-in placeholder is already used by the Blaster UI.
@@ -165,7 +167,10 @@ end
 
 function W.Price(id)
 	local v=W.Variants[id]
-	if v and v.Order<=5 then return C.Economy.WeaponPrices[v.Base] end
+	if not v then return nil end
+	local reference=C.Economy.RareWeaponPrices[v.Base]
+	local multiplier=C.Economy.WeaponMultipliers[v.Rarity]
+	if reference and multiplier then return math.round(reference*multiplier) end
 	return nil
 end
 

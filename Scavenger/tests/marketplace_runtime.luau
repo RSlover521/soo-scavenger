@@ -17,6 +17,10 @@ do
 	for _,id in ipairs({"MP5:Mythic","Sniper:Divine","AK-47:Eternal","Deagle:Legendary","Sniper:Common","MP5"}) do
 		check("supply transaction cannot bypass weapon sales "..id,not trade("Buy",id,1).Ok and st.ScavengerCash==100000)
 	end
+	check("starter is available without a purchase and cannot be cashed out",
+		C.Weapons.Loadout({}).Deagle=="Deagle" and C.Items.Deagle.Value==0
+		and not trade("Sell","Deagle",1,"Backpack").Ok and not trade("Sell","Deagle",1,"Stash").Ok
+		and st.ScavengerCash==100000)
 	local r,req=trade('Buy','bandage',1)
 	check('one medical purchase debits real Cash and occupies one existing backpack slot',r.Ok and st.ScavengerCash==99250 and st.Unsecured.bandage==1 and L.InstanceCount(st.BackpackItems)==1)
 	local replay=S.MarketTransaction(buyer,req)
