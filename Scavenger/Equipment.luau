@@ -7,19 +7,20 @@ local function integer(value, minimum, maximum)
 end
 
 for _,slot in ipairs(Config.Slots) do
+	if not Config.Default[slot] then continue end
 	local def=assert(Config.Items[Config.Default[slot]],"Missing default equipment")
 	assert(def.Slot==slot and def.Available and def.BuyPrice==0 and def.SellValue==0,"Invalid default equipment")
 end
 for id,def in pairs(Config.Items) do
 	assert(#id<=64 and id:match("^[a-z][a-z0-9_]*$") and not C.Items[id],"Invalid or conflicting equipment ID")
-	assert(Config.Default[def.Slot] and integer(def.Tier,1,C.Economy.MaxCash),"Invalid equipment slot or tier")
+	assert(Config.Default[def.Slot]~=nil and integer(def.Tier,1,C.Economy.MaxCash),"Invalid equipment slot or tier")
 	assert(type(def.Available)=="boolean","Invalid equipment availability")
 	for _,field in ipairs({"Name","Category","Description","Rarity","Icon","Model"}) do
 		assert(type(def[field])=="string" and def[field]~="","Missing equipment "..field.." for "..id)
 	end
-	assert(integer(def.BuyPrice,0,C.Economy.MaxCash) and integer(def.SellValue,0,def.BuyPrice)
+	assert((def.Slot=="Backpack" and def.BuyPrice==nil and def.SellValue==0) or integer(def.BuyPrice,0,C.Economy.MaxCash) and integer(def.SellValue,0,def.BuyPrice)
 		and (def.SellValue==0 or def.SellValue<def.BuyPrice),"Invalid equipment prices")
-	assert(def.Slot~="Backpack" or integer(def.Capacity,1,C.Economy.MaxCash),"Invalid backpack capacity")
+	assert(def.Slot~="Backpack" or (integer(def.AdditionalCapacity,1,C.Economy.MaxCash) and def.Capacity==C.CarryLimit+def.AdditionalCapacity),"Invalid backpack capacity")
 	assert(type(def.Stats)=="table" and integer(def.Stats.BonusHealth or 0,0,C.Economy.MaxCash),"Invalid equipment health bonus")
 end
 
@@ -33,10 +34,10 @@ function E.Clean(raw)
 	local saved=type(raw.Equipped)=="table" and raw.Equipped or {}
 	for _,slot in ipairs(Config.Slots) do
 		local default=Config.Default[slot]
-		owned[default]=true
+		if default then owned[default]=true end
 		local id=saved[slot]
 		local def=type(id)=="string" and Config.Items[id]
-		if slot=="Gear" and id==false then
+		if id==false then
 			equipped[slot]=false
 		else
 			equipped[slot]=(def and def.Available and def.Slot==slot and owned[id]) and id or default
@@ -55,10 +56,14 @@ function E.Snapshot(equipment, canManage)
 	for id in pairs(equipment.Owned) do
 		if Config.Items[id] and Config.Items[id].Available then owned[id]=true end
 	end
+	local pack=Config.Items[equipment.Equipped.Backpack]
 	local gear=equipment.Equipped.Gear
 	return {
 		Owned=owned,Equipped=table.clone(equipment.Equipped),CanManage=canManage,
-		BackpackName=Config.Items[equipment.Equipped.Backpack].Name,
+		BackpackName=pack and pack.Name or "No backpack",
+		BackpackRarity=pack and pack.Rarity,
+		BackpackSummary=pack and string.format("%s +%d · %d total",pack.Rarity,pack.AdditionalCapacity,pack.Capacity)
+			or string.format("No backpack · %d base slots",C.CarryLimit),
 		GearName=gear and Config.Items[gear].Name or false,
 	}
 end
@@ -69,6 +74,7 @@ function E.Change(state, def, id, mode, count)
 	if mode=="Buy" then
 		if owned[id] then return false,"You already own "..def.Name.."." end
 		local price=def.BuyPrice
+		if not price then return false,"This backpack is unavailable for direct purchase." end
 		if state.ScavengerCash<price then
 			return false,"Insufficient Cash. You need "..(price-state.ScavengerCash).." more."
 		end
@@ -86,14 +92,16 @@ function E.Change(state, def, id, mode, count)
 	elseif mode=="Equip" then
 		if not owned[id] then return false,"You do not own "..def.Name.."." end
 		if equipped[def.Slot]==id then return false,def.Name.." is already equipped." end
-		if def.Capacity and def.Capacity<E.Capacity(equipment) and count>def.Capacity then
+		if def.Capacity and count>def.Capacity then
 			return false,string.format("%s holds %d slots. Free %d slots before switching.",def.Name,def.Capacity,count-def.Capacity)
 		end
 		equipped[def.Slot]=id
 		return true,"Equipped "..def.Name.."."
 	elseif mode=="Unequip" then
-		if def.Slot=="Backpack" then return false,"Equip another backpack to switch." end
 		if equipped[def.Slot]~=id then return false,def.Name.." is not equipped." end
+		if def.Slot=="Backpack" and count>C.CarryLimit then
+			return false,string.format("Without a backpack you have %d slots. Free %d before unequipping.",C.CarryLimit,count-C.CarryLimit)
+		end
 		equipped[def.Slot]=false
 		return true,"Unequipped "..def.Name.."."
 	end

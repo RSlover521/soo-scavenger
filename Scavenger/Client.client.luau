@@ -171,13 +171,18 @@ UI.make("UIListLayout",inspectionScroll,"List",{Padding=UDim.new(0,8),SortOrder=
 local function inspect(def,name,description,value)
 	for _,child in ipairs(inspectionScroll:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
 	inspectedName.Text=name
-	inspectedName.TextColor3=def.Kind=="Weapon" and rarityPresentation.WeaponColor(def.Rarity)
+	inspectedName.TextColor3=(def.Kind=="Weapon" or def.Slot=="Backpack") and rarityPresentation.WeaponColor(def.Rarity)
 		or def.Kind=="Ammo" and rarityPresentation.GetColor(def.Rarity) or green
-	local image, artwork=UI.artwork(inspectionScroll,"Preview",UDim2.new(),UDim2.fromOffset(96,86),def,C.ItemPresentation.PlaceholderImage)
-	if artwork then artwork:GetPropertyChangedSignal("IsLoaded"):Connect(function() image.ImageTransparency=artwork.IsLoaded and 1 or 0 end) end
+	if def.Slot=="Backpack" then
+		require(net:WaitForChild("EquipmentAssets")).Icon(def.Icon,inspectionScroll,UDim2.new(),UDim2.fromOffset(96,86))
+	else
+		local image, artwork=UI.artwork(inspectionScroll,"Preview",UDim2.new(),UDim2.fromOffset(96,86),def,C.ItemPresentation.PlaceholderImage)
+		if artwork then artwork:GetPropertyChangedSignal("IsLoaded"):Connect(function() image.ImageTransparency=artwork.IsLoaded and 1 or 0 end) end
+	end
 	local fullName=label(inspectionScroll,"FullName",UDim2.new(),UDim2.new(1,-8,0,24),name,text,"heading")
 	fullName.LayoutOrder=1;fullName.AutomaticSize=Enum.AutomaticSize.Y
 	local facts={(def.Kind=="Weapon" or def.Market==false) and "Not for resale" or value and (value.." Cash sell value") or "Sell value unavailable"}
+	if def.Slot=="Backpack" then facts={def.BuyPrice and def.BuyPrice.." Cash purchase price" or "Unavailable for purchase"} end
 	if type(def.Kind)=="string" and def.Kind:match("%S") then table.insert(facts,def.Kind) end
 	if type(def.Rarity)=="string" and def.Rarity:match("%S") then table.insert(facts,def.Rarity) end
 	local meta=label(inspectionScroll,"Stats",UDim2.new(),UDim2.new(1,-8,0,25),table.concat(facts,"  /  "),amber,"mono",12)
@@ -246,8 +251,8 @@ local missions=require(net:WaitForChild("MissionUI")).Start({Gui=gui,
 })
 local itemIcons={}
 local iconPollAt=0
-local function section(value)
-	local t=label(scroll,"Section",UDim2.new(),UDim2.new(),value,green,"mono",12)
+local function section(value,accent)
+	local t=label(scroll,"Section",UDim2.new(),UDim2.new(),value,accent or green,"mono",12)
 	table.insert(records,{Node=t,Section=true,Height=#value>44 and 40 or 28})
 end
 local function nonempty(value)
@@ -296,7 +301,7 @@ render=function(d,openLoot)
 	local maximum=d.Capacity or C.CarryLimit;local full=d.Count>=maximum
 	local lootValue=d.CarriedLootValue or d.UnsecuredValue
 	carriedValue.Text=tostring(lootValue)
-	capacity.Text=string.format("%d / %d slots%s",d.Count,maximum,full and " · FULL" or "")
+	capacity.Text=string.format("%d / %d slots%s",d.Count,maximum,d.Count>maximum and " · OVER CAPACITY" or full and " · FULL" or "")
 	total.Text="Loot value "..lootValue.."  ·  "..currency.." "..d.ScavengerCash
 	if not total.Visible then capacity.Text=capacity.Text.." · Loot value "..lootValue.."\n"..currency.." "..d.ScavengerCash end
 	if not bag.Visible then return end
@@ -318,11 +323,24 @@ render=function(d,openLoot)
 		end
 	else
 		if d.Equipment then
-			section(d.Equipment.BackpackName.."  ·  "..(d.Equipment.GearName or "No protective gear"))
-			local gear=button(scroll,"ManageEquipment",UDim2.new(),UDim2.new(),"View equipment",function()
-				setVisible(false);signalPage("ScavengerEquipmentRequested")
-			end)
-			table.insert(records,{Node=gear,Section=true,Height=44})
+			section((d.Equipment.BackpackSummary or d.Equipment.BackpackName).."  ·  "..(d.Equipment.GearName or "No protective gear"),
+				rarityPresentation.WeaponColor(d.Equipment.BackpackRarity))
+			if d.Count>maximum then section("Items retained. Free slots or equip a larger pack to add items.",amber) end
+			local id=d.Equipment.Equipped.Backpack
+			if id then
+				local pack=require(net.EquipmentConfig).Items[id]
+				local details=button(scroll,"InspectBackpack",UDim2.new(),UDim2.new(),"Inspect "..pack.Name,function()
+					previousSlot=GS.SelectedObject
+					inspect(pack,pack.Name,pack.Description)
+				end)
+				table.insert(records,{Node=details,Section=true,Height=44})
+			end
+			if d.Marketplace then
+				local gear=button(scroll,"ManageEquipment",UDim2.new(),UDim2.new(),"View equipment",function()
+					setVisible(false);signalPage("ScavengerEquipmentRequested")
+				end)
+				table.insert(records,{Node=gear,Section=true,Height=44})
+			end
 		end
 		section("CARRIED / unsecured")
 		if #d.Backpack==0 then section("Empty backpack — inspect a loot container.") end

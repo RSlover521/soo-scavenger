@@ -29,6 +29,8 @@ do
 		local admitted=player();Players.PlayerAdded:Fire(admitted)
 		assert(loads==1 and api.States[admitted])
 		local stacks=api.States[admitted].Unsecured
+		check("no automatic backpack on join, Match="..tostring(isMatch),
+			api.States[admitted].Equipment.Equipped.Backpack==false and moduleValues.Equipment.Capacity(api.States[admitted].Equipment)==12)
 		check("independent ammo stacks restored, Match="..tostring(isMatch),
 			stacks.ammo_ak==1 and stacks["ammo_ak:Epic"]==1 and api.ReserveAmmo(admitted,"AK-47")==10)
 		local restored=admitted.Backpack:FindFirstChild("AK-47")

@@ -218,6 +218,19 @@ do
 	end
 	-- Presentation metadata must cover the existing catalog without changing remotes.
 	openPack()
+	object('ModuleScript','EquipmentAssets',net);moduleValues.EquipmentAssets={Icon=function()end}
+	do
+		local items={}
+		for i=1,96 do items[i]={Id="copper",InstanceId="slot"..i,Name="Copper Wire",Value=900} end
+		local equipment=moduleValues.Equipment.Clean({Owned={pack_eternal=true},Equipped={Backpack="pack_eternal"}})
+		show(uiData({Count=96,Capacity=96,Backpack=items,Equipment=moduleValues.Equipment.Snapshot(equipment,false)}))
+		check("96 carried rows fit the scroll canvas",#actions()==96 and scroll.CanvasSize.Y.Offset>=48*86 and bag.Capacity.Text:find("96 / 96"))
+		scroll.InspectBackpack.Activated:Fire()
+		check("equipped backpack inspection reports rarity, eligibility and storage",
+			bag.Inspection.Details.Stats.Text:find("Eternal") and bag.Inspection.Details.Stats.Text:find("Unavailable")
+			and bag.Inspection.Details.Description.Text:find("84 slots") and bag.Inspection.Details.Description.Text:find("96 items"))
+		bag.Inspection.Back.Activated:Fire()
+	end
 	local catalog={};local stash={}
 	for id,def in pairs(C.Items) do
 		if def.Kind=='Weapon' then continue end
@@ -356,7 +369,6 @@ do
 	-- Execute the shared shop LocalScript in both modes, checking currency labels.
 	-- Exercise the actual marketplace module, including request identity and totals.
 	enums.KeyCode.N='N'
-	object('ModuleScript','EquipmentAssets',net);moduleValues.EquipmentAssets={Icon=function()end}
 	local marketModule=loadSource('MarketplaceUI.luau',{Instance={new=clientObject},UDim2=udim2,UDim={new=function(s,o)return {Scale=s,Offset=o}end},Vector2={new=function(x,y)return {X=x,Y=y}end}})
 	marketModule.Start()
 	local marketGui=uiPlayer.PlayerGui.ScavengerMarketplace;local marketWindow=marketGui.Market
@@ -445,8 +457,12 @@ do
 	marketWindow.EquipmentTab.Activated:Fire()
 	local starter=marketRows.Equipment_pack_starter
 	check('equipment tab displays names, tier, ownership, price and comparison',starter.Name=='Equipment_pack_starter'
-		and starter.State.Text:find('Tier 1') and starter.State.Text:find('Owned') and starter.State.Text:find('0 Cash')
-		and starter.Stats.Text=='24 slots (-16)' and marketRows.Equipment_pack_advanced.State.Text:find('Equipped'))
+		and starter.State.Text:find('Tier 1') and starter.State.Text:find('Owned') and starter.State.Text:find('5400 Cash')
+		and starter.Stats.Text=='+12 slots · 24 total (-16)' and marketRows.Equipment_pack_advanced.State.Text:find('Equipped'))
+	check('pack controls allow removal and restrict direct sales to Common through Mythic',
+		marketRows.Equipment_pack_advanced.Unequip and marketRows.Equipment_pack_mythic.Buy
+		and not marketRows.Equipment_pack_divine.Buy and not marketRows.Equipment_pack_eternal.Buy
+		and marketRows.Equipment_pack_eternal.State.Text:find('Unavailable'))
 	starter.Equip.Activated:Fire();local swap=net.Action.Requests[#net.Action.Requests][2]
 	check('touch-sized equipment action sends only server-resolved identity and operation',
 		starter.Equip.Size.Y.Offset==44 and swap.Id=='pack_starter' and swap.Mode=='Equip' and swap.Quantity==1 and swap.Capacity==nil)

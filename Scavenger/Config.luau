@@ -10,7 +10,7 @@ local C = {
 		-- Privacy invariants: these may not be disabled in Scavenger.
 		HideSpawnMarkers = true, PersonalExtractionMarkers = true,
 	},
-	CarryLimit = 24, -- Backpack slots; every scavenged item occupies one slot.
+	CarryLimit = 12, -- Base slots without equipment; every scavenged item occupies one slot.
 	Marketplace = {
 		MaxQuantity=24, RequestInterval=0.3, ConfirmCost=10000,
 		-- One pack occupies one existing backpack slot, even when partially used.

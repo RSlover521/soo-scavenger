@@ -34,13 +34,13 @@ end
 
 local function gear(data)
 	if not data or not data.OwnedWeapons then return "Equipment is loading." end
-	if #data.OwnedWeapons == 0 then return "No equipment on record." end
 	local labels={}
+	if data.Equipment then table.insert(labels,data.Equipment.BackpackSummary or data.Equipment.BackpackName) end
 	for _,id in ipairs(data.OwnedWeapons) do
 		local v=Weapons.Variants[id]
 		if v and (not data.WeaponLoadout or data.WeaponLoadout[v.Base]==id) then table.insert(labels,v.Label) end
 	end
-	return table.concat(labels, ", ")
+	return #labels>0 and table.concat(labels, ", ") or "No equipment on record."
 end
 
 local function tutorialStatus(data)
@@ -161,7 +161,7 @@ function renderers.Inventory(ctx)
 	open(ctx, equipped, "Weapons", "Open weapon shop")
 	if not data then return end
 	local capacity = string.format("%d / %d slots", data.Count, data.Capacity)
-	panel(ctx, "Capacity", "Backpack capacity", capacity .. (data.Count >= data.Capacity and " · Full" or ""))
+	panel(ctx, "Capacity", "Backpack capacity", capacity .. (data.Count > data.Capacity and " · Items retained. Free space or equip a larger pack." or data.Count == data.Capacity and " · Full" or ""))
 	inventoryCard(ctx, "Backpack", "Carried inventory", data.Backpack, "Your backpack is empty.")
 	local stash = inventoryCard(ctx, "Stash", "Secured stash", data.Secured, "Your stash is empty. Eligible loot usually converts to Cash at extraction.")
 	if data.SecuredValue > 0 then

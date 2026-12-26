@@ -404,7 +404,8 @@ function Staging.start(gui, player, actions)
 
 		if data.Equipment then
 			if lastData~=data then
-				loadout.Text=data.Equipment.BackpackName.."  ·  "..(data.Equipment.GearName or "No protective gear")
+				loadout.TextColor3=Rarity.WeaponColor(data.Equipment.BackpackRarity) or color.Muted
+				loadout.Text=(data.Equipment.BackpackSummary or data.Equipment.BackpackName).."  ·  "..(data.Equipment.GearName or "No protective gear")
 			end
 		elseif loadout.Visible and os.clock() >= lastLoadoutCheck then
 			lastLoadoutCheck = os.clock() + .5

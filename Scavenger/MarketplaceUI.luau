@@ -129,7 +129,7 @@ function M.Start()
 			local delta=value-base
 			table.insert(parts,name..value..unit..(delta==0 and "" or string.format(" (%+d)",delta)))
 		end
-		if def.Capacity then compare(def.Capacity,current and current.Capacity or 0," slots","") end
+		if def.Capacity then compare(def.Capacity,current and current.Capacity or C.CarryLimit," total","+"..def.AdditionalCapacity.." slots · ") end
 		for _,stat in ipairs(equipmentConfig.Stats) do
 			local value=def.Stats[stat.Id]
 			if value then compare(value,current and current.Stats[stat.Id] or 0,stat.Unit,stat.Label.." +") end
@@ -144,11 +144,11 @@ function M.Start()
 			local current=equipmentConfig.Items[loadout.Equipped[def.Slot]]
 			local card=UI.panel(list,"Equipment_"..id,UDim2.new(),UDim2.new(1,-8,0,157),false)
 			card.LayoutOrder=order
-			rarityPresentation.Apply(card,def.Rarity,{Selected=equipped})
+			rarityPresentation.Apply(card,def.Rarity,{Selected=equipped,Accent=rarityPresentation.WeaponColor(def.Rarity)})
 			equipmentAssets.Icon(def.Icon,card,UDim2.fromOffset(3,4),UDim2.fromOffset(65,65))
 			label(card,"Name",UDim2.fromOffset(68,4),UDim2.new(1,-76,0,34),def.Name,white,"heading",15)
 			label(card,"State",UDim2.fromOffset(68,38),UDim2.new(1,-76,0,31),
-				string.format("Tier %d · %s · %s\n%d Cash",def.Tier,def.Rarity,equipped and "Equipped" or owned and "Owned" or "Unowned",def.BuyPrice),amber,"mono",11)
+				string.format("Tier %d · %s · %s\n%s",def.Tier,def.Rarity,equipped and "Equipped" or owned and "Owned" or "Unowned",def.BuyPrice and def.BuyPrice.." Cash" or "Unavailable for purchase"),amber,"mono",11)
 			label(card,"Description",UDim2.fromOffset(9,70),UDim2.new(1,-18,0,29),def.Description,white,nil,11)
 			label(card,"Stats",UDim2.fromOffset(9,97),UDim2.new(1,-18,0,15),equipmentStats(def,current),green,"mono",11)
 			local function offer(operation,title,x,width)
@@ -167,10 +167,10 @@ function M.Start()
 			local at=UDim2.fromOffset(8,112)
 			local width=UDim2.new(canSell and .5 or 1,-16,0,44)
 			if not owned then
-				offer("Buy",confirmation and confirmation.Key==id and "Confirm purchase" or "Buy",at,width)
+				if def.BuyPrice then offer("Buy",confirmation and confirmation.Key==id and "Confirm purchase" or "Buy",at,width) end
 			elseif not equipped then
 				offer("Equip","Equip",at,width)
-			elseif def.Slot=="Gear" then
+			else
 				offer("Unequip","Unequip",at,width)
 			end
 			if canSell then
