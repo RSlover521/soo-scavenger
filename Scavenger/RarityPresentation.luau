@@ -14,6 +14,7 @@ local rankPalette={
 	Legendary=Color3.fromRGB(247,112,184), Mythic=Color3.fromRGB(247,82,87),
 	Divine=palette.mythic, Eternal=palette.fabled,
 }
+palette.legendary=rankPalette.Legendary
 local divineWeapon=Color3.fromRGB(3,232,252)
 function R.WeaponColor(tier)
 	if tier=="Divine" then return divineWeapon end

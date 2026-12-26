@@ -1,4 +1,4 @@
--- Six-tier presentation contract; fixtures never change production definitions.
+-- Item presentation contract; fixtures never change production definitions.
 do
 	local colorMethods={}
 	local function color(r,g,b)return setmetatable({R=r,G=g,B=b},{__index=colorMethods})end
@@ -8,7 +8,7 @@ do
 	moduleValues.RarityPresentation=rarity
 	local divine=rarity.WeaponColor("Divine")
 	check("Divine weapons use #03E8FC",divine.R==3/255 and divine.G==232/255 and divine.B==252/255)
-	local expected={Common={116,123,133},Uncommon={67,182,107},Rare={68,142,240},Epic={166,106,241},Mythic={243,155,63},Fabled={243,210,108}}
+	local expected={Common={116,123,133},Uncommon={67,182,107},Rare={68,142,240},Epic={166,106,241},Legendary={247,112,184},Mythic={243,155,63},Fabled={243,210,108}}
 	local _,_,pink=rarity.Rank(moduleValues.Progression.Resolve(68000))
 	local _,_,red=rarity.Rank(moduleValues.Progression.Resolve(168000))
 	local _,_,orange=rarity.Rank(moduleValues.Progression.Resolve(668000))
@@ -32,10 +32,10 @@ do
 		end
 		check(tier..' backgrounds keep names prices descriptions and ownership readable in every state',readable)
 	end
-	for _,value in ipairs({'','unknown','Legendary',false,42,{}}) do
+	for _,value in ipairs({'','unknown','Unsupported',false,42,{}}) do
 		check('invalid rarity safely falls back: '..tostring(value),rarity.Normalize(value)==nil and rarity.GetColor(value)==rarity.GetColor('Common'))
 	end
 	check('missing rarity safely falls back without assigning a tier',rarity.Normalize(nil)==nil and rarity.GetColor(nil)==rarity.GetColor('Common'))
-	local count=0;for _,def in pairs(C.Items) do if def.Kind=='Weapon' then continue end;count+=1;assert(def.Rarity==nil,'Existing item assignments changed') end
-	check('non-weapon catalog retains the original 13 items and no Fabled assignments',count==13)
+	local count=0;for _,def in pairs(C.Items) do if def.Kind=='Weapon' or def.Kind=='Ammo' then continue end;count+=1;assert(def.Rarity==nil,'Existing item assignments changed') end
+	check('nine non-weapon, non-ammo items retain neutral styling',count==9)
 end

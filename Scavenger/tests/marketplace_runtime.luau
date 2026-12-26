@@ -21,6 +21,45 @@ do
 		C.Weapons.Loadout({}).Deagle=="Deagle" and C.Items.Deagle.Value==0
 		and not trade("Sell","Deagle",1,"Backpack").Ok and not trade("Sell","Deagle",1,"Stash").Ok
 		and st.ScavengerCash==100000)
+	do
+		local names={"Corroded","Normal","Enhanced","Augmented","Superior"}
+		local offers={}
+		for _,entry in ipairs(S.MarketSnapshot(buyer).Entries) do offers[entry.Id]=entry.BuyPrice end
+		local count=0
+		for id,pack in pairs(C.Ammo.Variants) do
+			count+=1
+			local base=C.Items[pack.Base]
+			local price=C.Marketplace.Catalog[pack.Base].BuyPrice
+			assert(pack.Rounds==base.Rounds and pack.Magazine==base.Magazine and pack.Value==base.Value)
+			assert(string.find(pack.Name,names[pack.Order],1,true)==1 and pack.Weapon==base.Weapon)
+			if pack.Rarity=="Legendary" then
+				st.Secured[id]=1
+				check("Superior excluded from offers, purchases and stash sales "..id,
+					not offers[id] and not trade("Buy",id,1).Ok and not trade("Sell",id,1,"Stash").Ok and st.Secured[id]==1)
+				st.Secured[id]=nil
+			else
+				check("unchanged buy and sale prices "..id,offers[id]==price and trade("Buy",id,1).Ok
+					and st.Unsecured[id]==1 and st.ScavengerCash==100000-price and trade("Sell",id,1).Ok
+					and not st.Unsecured[id] and st.ScavengerCash==100000-price+base.Value)
+				st.ScavengerCash=100000
+			end
+		end
+		check("four families with five independent tiers",count==20 and #C.Ammo.Tiers==5)
+		for _,tier in ipairs({"Mythic","Divine","Eternal"}) do
+			local id="ammo_ak:"..tier
+			check("unsupported ammo denied "..id,not C.Items[id] and not trade("Buy",id,1).Ok)
+		end
+		local rare,superior="ammo_deagle:Rare","ammo_deagle:Legendary"
+		local source={[rare]=3}
+		local split={ammo_deagle=1}
+		assert(L.Take(source,split,2)==1 and source[rare]==2 and split[rare]==1)
+		L.Merge(split,source)
+		local state={Unsecured=split,Secured={[rare]=1,[superior]=2},BackpackItems=L.Instances(split)}
+		L.Secure(state,false)
+		check("split, merge and stash only combine matching tiers",
+			state.Secured[rare]==4 and state.Secured.ammo_deagle==1 and state.Secured[superior]==2)
+		check("bulk sale retains Superior",L.Sell(state)==1200 and L.Count(state.Secured)==2 and state.Secured[superior]==2)
+	end
 	local r,req=trade('Buy','bandage',1)
 	check('one medical purchase debits real Cash and occupies one existing backpack slot',r.Ok and st.ScavengerCash==99250 and st.Unsecured.bandage==1 and L.InstanceCount(st.BackpackItems)==1)
 	local replay=S.MarketTransaction(buyer,req)
@@ -89,6 +128,24 @@ do
 	check('save-failed state blocks marketplace',not r.Ok and st.ScavengerCash==before);st.SaveFailed=nil
 	st.ScavengerCash=C.Economy.MaxCash;r=trade('Sell','bandage',1)
 	check('sale overflow retains the physical item',not r.Ok and st.Unsecured.bandage==2 and st.ScavengerCash==C.Economy.MaxCash)
+	do
+		local user=player()
+		local rare,superior="ammo_ak:Rare","ammo_ak:Legendary"
+		local d=P.Load(user)
+		d.Secured={ammo_ak=5,[rare]=3,[superior]=2}
+		d.Unsecured,d.BackpackItems=L.RestoreItems({{Id="ammo_ak",Units=11},{Id=rare,Units=2},{Id=superior,Units=7}})
+		for pass=1,2 do
+			assert(P.Save(user,d,true))
+			d=P.Load(user)
+			d.Unsecured,d.BackpackItems=L.RestoreItems(d.CarriedItems)
+			local rounds={}
+			for _,item in pairs(d.BackpackItems) do rounds[item.Id]=item.Units end
+			check("legacy Normal and tiered partial packs survive save cycle "..pass,
+				C.Items.ammo_ak.Rarity=="Uncommon" and L.Count(d.Unsecured)==3
+				and rounds.ammo_ak==11 and rounds[rare]==2 and rounds[superior]==7
+				and d.Secured.ammo_ak==5 and d.Secured[rare]==3 and d.Secured[superior]==2)
+		end
+	end
 	-- Real profile round-trip under the existing lease and UpdateAsync double.
 	local persistPlayer=player();local profile=P.Load(persistPlayer)
 	local persisted={Secured={},ScavengerCash=12345,OwnedWeapons={},LeaseToken=profile.LeaseToken,Unsecured={},BackpackItems={},WeaponAmmo={Deagle=3}}
@@ -99,21 +156,31 @@ do
 	st.WeaponAmmo={Deagle=2};S.InitializeAmmo(buyer,ammoTool);S.InitializeAmmo(buyer,ammoTool)
 	check('repeated tool initialization restores only saved loaded rounds',ammoTool:GetAttribute('_ammo')==2)
 	-- Purchased packs keep their exact records and partial rounds on death.
-	setBag(st,{});L.AddPurchased(st,'ammo_deagle',1,C.CarryLimit);local partialKey=next(st.BackpackItems);st.BackpackItems[partialKey].Units=4
+	setBag(st,{});L.AddPurchased(st,"ammo_deagle:Epic",1,C.CarryLimit);local partialKey=next(st.BackpackItems);st.BackpackItems[partialKey].Units=4
 	st.Status='Active';otherState.Status='Active';S.Phase='Active';S.Deadline=now+100;st.Participated=S.RoundId;otherState.Participated=S.RoundId
 	local deathBag=S.Drop(buyer)
 	check('purchased supply never creates a death bag and retains original ownership',deathBag==nil and L.Count(st.Unsecured)==1 and #L.PersistentItems(st)==1 and st.BackpackItems[partialKey].Units==4)
 	-- An ordinary pack of the same type is eligible, preserving partial units.
-	local eligibleKey,eligible=L.NewItem('ammo_deagle',false,4);st.BackpackItems[eligibleKey]=eligible;st.Unsecured.ammo_deagle+=1
+	local eligibleKey,eligible=L.NewItem("ammo_deagle:Epic",false,4);st.BackpackItems[eligibleKey]=eligible;st.Unsecured["ammo_deagle:Epic"]+=1
 	deathBag=S.Drop(buyer);other.Character:PivotTo(cf(deathBag.PrimaryPart.Position));setBag(otherState,{copper=C.CarryLimit-1})
-	check('same-type purchased pack remains protected while ordinary ammo drops',st.BackpackItems[partialKey]~=nil and st.BackpackItems[eligibleKey]==nil and st.Unsecured.ammo_deagle==1)
+	check('same-type purchased pack remains protected while ordinary ammo drops',st.BackpackItems[partialKey]~=nil and st.BackpackItems[eligibleKey]==nil and st.Unsecured["ammo_deagle:Epic"]==1)
 	assert(S.Pickup(other,deathBag));local loot=snapshot(other).Container
-	check('selected recovery preserves partial rounds and consumes actual remaining capacity',S.TakeItem(other,loot.Id,eligibleKey) and L.Count(otherState.Unsecured)==C.CarryLimit and S.ReserveAmmo(other,'Deagle')==4)
+	check('selected recovery preserves partial rounds and consumes actual remaining capacity',S.TakeItem(other,loot.Id,eligibleKey) and otherState.Unsecured['ammo_deagle:Epic']==1 and L.Count(otherState.Unsecured)==C.CarryLimit and S.ReserveAmmo(other,'Deagle')==4)
 	local recoveredTool=object('Tool','Deagle',other.Character);recoveredTool:SetAttribute('_ammo',0)
 	check('partial reserve can load less than a magazine and frees only the emptied pack',S.ReloadAmmo(other,recoveredTool) and recoveredTool:GetAttribute('_ammo')==4 and S.ReserveAmmo(other,'Deagle')==0 and L.Count(otherState.Unsecured)==C.CarryLimit-1)
 	setBag(otherState,{ammo_deagle=1});local scavengedKey=next(otherState.BackpackItems);recoveredTool:SetAttribute('_ammo',0)
 	assert(S.ReloadAmmo(other,recoveredTool))
 	check('partial scavenged ammunition keeps ordinary death eligibility after reloading',otherState.BackpackItems[scavengedKey].Units==7 and not otherState.BackpackItems[scavengedKey].Purchased and L.DeathEligible(otherState.BackpackItems[scavengedKey]))
+	do
+		local epic="ammo_deagle:Epic"
+		otherState.Unsecured,otherState.BackpackItems=L.RestoreItems({{Id=epic,Units=14},{Id="ammo_deagle",Units=2}})
+		recoveredTool:SetAttribute("_ammo",0)
+		assert(S.ReloadAmmo(other,recoveredTool))
+		local remaining=L.PersistentItems(otherState)
+		check("mixed reload consumes partial first and preserves the other tier",
+			#remaining==1 and remaining[1].Id==epic and remaining[1].Units==9
+			and otherState.Unsecured[epic]==1 and not otherState.Unsecured.ammo_deagle)
+	end
 	for id,def in pairs(C.Items) do
 		if def.Weapon then
 			setBag(st,{});L.AddPurchased(st,id,1,C.CarryLimit)

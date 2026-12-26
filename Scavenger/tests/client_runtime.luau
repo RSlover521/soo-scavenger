@@ -233,16 +233,23 @@ do
 		local art=carriedRow.Content.Header.Icon:FindFirstChild('Artwork')
 		carriedRow.Inspect.Activated:Fire()
 		local carriedDescription=bag.Inspection.Details.Description.Text
+		if def.Kind=="Ammo" then
+			local tint=rarity.WeaponColor(def.Rarity)
+			check("ammo inventory, stash and inspection "..item.Id,sameColor(carriedRow.RarityBorder.Color,tint)
+				and sameColor(stashRow.RarityBorder.Color,tint) and sameColor(bag.Inspection.ItemName.TextColor3,tint)
+				and string.find(bag.Inspection.Details.Stats.Text,def.Rarity,1,true))
+		end
 		bag.Inspection.Back.Activated:Fire()
 		stashRow.Inspect.Activated:Fire()
 		local stashDescription=bag.Inspection.Details.Description.Text
 		bag.Inspection.Back.Activated:Fire()
 		correct=correct and carriedDescription==def.Description and stashDescription==def.Description and
 			carriedRow.Content.Header.Details:FindFirstChild('Name').Text==def.Name and stashRow.Content.Header.Details:FindFirstChild('Name').Text==def.Name..' ×2' and
-			carriedRow.Content.Header.Details.Value.Text==def.Value..' Cash sell value' and stashRow.Content.Header.Details.Value.Text==(def.Value*2)..' Cash sell value' and
+			carriedRow.Content.Header.Details.Value.Text==(def.Market==false and def.Rarity or def.Value..' Cash sell value') and
+			stashRow.Content.Header.Details.Value.Text==(def.Market==false and def.Rarity or (def.Value*2)..' Cash sell value') and
 			carriedRow.Content.Header.Icon.Image==C.ItemPresentation.PlaceholderImage and (def.Image=='' and not art or art and art.Image==def.Image)
 	end
-	check('all catalog items show shared metadata placeholder quantity and existing prices in carried and stash rows',#catalog==13 and correct)
+	check('all catalog items show shared metadata placeholder quantity and existing prices in carried and stash rows',#catalog==29 and correct)
 	show(uiData({Count=0,Container={Id='art:chest',Name='Art chest',Items=catalog},OpenLoot=true}))
 	rows={};for _,child in ipairs(scroll:GetChildren()) do if child.Name=='Item' then table.insert(rows,child) end end
 	correct=#rows==#catalog

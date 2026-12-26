@@ -59,7 +59,7 @@ local function clean(data)
 	data.WeaponLoadout=C.Weapons.Loadout(owned,data.WeaponLoadout)
 	local carried={}
 	for _,item in ipairs(type(data.CarriedItems)=="table" and data.CarriedItems or {}) do
-		assert(type(item)=="table" and C.Marketplace.Catalog[item.Id],"Invalid carried supply")
+		assert(type(item)=="table" and C.IsPersistentSupply(item.Id),"Invalid carried supply")
 		local def=C.Items[item.Id];local units=item.Units
 		assert(type(units)=="number" and units%1==0 and units>0 and units<=(def.Rounds or 1),"Invalid supply quantity")
 		table.insert(carried,{Id=item.Id,Units=units,Purchased=true})
@@ -107,7 +107,7 @@ function P.Save(player,state,release)
 	snapshot.LifetimeXP=state.LifetimeXP
 	snapshot.LastXPMatch=state.LastXPMatch
 	for _,item in pairs(state.BackpackItems or {}) do
-		if type(item)=="table" and item.Purchased and C.Marketplace.Catalog[item.Id] then table.insert(snapshot.CarriedItems,table.clone(item)) end
+		if type(item)=="table" and item.Purchased and C.IsPersistentSupply(item.Id) then table.insert(snapshot.CarriedItems,table.clone(item)) end
 	end
 	local saved=false
 	for attempt=1,3 do

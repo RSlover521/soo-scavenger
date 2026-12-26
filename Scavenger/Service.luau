@@ -108,11 +108,11 @@ function Service.Send(player,message,openLoot,actionResult)
 		return x.Base<y.Base
 	end)
 	player:SetAttribute("ScavengerUnsecuredValue",L.InventoryValue(s))
-	player:SetAttribute("ScavengerSecuredValue",L.Value(s.Secured))
+	player:SetAttribute("ScavengerSecuredValue",L.SaleValue(s.Secured))
 	local inRound=active(player)
 	update:FireClient(player,{Phase=Service.Phase,Round=Service.RoundId,Deadline=Service.Deadline,
 		Matchmaking=s.Matchmaking,Status=s.Status,Queued=s.Queued~=false,Unsecured=describe(s.Unsecured),Secured=describe(s.Secured),
-		UnsecuredValue=L.InventoryValue(s),SecuredValue=L.Value(s.Secured),
+		UnsecuredValue=L.InventoryValue(s),SecuredValue=L.SaleValue(s.Secured),
 		CarriedLootValue=L.Value(payableLoot(s)),
 		Count=L.Count(s.Unsecured),Capacity=Equipment.Capacity(s.Equipment),Backpack=L.DescribeInstances(inventory(s)),
 		OwnedWeapons=ownedWeapons,WeaponLoadout=W.Loadout(s.OwnedWeapons,s.WeaponLoadout),CanSelectWeapon=not multiplayer or not multiplayer.IsMatch,
@@ -249,7 +249,7 @@ function Service.MarketSnapshot(player)
 	if not s.MarketToken then s.MarketToken=game:GetService("HttpService"):GenerateGUID(false);s.MarketSequence=0 end
 	local entries={};local free=math.max(0,Equipment.Capacity(s.Equipment)-L.Count(s.Unsecured))
 	for id,def in pairs(C.Items) do
-		if W.Variants[id] then continue end
+		if not C.IsMarketItem(id) then continue end
 		local catalog=C.Marketplace.Catalog[id];local totals={};local total=0
 		for i,item in ipairs(saleItems(s,id)) do total+=item.Value;totals[i]=total end
 		table.insert(entries,{Id=id,BuyPrice=catalog and catalog.BuyPrice,SellPrice=def.Value,Category=catalog and catalog.Category or "Salvage",
@@ -257,7 +257,12 @@ function Service.MarketSnapshot(player)
 			Owned=s.Unsecured[id] or 0,Stash=s.Secured[id] or 0,SaleTotals=totals,
 			BuyMax=catalog and math.min(C.Marketplace.MaxQuantity,free,math.floor(s.ScavengerCash/catalog.BuyPrice)) or 0})
 	end
-	table.sort(entries,function(a,b)return a.Category==b.Category and a.Id<b.Id or a.Category<b.Category end)
+	table.sort(entries,function(a,b)
+		if a.Category~=b.Category then return a.Category<b.Category end
+		local left,right=C.Ammo.Variants[a.Id],C.Ammo.Variants[b.Id]
+		if left and right and left.Base==right.Base then return left.Order<right.Order end
+		return a.Id<b.Id
+	end)
 	return {Token=s.MarketToken,Sequence=s.MarketSequence,Entries=entries,CanSell=not not Service.CanSell(player),
 		CanBuy=not s.Closing and not s.SaveFailed and not player:GetAttribute("SOOSpectating") and not not alive(player),Free=free}
 end
@@ -299,7 +304,7 @@ function Service.MarketTransaction(player,request)
 		return response
 	end
 	local def=type(id)=="string" and C.Items[id]
-	if not def or W.Variants[id] then return result(false,"That item is unavailable.") end
+	if not def or not C.IsMarketItem(id) then return result(false,"That item is unavailable.") end
 	if type(q)~="number" or q%1~=0 or q<1 or q>C.Marketplace.MaxQuantity then return result(false,"Choose a whole quantity from 1 to "..C.Marketplace.MaxQuantity..".") end
 	local amount
 	if request.Mode=="Buy" then
@@ -357,9 +362,7 @@ function Service.ReserveAmmo(player,weapon)
 end
 function Service.ReloadAmmo(player,tool)
 	if not active(player) or tool.Parent~=player.Character then return false end
-	local s=states[player];local id
-	for key,def in pairs(C.Items) do if def.Weapon==tool.Name then id=key;break end end
-	if not id then return false end
+	local s=states[player]
 	local variant=W.Variants[tool:GetAttribute("WeaponId") or tool.Name]
 	if not variant or variant.Base~=tool.Name then return false end
 	local loaded=tool:GetAttribute("_ammo")
@@ -367,15 +370,23 @@ function Service.ReloadAmmo(player,tool)
 	if need<=0 then return false end
 	local transferred=0
 	-- Consume partial packs first. A nonempty remainder still occupies its slot.
-	local keys={};for key,item in pairs(inventory(s)) do if L.ItemId(item)==id then table.insert(keys,key) end end
-	table.sort(keys,function(a,b)return L.Units(s.BackpackItems[a])<L.Units(s.BackpackItems[b]) end)
+	local keys={}
+	for key,item in pairs(inventory(s)) do
+		local pack=C.Ammo.Variants[L.ItemId(item)]
+		if pack and pack.Weapon==tool.Name then table.insert(keys,key) end
+	end
+	table.sort(keys,function(a,b)
+		local left,right=s.BackpackItems[a],s.BackpackItems[b]
+		if L.Units(left)~=L.Units(right) then return L.Units(left)<L.Units(right) end
+		return C.Items[L.ItemId(left)].Order<C.Items[L.ItemId(right)].Order
+	end)
 	for _,key in ipairs(keys) do
 		if need==0 then break end
 		local item=s.BackpackItems[key];local units=L.Units(item);local take=math.min(units,need)
 		need-=take;transferred+=take
 		if take==units then L.RemoveInstance(s.Unsecured,s.BackpackItems,key)
 		else
-			local remaining=type(item)=="table" and table.clone(item) or {Id=id}
+			local remaining=type(item)=="table" and table.clone(item) or {Id=L.ItemId(item)}
 			remaining.Units=units-take;s.BackpackItems[key]=remaining
 		end
 	end
@@ -762,7 +773,7 @@ function Service.Sell(player)
 	local s=states[player];local root=alive(player)
 	if player:GetAttribute("SOOSpectating") then return false,"Sell secured stash after the round ends." end
 	if not s or s.Closing or s.SaveFailed or s.Status=="Active" or not root or (root.Position-C.WaitingPosition).Magnitude>30 then return false,"Sell secured stash at the safe area after your round." end
-	local value=L.Value(s.Secured);if value==0 then Service.Send(player,"No secured items to sell.");return false,"No secured items to sell." end
+	local value=L.SaleValue(s.Secured);if value==0 then Service.Send(player,"No secured items to sell.");return false,"No secured items to sell." end
 	if s.ScavengerCash>C.Economy.MaxCash-value then Service.Send(player,"Cash balance limit reached; stash retained.");return false,"Cash balance limit reached; stash retained." end
 	L.Sell(s);s.ScavengerCash+=value;publishCash(player,s)
 	Service.Send(player,"Sold secured loot for "..value.." "..C.Economy.CurrencyName..".")

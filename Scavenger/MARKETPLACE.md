@@ -23,7 +23,13 @@ The four ammo definitions reference the actual existing weapon names, magazine s
 
 ## Backpack and ammunition rules
 
-Inspection found **24 individual slots, no stacking, weight system, or backpack upgrades**. This implementation keeps those rules. A sealed ammo pack is one physical item; a partial pack keeps its slot until its last round is loaded. Buying another sealed pack needs another slot, even if a partial pack exists. A purchase never tops up a weapon or bypasses the backpack. Buy Max uses both funds and actual free slots. Changing the existing `CarryLimit` takes effect in transaction checks and snapshots immediately.
+Each ammunition family has five independent tiers in `Config.Ammo.Tiers`. Common (Corroded), Uncommon (Normal), Rare (Enhanced) and Epic (Augmented) use the full-pack prices above. Legendary (Superior) has no offer, resale or acquisition source. The server excludes it from individual and bulk sales. The empty tier modifier tables and Superior effects table have no gameplay behavior.
+
+The four original IDs permanently represent Normal. Other tiers use the family ID plus a suffix, such as `ammo_ak:Rare`. The generated item registry resolves these IDs. No profile rewrite, additional grant or schema bump is needed. Old stash counts and carried records retain their IDs, quantities and remaining rounds across repeated saves. Deploy Lobby and Match together and drain old servers before players transfer with new IDs. Older builds cannot read the new variants.
+
+Inventory counts, stash stacks and transactions use the complete ID. All tiers for the same weapon share a reserve total. Reloads use the fewest remaining rounds first and break ties by ascending tier. Loaded magazines still store a single round count.
+
+A sealed ammo pack is one physical item; a partial pack keeps its slot until its last round is loaded. Buying another sealed pack needs another slot, even if a partial pack exists. A purchase never tops up a weapon or bypasses the backpack. Buy Max uses both funds and actual free slots. Changing the existing `CarryLimit` takes effect in transaction checks and snapshots immediately.
 
 `Unsecured` remains the count index and `BackpackItems` remains the inventory of server-issued item identities. Supply records add remaining-round metadata to that existing inventory. There is no marketplace inventory. Reload transfers only needed rounds from matching packs into the existing Tool `_ammo` attribute; partial packs are consumed first. Empty packs are removed through Ledger and free a slot. Loaded rounds are stored in the weapon, counted once, and cannot be sold. Each MP5 trigger shot still spends one round for its existing four rays.
 

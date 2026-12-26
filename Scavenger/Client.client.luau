@@ -171,12 +171,13 @@ UI.make("UIListLayout",inspectionScroll,"List",{Padding=UDim.new(0,8),SortOrder=
 local function inspect(def,name,description,value)
 	for _,child in ipairs(inspectionScroll:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
 	inspectedName.Text=name
-	inspectedName.TextColor3=def.Kind=="Weapon" and rarityPresentation.WeaponColor(def.Rarity) or green
+	inspectedName.TextColor3=def.Kind=="Weapon" and rarityPresentation.WeaponColor(def.Rarity)
+		or def.Kind=="Ammo" and rarityPresentation.GetColor(def.Rarity) or green
 	local image, artwork=UI.artwork(inspectionScroll,"Preview",UDim2.new(),UDim2.fromOffset(96,86),def,C.ItemPresentation.PlaceholderImage)
 	if artwork then artwork:GetPropertyChangedSignal("IsLoaded"):Connect(function() image.ImageTransparency=artwork.IsLoaded and 1 or 0 end) end
 	local fullName=label(inspectionScroll,"FullName",UDim2.new(),UDim2.new(1,-8,0,24),name,text,"heading")
 	fullName.LayoutOrder=1;fullName.AutomaticSize=Enum.AutomaticSize.Y
-	local facts={def.Kind=="Weapon" and "Not for resale" or value and (value.." Cash sell value") or "Sell value unavailable"}
+	local facts={(def.Kind=="Weapon" or def.Market==false) and "Not for resale" or value and (value.." Cash sell value") or "Sell value unavailable"}
 	if type(def.Kind)=="string" and def.Kind:match("%S") then table.insert(facts,def.Kind) end
 	if type(def.Rarity)=="string" and def.Rarity:match("%S") then table.insert(facts,def.Rarity) end
 	local meta=label(inspectionScroll,"Stats",UDim2.new(),UDim2.new(1,-8,0,25),table.concat(facts,"  /  "),amber,"mono",12)
@@ -271,7 +272,7 @@ local function row(item,value,action,enabled,callback)
 	UI.line(icon,"Category",UDim2.new(0,0,1,-2),UDim2.new(1,0,0,2),tier)
 	local details=UI.make("Frame",header,"Details",{Position=UDim2.fromOffset(55,0),Size=UDim2.new(1,action and -129 or -55,1,0),BackgroundTransparency=1})
 	label(details,"Name",UDim2.new(),UDim2.new(1,0,0,36),name,text,"heading",13).TextTruncate=Enum.TextTruncate.AtEnd
-	label(details,"Value",UDim2.fromOffset(0,35),UDim2.new(1,0,0,25),weapon and rarity or value and (value.." Cash sell value") or "Sell value unavailable",weapon and tier or amber,"mono",11)
+	label(details,"Value",UDim2.fromOffset(0,35),UDim2.new(1,0,0,25),(weapon or def.Market==false) and rarity or value and (value.." Cash sell value") or "Sell value unavailable",weapon and tier or amber,"mono",11)
 	local inspectButton
 	inspectButton=button(frame,"Inspect",UDim2.new(),UDim2.new(1,action and -76 or 0,1,0),"",function()
 		previousSlot=GS.SelectedObject==inspectButton and inspectButton or nil

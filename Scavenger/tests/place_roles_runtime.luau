@@ -13,6 +13,7 @@ do
 		moduleValues.Profiles.Load=function()
 			loads+=1
 			return {Secured={},ScavengerCash=1200,OwnedWeapons={["AK-47"]=true,["AK-47:Divine"]=true},SessionOnly=true,
+				CarriedItems={{Id="ammo_ak",Units=3},{Id="ammo_ak:Epic",Units=7}},
 				WeaponLoadout={["AK-47"]="AK-47:Divine"},WeaponAmmo={["AK-47:Divine"]=9}}
 		end
 		moduleValues.Profiles.Save=function()return true end
@@ -27,6 +28,9 @@ do
 		check("rejection precedes profile load, Match="..tostring(isMatch),denied.rejected and loads==0)
 		local admitted=player();Players.PlayerAdded:Fire(admitted)
 		assert(loads==1 and api.States[admitted])
+		local stacks=api.States[admitted].Unsecured
+		check("independent ammo stacks restored, Match="..tostring(isMatch),
+			stacks.ammo_ak==1 and stacks["ammo_ak:Epic"]==1 and api.ReserveAmmo(admitted,"AK-47")==10)
 		local restored=admitted.Backpack:FindFirstChild("AK-47")
 		check("selected variant and ammo restored, Match="..tostring(isMatch),restored and restored:GetAttribute("WeaponId")=="AK-47:Divine"
 			and restored:GetAttribute("_ammo")==9 and api.SelectWeapon(admitted,"AK-47")==not isMatch)

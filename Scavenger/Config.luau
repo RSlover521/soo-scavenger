@@ -142,9 +142,49 @@ local W = {
 }
 C.Weapons=W
 local ammoByWeapon={}
-for _,item in pairs(C.Items) do
-	if item.Weapon then ammoByWeapon[item.Weapon]=item end
+-- The original pack IDs permanently denote Normal. Counts, loot records and
+-- partial packs therefore migrate by lookup, without rewriting any profile.
+local A = {
+	Tiers = {
+		{Name="Common", Prefix="Corroded", Market=true, Modifiers={}},
+		{Name="Uncommon", Prefix="Normal", Market=true, Modifiers={}},
+		{Name="Rare", Prefix="Enhanced", Market=true, Modifiers={}},
+		{Name="Epic", Prefix="Augmented", Market=true, Modifiers={}},
+		{Name="Legendary", Prefix="Superior", Market=false, Modifiers={}, Effects={}},
+	},
+	Variants = {},
+}
+C.Ammo=A
+for base,pack in pairs(table.clone(C.Items)) do
+	if pack.Kind~="Ammo" then continue end
+	ammoByWeapon[pack.Weapon]=pack
+	local offer=assert(C.Marketplace.Catalog[base])
+	for order,tier in ipairs(A.Tiers) do
+		local id=if tier.Name=="Uncommon" then base else base..":"..tier.Name
+		assert(id==base or not C.Items[id])
+		local variant=table.clone(pack)
+		variant.Id=id
+		variant.Base=base
+		variant.Rarity=tier.Name
+		variant.Order=order
+		variant.Market=tier.Market
+		variant.Name=tier.Prefix.." "..pack.Name
+		variant.Description=tier.Prefix.." ("..tier.Name.."). "..pack.Description
+		A.Variants[id]=variant
+		C.Items[id]=variant
+		C.Marketplace.Catalog[id]=if tier.Market then table.clone(offer) else nil
+	end
 end
+
+function C.IsPersistentSupply(id)
+	return C.Marketplace.Catalog[id]~=nil or A.Variants[id]~=nil
+end
+
+function C.IsMarketItem(id)
+	local ammo=A.Variants[id]
+	return C.Items[id]~=nil and not W.Variants[id] and (not ammo or ammo.Market)
+end
+
 for order,tier in ipairs(W.Tiers) do
 	tier.Order=order
 	for base,range in pairs(W.Ranges) do

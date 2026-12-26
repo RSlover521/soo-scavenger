@@ -33,7 +33,7 @@ end
 function L.PersistentItems(state)
 	local result={}
 	for _,item in pairs(state.BackpackItems or {}) do
-		if type(item)=="table" and item.Purchased and C.Marketplace.Catalog[item.Id] then table.insert(result,table.clone(item)) end
+		if type(item)=="table" and item.Purchased and C.IsPersistentSupply(item.Id) then table.insert(result,table.clone(item)) end
 	end
 	return result
 end
@@ -147,9 +147,18 @@ function L.Secure(state,cashOut)
 	if not cashOut then L.Merge(state.Secured,moved) end
 	return L.Value(moved),count
 end
+function L.SaleValue(bag)
+	local value=0
+	for id,q in pairs(bag) do
+		if C.IsMarketItem(id) then value+=C.Items[id].Value*q end
+	end
+	return value
+end
 function L.Sell(state)
-	local value=L.Value(state.Secured)
-	state.Secured={}
+	local value=L.SaleValue(state.Secured)
+	for id in pairs(state.Secured) do
+		if C.IsMarketItem(id) then state.Secured[id]=nil end
+	end
 	return value
 end
 function L.Take(bag, target, capacity)

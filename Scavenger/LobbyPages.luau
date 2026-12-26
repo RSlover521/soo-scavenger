@@ -145,11 +145,12 @@ local function inventoryCard(ctx, source, title, items, empty)
 			local price = item.Value or def.Value
 			local details = def.Description or "Item details are unavailable."
 			if def.Rarity then details ..= "\nRarity: " .. def.Rarity end
-			if price and def.Kind~="Weapon" then details ..= "\nSell value per item: " .. UI.Cash(price) end
+			if price and def.Kind~="Weapon" and def.Market~=false then details ..= "\nSell value per item: " .. UI.Cash(price) end
 			if item.Units then details ..= "\nRounds: " .. tostring(item.Units) end
 			ctx.Confirm(def.Label or def.Name or item.Id, details)
 		end)
-		if def.Kind=="Weapon" then inspect.TextColor3=Rarity.WeaponColor(def.Rarity) end
+		if def.Kind=="Weapon" then inspect.TextColor3=Rarity.WeaponColor(def.Rarity)
+		elseif def.Kind=="Ammo" then inspect.TextColor3=Rarity.GetColor(def.Rarity) end
 	end
 	return card
 end
