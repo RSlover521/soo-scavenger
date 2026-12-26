@@ -17,14 +17,14 @@ The server rounds once after multiplying the Rare reference by the tier multipli
 
 | Family | Supported | Common ×0.10 | Uncommon ×0.32 | Rare ×1 | Epic ×10/3 | Legendary ×25/3 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Deagle | Common–Epic | — | — | — | — | — |
+| Deagle | Common–Epic | 3,375 | 10,800 | 33,750 | 112,500 | — |
 | AK-47 | Common–Eternal | 5,000 | 16,000 | 50,000 | 166,667 | 416,667 |
 | MP5 | Common–Eternal | 6,500 | 20,800 | 65,000 | 216,667 | 541,667 |
 | Sniper | Rare–Eternal | — | — | 150,000 | 500,000 | 1,250,000 |
 
-The Intact Deagle remains complimentary. There is no prior Deagle sale price in either place. Its listings stay disabled until a Rare reference is supplied in `Config.Economy.RareWeaponPrices`. The starter allocation grants access independently of purchased ownership.
+The Intact Deagle costs 112,500 Cash, giving a Rare reference of 33,750. The complimentary starter grants access independently of paid ownership and has zero resale value.
 
-The lobby sends 13 offers. ShopServer and Service independently check the same server-side price lookup before delivery. The client sends a single registered ID and request token. A purchase equips the new variant in the family's slot. **Pack → Weapons** switches the selection in the lobby. The Match restores that selection and refuses purchases and loadout changes. Classic uses its original shop.
+The lobby sends 17 offers. ShopServer and Service independently check the same server-side price lookup before delivery. The client sends a single registered ID and request token. A purchase equips the new variant in the family's slot. **Pack → Weapons** switches the selection in the lobby. The Match restores that selection and refuses purchases and loadout changes. Classic uses its original shop.
 
 ## Combat baseline
 

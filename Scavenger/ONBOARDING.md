@@ -97,7 +97,7 @@ results Market button or existing **N / Market** control after spectating ends.
 The weapon shop remains **B**.
 
 Affordable supply choices exist: Deagle ammo costs 600 Cash and a bandage 750;
-the lowest valuable, Copper Wire, is 900. Weapon purchases begin at 5,000 Cash,
+the lowest valuable, Copper Wire, is 900. Weapon purchases begin at 3,375 Cash,
 so a first successful perimeter run teaches supplies before weapons. No new
 equipment or arbitrary prices were added.
 

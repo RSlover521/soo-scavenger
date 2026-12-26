@@ -16,16 +16,16 @@ do
 	mp5:SetAttribute('damage',3);mp5:SetAttribute('rateOfFire',800);mp5:SetAttribute('raysPerShot',4)
 	local sniper=object('Tool','Sniper',weapons);sniper:SetAttribute('magazineSize',1)
 	freshShop('Scavenger');advance(1.1)
-	local prices={};for _,w in ipairs(shop.SendCatalog.Last[2]) do prices[w.name]=w.price end
+	local prices,stats={},{};for _,w in ipairs(shop.SendCatalog.Last[2]) do prices[w.name]=w.price;stats[w.name]=w.statsText end
 	check('Scavenger catalog uses central differentiated weapon prices',prices['AK-47']==166667 and prices.MP5==216667 and prices.Sniper==500000)
-	check('Scavenger shop describes actual MP5 multi-ray damage and fire rate',shop.SendCatalog.Last[2][2].statsText=='DMG: 3 x 4 | RPM: 800 | Mag: 30')
+	check('Scavenger shop describes actual MP5 multi-ray damage and fire rate',stats["MP5:Common"]=='DMG: 3 x 4 | RPM: 800 | Mag: 30')
 	buyer:SetAttribute('Coins',999999);buyer:SetAttribute('ScavengerCash',999999)
 	shop.BuyWeapon.OnServerEvent:Fire(buyer,'AK-47','purchase:poor')
 	check('Classic balance and forged display cannot fund Scavenger purchase',st.ScavengerCash==0 and not st.OwnedWeapons['AK-47'] and not buyer.Backpack:FindFirstChild('AK-47'))
 	check('shop insufficient cash returns correlated failure and authoritative balance',shop.UpdateShop.Last[4].Id=='purchase:poor' and not shop.UpdateShop.Last[4].Ok and string.find(shop.UpdateShop.Last[4].Message,'Insufficient',1,true) and shop.UpdateShop.Last[2]==0)
 	st.ScavengerCash=166667
-	shop.BuyWeapon.OnServerEvent:Fire(buyer,{},-999);shop.BuyWeapon.OnServerEvent:Fire(buyer,'Deagle');shop.BuyWeapon.OnServerEvent:Fire(buyer,'invented')
-	check('malformed unknown and starting-weapon purchases cannot debit cash',st.ScavengerCash==166667 and next(st.OwnedWeapons)==nil)
+	shop.BuyWeapon.OnServerEvent:Fire(buyer,{},-999);shop.BuyWeapon.OnServerEvent:Fire(buyer,'Deagle:Legendary');shop.BuyWeapon.OnServerEvent:Fire(buyer,'invented')
+	check('malformed unknown and unsupported purchases cannot debit cash',st.ScavengerCash==166667 and next(st.OwnedWeapons)==nil)
 	buyer:SetAttribute('ScavengerDataReady',false);shop.BuyWeapon.OnServerEvent:Fire(buyer,'AK-47')
 	st.SaveFailed=true;buyer:SetAttribute('ScavengerDataReady',true);shop.BuyWeapon.OnServerEvent:Fire(buyer,'AK-47')
 	st.SaveFailed=nil;st.Closing=true;shop.BuyWeapon.OnServerEvent:Fire(buyer,'AK-47');st.Closing=nil
@@ -91,6 +91,7 @@ do
 		local tiers={"Common","Uncommon","Rare","Epic","Legendary","Mythic","Divine","Eternal"}
 		local conditions={"Damaged","Repaired","Unscathed","Intact","Improved","Polished","Refined","Special"}
 		local expected={
+			Deagle={3375,10800,33750,112500},
 			["AK-47"]={5000,16000,50000,166667,416667},
 			MP5={6500,20800,65000,216667,541667},
 			Sniper={[3]=150000,[4]=500000,[5]=1250000},
@@ -133,22 +134,13 @@ do
 				all[id]=true
 			end
 		end
-		check("exact weapon and market totals",supported==26 and sold==13 and #shop.SendCatalog.Last[2]==13)
-		-- Synthetic reference only. The starter grant never sets paid ownership.
-		C.Economy.RareWeaponPrices.Deagle=105
-		freshShop("Scavenger");advance(1.1)
-		local offers={}
-		for _,offer in ipairs(shop.SendCatalog.Last[2]) do offers[offer.name]=offer.price end
-		check("configured Deagle prices round once and stop at Epic",#shop.SendCatalog.Last[2]==17
-			and offers["Deagle:Common"]==11 and offers["Deagle:Uncommon"]==34
-			and offers["Deagle:Rare"]==105 and offers.Deagle==350 and not offers["Deagle:Legendary"])
+		check("exact weapon and market totals",supported==26 and sold==17 and #shop.SendCatalog.Last[2]==17)
 		local before=state.ScavengerCash
-		shop.BuyWeapon.OnServerEvent:Fire(collector,"Deagle:Rare")
-		check("paid Deagle uses starter template without charging for the starter",
-			state.ScavengerCash==before-105 and state.OwnedWeapons["Deagle:Rare"] and not state.OwnedWeapons.Deagle
-			and collector.Backpack.Deagle:GetAttribute("WeaponId")=="Deagle:Rare"
-			and S.SelectWeapon(collector,"Deagle") and state.ScavengerCash==before-105)
-		C.Economy.RareWeaponPrices.Deagle=nil
+		shop.BuyWeapon.OnServerEvent:Fire(collector,"Deagle")
+		check("paid Intact Deagle cannot be purchased twice",not shop.UpdateShop.Last[4].Ok
+			and state.ScavengerCash==before and state.OwnedWeapons.Deagle)
+		check("starter remains selectable without paid ownership",not st.OwnedWeapons.Deagle
+			and C.Weapons.Owns(st.OwnedWeapons,"Deagle") and prices.Deagle==112500)
 		state.WeaponAmmo["MP5:Legendary"]=15
 		state.WeaponAmmo.MP5=4
 		assert(S.SelectWeapon(collector,"MP5"))

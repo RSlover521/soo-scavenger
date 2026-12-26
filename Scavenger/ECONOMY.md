@@ -36,7 +36,7 @@ See [weapon rarity pricing](WEAPON_RARITY.md) for all tiers.
 
 | Weapon | Classic price, unchanged | Rare reference in STASH Cash | Role |
 | --- | ---: | ---: | --- |
-| Starting Deagle | Free starting tool | Free starting tool | Entry weapon; no duplicate purchase option |
+| Deagle | Free starting tool | 33,750 | Complimentary Intact starter remains available |
 | AK-47 | 75 | 50,000 | Mid-tier automatic rifle, 10 damage, 600 RPM, 30-round magazine |
 | MP5 | 125 | 65,000 | Stronger sustained fire: 3 damage **per ray**, 4 rays, 800 RPM, 30 rounds |
 | Sniper | 225 | 150,000 | Scoped 100-damage shot; one-round magazine and 2.5-second reload |

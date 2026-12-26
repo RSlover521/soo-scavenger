@@ -30,7 +30,7 @@ local C = {
 		MaxCash = 9007199254740991, -- largest exact integer; reject overflow, never truncate a payout.
 		-- A missing Rare reference excludes the family from cash sales.
 		WeaponMultipliers = {Common=0.10, Uncommon=0.32, Rare=1, Epic=10/3, Legendary=25/3},
-		RareWeaponPrices = {["AK-47"]=50000, MP5=65000, Sniper=150000},
+		RareWeaponPrices = {Deagle=33750, ["AK-47"]=50000, MP5=65000, Sniper=150000},
 	},
 	WaitingPosition = Vector3.new(-0.842, 124, 84.499),
 	-- Presentation only. This built-in placeholder is already used by the Blaster UI.

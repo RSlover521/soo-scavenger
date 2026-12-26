@@ -377,7 +377,7 @@ shop.BuyWeapon.OnServerEvent:Fire(p,'AK-47');check('ownership survives round tra
 local qCoins=q:GetAttribute('Coins');q:SetAttribute('Coins',200);q.Character.Humanoid.Health=0
 shop.BuyWeapon.OnServerEvent:Fire(q,'AK-47');check('dead character cannot purchase and lose a weapon',q:GetAttribute('Coins')==200)
 check('dead-player purchase reports respawn requirement',not shop.UpdateShop.Last[4].Ok and string.find(shop.UpdateShop.Last[4].Message,'respawn',1,true))
-shop.SendCatalog.OnServerEvent:Fire(p);check('late client can request catalog',#shop.SendCatalog.Last[2]==13)
+shop.SendCatalog.OnServerEvent:Fire(p);check('late client can request catalog',#shop.SendCatalog.Last[2]==17)
 -- Profile persistence uses the real Profiles module and an isolated UpdateAsync fake.
 local data={};local serial=0;local fail=false;local duringSave
 services.HttpService.GenerateGUID=function()serial+=1;return tostring(serial)end
